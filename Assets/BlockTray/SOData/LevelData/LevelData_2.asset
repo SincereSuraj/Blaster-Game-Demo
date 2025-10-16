@@ -1,0 +1,285 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a613d326b949864680b3862105231e6, type: 3}
+  m_Name: LevelData_2
+  m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  columns:
+  - columnID: Col_0
+    columnIndex: 0
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+  - columnID: Col_1
+    columnIndex: 1
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+  - columnID: Col_2
+    columnIndex: 2
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+  - columnID: Col_3
+    columnIndex: 3
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+  - columnID: Col_4
+    columnIndex: 4
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+  - columnID: Col_5
+    columnIndex: 5
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+  - columnID: Col_6
+    columnIndex: 6
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+  - columnID: Col_7
+    columnIndex: 7
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+  - columnID: Col_8
+    columnIndex: 8
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+  - columnID: Col_9
+    columnIndex: 9
+    vertStacks:
+    - color: 4
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
