@@ -41,6 +41,10 @@ public class ColorMaterialReference : ScriptableObject
         Debug.LogWarning($"No material found for color {color}");
         return null;
     }
+    public BlockColorMaterialPair GetColorMaterialPair(BlockColor color)
+    {
+        return colors.Find(pair => pair.color == color);
+    }
 }
 
 /// <summary>
@@ -51,4 +55,19 @@ public class BlockColorMaterialPair
 {
     public BlockColor color;
     public Material material;
+    public Material outlineMaterial;
+}
+/// <summary>
+/// Block colors for assignment and material mapping.
+/// </summary>
+public enum BlockColor
+{
+    Unassigned,
+    Red,
+    Blue,
+    Green,
+    Yellow,
+    Purple,
+    Pink,
+    Orange
 }

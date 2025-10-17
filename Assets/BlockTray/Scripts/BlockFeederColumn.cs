@@ -196,30 +196,14 @@ public class VertStack
 [Serializable]
 public class FeedingBlockInfo
 {
-    public int index;
     public BlockColor color;
     public Block block;
 
-    public FeedingBlockInfo() { index = -1; color = BlockColor.Unassigned; block = null; }
+    public FeedingBlockInfo() {color = BlockColor.Unassigned; block = null; }
 
     public FeedingBlockInfo(int index, BlockColor color, Block block)
     {
-        this.index = index;
         this.color = color;
         this.block = block;
     }
-}
-
-/// <summary>
-/// Block colors for assignment and material mapping.
-/// </summary>
-public enum BlockColor
-{
-    Unassigned,
-    Red,
-    Blue,
-    Green,
-    Yellow,
-    Purple,
-    Pink
 }

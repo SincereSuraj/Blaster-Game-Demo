@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,14 +15,14 @@ public class LevelLayoutEditorWindow : EditorWindow
     private Vector2 scroll;
     private int maxStackEditable = 3;
 
-    private bool initializeColor = false;
 
     [MenuItem("Tools/Level Layout Editor")]
     public static void OpenWindow()
     {
         GetWindow<LevelLayoutEditorWindow>("Level Layout Editor");
     }
-
+    private bool initializeColor = false;
+    private GUIStyle bigCenterStyle;
     private void OnGUI()
     {
         if (!initializeColor)
@@ -29,6 +30,9 @@ public class LevelLayoutEditorWindow : EditorWindow
             colorMaterialRef = AssetDatabase.LoadAssetAtPath<ColorMaterialReference>("Assets/BlockTray/SOData/DefaultThemeBlockColorReference.asset");
             colorMaterialRef.Initialize();
             initializeColor = true;
+
+            bigCenterStyle = new GUIStyle(GUI.skin.label);
+            bigCenterStyle.normal.textColor = Color.black;
         }
         EditorGUILayout.Space();
         DrawHeaderSection();
@@ -85,6 +89,7 @@ public class LevelLayoutEditorWindow : EditorWindow
         EditorGUILayout.EndHorizontal();
     }
 
+    private int selectedRow = 0;
     private void DrawGrid()
     {
         int maxRows = levelData.MaxRowCount();
@@ -93,7 +98,19 @@ public class LevelLayoutEditorWindow : EditorWindow
         for (int x = maxRows - 1; x >= 0; x--)
         {
             EditorGUILayout.BeginHorizontal();
-            GUILayout.Label($"X{x}", GUILayout.Width(20));
+
+            EditorGUILayout.BeginVertical();
+            if (GUILayout.Button($"X{x}", GUILayout.Width(25)))
+            {
+                selectedRow = x;
+            }
+            if (x == selectedRow)
+            {
+                EditorGUILayout.Space();
+                GUILayout.Label("->", GUILayout.Width(25));
+            }
+            //GUILayout.Label($"X{x}", GUILayout.Width(25));
+            EditorGUILayout.EndVertical();
 
             for (int z = 0; z < 10; z++)
             {
@@ -105,53 +122,66 @@ public class LevelLayoutEditorWindow : EditorWindow
                 GUIStyle coloredArea = new GUIStyle(GUI.skin.box);
                 coloredArea.normal.background = MakeTex(1, 1, colorMaterialRef.GetMaterial(stack.color).color);
 
-                EditorGUILayout.BeginVertical(coloredArea, GUILayout.Width(60));
-                GUILayout.Space(1);
+                EditorGUILayout.BeginVertical(coloredArea, GUILayout.Width(70), GUILayout.Height(40));
 
-                EditorGUILayout.BeginHorizontal();
-                if (GUILayout.Button("<", GUILayout.Width(25)))
+                if (x == selectedRow)
                 {
-                    int tempColorIndex = (int)stack.color;
-                    tempColorIndex--;
-                    stack.color = (BlockColor)(tempColorIndex < 0 ? 0 : tempColorIndex);
-                }
-                EditorGUILayout.Space(10);
-                if (GUILayout.Button(">", GUILayout.Width(25)))
-                {
-                    int tempColorIndex = (int)stack.color;
-                    tempColorIndex++;
-                    int maxColorValue = Enum.GetNames(typeof(BlockColor)).Length - 1;
-                    stack.color = (BlockColor)(tempColorIndex > maxColorValue ? maxColorValue : tempColorIndex);
-                }
-                EditorGUILayout.EndHorizontal();
+                    GUILayout.Space(1);
 
-                GUILayout.Space(4);
-                stack.color = (BlockColor)EditorGUILayout.EnumPopup(stack.color);
-
-                EditorGUILayout.BeginHorizontal();
-                GUILayout.Space(4);
-                if (GUILayout.Button("-", GUILayout.Width(20)))
-                {
-                    if (stack.blockCount > 1)
+                    EditorGUILayout.BeginHorizontal();
+                    if (GUILayout.Button("<", GUILayout.Width(25)))
                     {
-                        stack.blockCount--;
-                        EditorUtility.SetDirty(levelData);
+                        int tempColorIndex = (int)stack.color;
+                        tempColorIndex--;
+                        stack.color = (BlockColor)(tempColorIndex < 0 ? 0 : tempColorIndex);
                     }
-                }
-                stack.blockCount = EditorGUILayout.IntField(stack.blockCount, GUILayout.Width(20));
-                if (GUILayout.Button("+", GUILayout.Width(20)))
-                {
-                    if (stack.blockCount < maxStackEditable)
+                    EditorGUILayout.Space(10);
+                    if (GUILayout.Button(">", GUILayout.Width(25)))
                     {
-                        stack.blockCount++;
-                        EditorUtility.SetDirty(levelData);
+                        int tempColorIndex = (int)stack.color;
+                        tempColorIndex++;
+                        int maxColorValue = Enum.GetNames(typeof(BlockColor)).Length - 1;
+                        stack.color = (BlockColor)(tempColorIndex > maxColorValue ? maxColorValue : tempColorIndex);
                     }
-                }
-                EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.EndHorizontal();
 
+                    GUILayout.Space(4);
+                    stack.color = (BlockColor)EditorGUILayout.EnumPopup(stack.color);
+
+                    EditorGUILayout.BeginHorizontal();
+                    GUILayout.Space(1.5f);
+                    if (GUILayout.Button("-", GUILayout.Width(20)))
+                    {
+                        if (stack.blockCount > 1)
+                        {
+                            stack.blockCount--;
+                            EditorUtility.SetDirty(levelData);
+                        }
+                    }
+                    stack.blockCount = EditorGUILayout.IntField(stack.blockCount, GUILayout.Width(20));
+                    if (GUILayout.Button("+", GUILayout.Width(20)))
+                    {
+                        if (stack.blockCount < maxStackEditable)
+                        {
+                            stack.blockCount++;
+                            EditorUtility.SetDirty(levelData);
+                        }
+                    }
+                    GUILayout.Space(2.5f);
+                    EditorGUILayout.EndHorizontal();
+                }
+                else
+                {
+                    GUILayout.Space(27);
+                    EditorGUILayout.BeginHorizontal();
+                    GUILayout.Space(29);
+                    GUILayout.Label($"{stack.blockCount}", bigCenterStyle, GUILayout.MinHeight(13), GUILayout.MaxHeight(14), GUILayout.MinWidth(11), GUILayout.MaxWidth(11));
+                    GUILayout.Space(29);
+                    EditorGUILayout.EndHorizontal();
+                    GUILayout.Space(27);
+                }
                 EditorGUILayout.EndVertical();
             }
-
             EditorGUILayout.EndHorizontal();
         }
         EditorGUILayout.EndScrollView();
@@ -186,6 +216,7 @@ public class LevelLayoutEditorWindow : EditorWindow
     {
         levelData = CreateInstance<LevelData>();
         levelData.EnsureColumns();
+        selectedRow = 0;
     }
 
     private void SaveAsAsset()
@@ -195,17 +226,37 @@ public class LevelLayoutEditorWindow : EditorWindow
             Debug.LogWarning("No LevelData to save.");
             return;
         }
-
-        string path = EditorUtility.SaveFilePanelInProject("Save LevelData", "LevelData_", "asset", "Choose location to save LevelData asset");
-        if (string.IsNullOrEmpty(path)) return;
-        if (!AssetDatabase.AssetPathExists(path))
+        string path = AssetDatabase.GetAssetPath(levelData);
+        if (string.IsNullOrEmpty(path))
         {
+            path = EditorUtility.SaveFilePanelInProject("Save LevelData", "LevelData_", "asset", "Choose location to save LevelData asset");
+            if (string.IsNullOrEmpty(path)) return;
+
             AssetDatabase.CreateAsset(levelData, path);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
+
+        CountBlocks();
         EditorUtility.SetDirty(levelData);
         Selection.activeObject = levelData;
+    }
+    private void CountBlocks()
+    {
+        levelData.EnsureColumns();
+        levelData.blocksCount = new Dictionary<BlockColor, int>();
+        foreach (var col in levelData.columns)
+        {
+            foreach (var stack in col.vertStacks)
+            {
+                if (stack.color == BlockColor.Unassigned)
+                    continue;
+                if (!levelData.blocksCount.ContainsKey(stack.color))
+                    levelData.blocksCount.Add(stack.color, 0);
+
+                levelData.blocksCount[stack.color] += stack.blockCount;
+            }
+        }
     }
 
     private void AddRowTop()
@@ -229,6 +280,8 @@ public class LevelLayoutEditorWindow : EditorWindow
             if (col.vertStacks.Count > 0)
                 col.vertStacks.RemoveAt(col.vertStacks.Count - 1);
         }
+        if (selectedRow >= levelData.MaxRowCount())
+            selectedRow = levelData.MaxRowCount() - 1;
         EditorUtility.SetDirty(levelData);
     }
     private void RemoveRowAt(int index)
@@ -236,9 +289,12 @@ public class LevelLayoutEditorWindow : EditorWindow
         EnsureReady();
         foreach (var col in levelData.columns)
         {
-            if (col.vertStacks.Count - 1 > index)
+            if (col.vertStacks.Count > index)
                 col.vertStacks.RemoveAt(index);
         }
+        if (selectedRow >= index)
+            selectedRow--;
+
         EditorUtility.SetDirty(levelData);
     }
 

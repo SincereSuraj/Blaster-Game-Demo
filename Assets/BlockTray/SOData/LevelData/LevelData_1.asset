@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a613d326b949864680b3862105231e6, type: 3}
   m_Name: LevelData_1
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
+  level: 1
   columns:
   - columnID: Col_0
     columnIndex: 0

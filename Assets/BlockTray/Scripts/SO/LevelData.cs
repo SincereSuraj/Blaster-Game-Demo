@@ -11,10 +11,18 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "LevelData_", menuName = "SO/Level Data", order = 1)]
 public class LevelData : ScriptableObject
 {
+    public int level = 0;
     [Header("3D Layout")]
     public List<ColumnData> columns = new List<ColumnData>();
 
+    public Dictionary<BlockColor, int> blocksCount = null;
+
     private const int FixedColumnCount = 10;
+
+    public int GetBlockCountByColor(BlockColor color)
+    {
+        return blocksCount != null && blocksCount.ContainsKey(color) ? blocksCount[color] : 0;
+    }
 
     /// <summary>
     /// Ensures 10 columns (Z-axis) exist in layout.
