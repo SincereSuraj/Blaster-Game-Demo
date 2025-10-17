@@ -25,7 +25,7 @@ public class TowerPool : MonoBehaviour
         }
         else
         {
-            return Instantiate(towerPrefab);
+            return Instantiate(towerPrefab,transform);
         }
     }
     public void ReturnTower(Tower tower)

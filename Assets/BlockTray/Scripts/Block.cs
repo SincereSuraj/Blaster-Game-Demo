@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System;
 using UnityEngine;
 
@@ -8,11 +9,12 @@ using UnityEngine;
 public class Block : MonoBehaviour
 {
     [SerializeField] private MeshRenderer meshRenderer; // Reference to the block's mesh renderer
+    public Transform shootTarget;
 
     private FeedingBlockInfo _assignedinfo;                  // Info assigned to this block
     private Action<FeedingBlockInfo> _onBlockBreakRef;       // Callback when block breaks
 
-
+    public BlockColor BlockColor { get { return _assignedinfo != null ? _assignedinfo.color : BlockColor.Unassigned; } }
     /// <summary>
     /// Set up the block with material, info, and break callback.
     /// </summary>
@@ -25,7 +27,6 @@ public class Block : MonoBehaviour
         _assignedinfo = assignedInfo;
         _onBlockBreakRef = onBlockBreak;
         gameObject.SetActive(true);
-        done = true;
     }
 
     /// <summary>
@@ -35,23 +36,8 @@ public class Block : MonoBehaviour
     private void AnimateBreakingBlock()
     {
         // TODO: Animate block breaking
-        _onBlockBreakRef?.Invoke(_assignedinfo);
-        GoBackToPool();
-    }
 
-#region Test code
-    public bool destroyed = false;
-    bool done = true;
-    private void Update()
-    {
-        if(destroyed && done)
-        {
-            done = false;
-            destroyed = false;
-            AnimateBreakingBlock();
-        }
     }
-#endregion
 
     /// <summary>
     /// Resets and returns this block back to the pool.
@@ -62,11 +48,17 @@ public class Block : MonoBehaviour
         BlockPool.Instance.ReturnBlock(this);
     }
 
-    private void OnTriggerEnter(Collider other)
+    public void BreakBlock()
     {
-        // TODO: Implement trigger logic if needed
+        DOTween.Kill(gameObject);
+        AnimateBreakingBlock();
+        _onBlockBreakRef?.Invoke(_assignedinfo);
+        GoBackToPool();
     }
-
+    public void PushAwayBlock(Vector3 pushVector)
+    {
+        transform.DOLocalMove(pushVector,0.5f).OnComplete(()=>transform.DOLocalMove(-pushVector,0.4f));
+    }
     /// <summary>
     /// Resets the block.
     /// </summary>

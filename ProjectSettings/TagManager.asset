@@ -2,19 +2,11 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags:
-  - Tag1
-  - Tag2
-  - Tag3
-  - Tag4
-  - Tag5
-  - Tag6
-  - Tag7
-  - Tag8
-  - Tag9
-  - Tag10
-  - GFUICanvas
+  - Block
+  - Tower
+  - Ball
   layers:
   - Default
   - TransparentFX
@@ -22,32 +14,32 @@ TagManager:
   - 
   - Water
   - UI
+  - Block
   - 
   - 
-  - GamePlayer1
-  - GamePlayer2
-  - GamePlayer3
-  - GameNPC1
-  - GameNPC2
-  - GameNPC3
-  - GameNPC4
-  - GameNPC5
-  - Enemy1
-  - Enemy2
-  - Enemy3
-  - Enemy4
-  - Enemy5
-  - Scenes1
-  - Scenes2
-  - Scenes3
-  - Scenes4
-  - Scenes5
-  - Scenes6
-  - Scenes7
-  - Scenes8
-  - Scenes9
-  - Scenes10
-  - Scenes11
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
   m_SortingLayers:
   - name: Default
     uniqueID: 0
@@ -85,3 +77,5 @@ TagManager:
   - name: Top
     uniqueID: 3355392013
     locked: 0
+  m_RenderingLayers:
+  - Default

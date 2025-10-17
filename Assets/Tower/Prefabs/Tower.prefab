@@ -234,6 +234,10 @@ MonoBehaviour:
   moveSpeed: 6
   rotationSpeed: 180
   shootRate: 3
+  targetLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  scanRange: 5
 --- !u!1 &5282779165327131334
 GameObject:
   m_ObjectHideFlags: 0
@@ -399,7 +403,7 @@ RectTransform:
   m_GameObject: {fileID: 6203309871376840343}
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.008, y: 0.008, z: 0.009999999}
+  m_LocalScale: {x: 0.008, y: 0.013, z: 0.008}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 294987999804846034}

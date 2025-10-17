@@ -8,7 +8,8 @@ public class TowerContoller : Singleton<TowerContoller>
     [SerializeField] private ColorMaterialReference colorMaterialRef;
     [SerializeField] private TowerPool towerPool;
     [SerializeField] private TowerGridPositionHandler shooterGrid, inlineGrid;
-
+    
+    public Transform towerRunAwayTarget;
 
     public int shooterGridX = 4;
     public int inlineGridX = 3, gridZ = 4;

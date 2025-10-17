@@ -4,6 +4,7 @@ using TMPro;
 using DG.Tweening;
 using System.Collections;
 using System.Collections.Generic;
+using System;
 
 public class Tower : MonoBehaviour
 {
@@ -36,7 +37,7 @@ public class Tower : MonoBehaviour
         meshRenderer.sharedMaterial = assignedMat.material;
         currentState = initState;
 
-        if(currentState.Equals(TowerState.Ready))
+        if (currentState.Equals(TowerState.Ready))
             meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
 
         this.columnIndex = columnIndex;
@@ -45,20 +46,28 @@ public class Tower : MonoBehaviour
         ballCount = towerInfo.ballCount;
     }
 
-    public void MoveToNewIndex(int newPosIndex, Vector3 position)
+    public void Move(int newPosIndex, Vector3 position, Action onComplete)
     {
         _animator.SetBool("walking", true);
         float tweenTime = Vector3.Distance(transform.position, position) / moveSpeed;
-        StartCoroutine(InvokeSlotLeft());
 
-        if(newPosIndex == 0)
+        if (newPosIndex == 0)
         {
             meshRenderer.sharedMaterial = currentMaterialPair.material;
         }
+
         transform.DOLookAt(position, 0.3f).SetEase(Ease.Linear)
-            .OnComplete(()=>transform.LookAt(transform.position + Vector3.forward));
+            .OnComplete(() => transform.LookAt(transform.position + Vector3.forward));
         transform.DOMove(position, tweenTime).SetEase(Ease.Linear)
-            .OnComplete(() => {
+            .OnComplete(() =>
+            {
+                onComplete?.Invoke();
+            });
+    }
+    public void MoveToNewIndex(int newPosIndex, Vector3 position)
+    {
+        Action afterMovementAction = () =>
+        {
             posIndex = newPosIndex;
             _animator.SetBool("walking", false);
             //check if can be selected or start shooting
@@ -69,13 +78,17 @@ public class Tower : MonoBehaviour
             }
             else if (newPosIndex == 0 && currentState.Equals(TowerState.Ready))
             {
+                Debug.Log("tower reached Active state");
                 currentState = TowerState.Active;
                 //Start polling Coroutine to find target and shoot
-                
+                StartCoroutine(ShootingPoll());
                 //start shooting
             }
-        });
+        };
+        Move(newPosIndex, position, afterMovementAction);
+        StartCoroutine(InvokeSlotLeft());
     }
+
     private IEnumerator InvokeSlotLeft()
     {
         yield return new WaitForSeconds(0.1f);
@@ -85,26 +98,93 @@ public class Tower : MonoBehaviour
     private Queue<Transform> targetPoints = new Queue<Transform>();
     public LayerMask targetLayer;
     public float scanRange = 5f;
-    private IEnumerator ShootinPoll()
+    private IEnumerator ShootingPoll()
     {
-        while(targetPoints.Count > 0 && ballCount > 0)
+        var cooldown = new WaitForSeconds(1f / shootRate);
+        while (ballCount > 0)
         {
-            Transform target = targetPoints.Dequeue();
-            ShootBall(target);
-            yield return new WaitForSeconds(1f / shootRate);
+            FindTarget();
+            while (targetPoints.Count > 0 && ballCount > 0)
+            {
+                ShootBall();
+                yield return cooldown;
+            }
+            yield return cooldown;
         }
+
+        RunAwayAndPool();
     }
     private void FindTarget()
     {
-        var targets = Physics.OverlapSphere(transform.position, scanRange, targetLayer);
+        // Use non-alloc version to reduce GC
+        Collider[] overlapResults = new Collider[50]; // Reuse or make class-level
+        int numTargets = Physics.OverlapSphereNonAlloc(transform.position, scanRange, overlapResults, targetLayer);
 
+        List<Transform> validTargets = new List<Transform>();
+        // Collect valid targets
+        for (int i = 0; i < numTargets; i++)
+        {
+            Block targetBlock = overlapResults[i].GetComponent<Block>();
+            if (targetBlock != null && targetBlockColor.Equals(targetBlock.BlockColor))
+            {
+                validTargets.Add(targetBlock.shootTarget);
+            }
+        }
 
+        // Sort by distance
+        validTargets.Sort((a, b) =>
+            Vector3.Distance(shootPoint.position, a.position)
+            .CompareTo(Vector3.Distance(shootPoint.position, b.position)));
+
+        int targetsToTake = Mathf.Min(validTargets.Count, ballCount);
+        // Enqueue sorted targets directly
+        for (int iterator = 0; iterator < targetsToTake; iterator++)
+        {
+            targetPoints.Enqueue(validTargets[iterator]);
+        }
     }
-    private void ShootBall(Transform TargetBlock)
+    private void ShootBall()
     {
         //Shoot logic
-        ballCount--;
-        ballCountText.text = ballCount.ToString();
+        while (targetPoints.Count > 0)
+        {
+            Transform TargetBlock = targetPoints.Dequeue();
+            Vector3 rayDirection = (TargetBlock.position - shootPoint.position).normalized;
+            if (Physics.Raycast(shootPoint.position, rayDirection, out RaycastHit hit, 5, targetLayer))
+            {
+                if (TargetBlock == hit.transform.GetComponent<Block>().shootTarget)
+                {
+                    transform.DOLookAt(transform.position + rayDirection, 0.8f / shootRate).OnComplete(() =>
+                    {
+                        Ball newBall = BallPool.Instance.GetBall();
+                        newBall.Shoot(shootPoint.position, rayDirection, targetBlockColor);
+                        ballCount--;
+                        ballCountText.text = ballCount.ToString();
+                    });
+                    return;
+                }
+            }
+        }
+    }
+    private void RunAwayAndPool()
+    {
+        Action onCompleteAction = () =>
+        {
+            TowerContoller.Instance.ReturnTowerToPool(this);
+            ResetTower();
+        };
+        TowerContoller.Instance.FreeupShooterLine(transform.position);
+        Move(0, TowerContoller.Instance.towerRunAwayTarget.position, onCompleteAction);
+    }
+    private void ResetTower()
+    {
+        currentMaterialPair = null;
+        currentState = TowerState.InLine;
+        columnIndex = 0;
+        posIndex = 0;
+        targetBlockColor = BlockColor.Unassigned;
+        ballCount = 0;
+        gameObject.SetActive(false);
     }
     public void OnClick(PointerEventData eventData)
     {
