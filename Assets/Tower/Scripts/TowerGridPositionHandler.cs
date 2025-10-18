@@ -47,7 +47,7 @@ public class TowerGridPositionHandler : MonoBehaviour
     /// </summary>
     public virtual Vector3 GetWorldPosition(int index)
     {
-        if (index < 0 || index >= activePlatform.Count)
+        if (index < 0 || index > activePlatform.Count)
         {
             Debug.LogWarning("Index out of range in GetWorldPosition");
             return Vector3.down;

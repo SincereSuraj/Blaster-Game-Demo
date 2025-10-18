@@ -6,22 +6,22 @@ public class Ball : MonoBehaviour
     public float speed = 3;
     [SerializeField]private Rigidbody rb;
     private BlockColor targetColor = BlockColor.Unassigned;
-
-    private Vector3 desiredVelocity = Vector3.zero;
-    public void Shoot(Vector3 shootPos, Vector3 direction, BlockColor targetColor)
+    private Transform target;
+    public void Shoot(Vector3 shootPos, Transform target, BlockColor targetColor)
     {
         this.targetColor = targetColor;
+        this.target = target;
         transform.position = shootPos;
-        desiredVelocity = speed * direction; // Store desired velocity
         gameObject.SetActive(true);
         validBreak = false;
     }
 
     private void FixedUpdate()
     {
-        if (!validBreak)
+        if (!validBreak && target != null)
         {
-            rb.MovePosition(rb.position + desiredVelocity * Time.fixedDeltaTime);
+            Vector3 desiredVelocity = (target.position - transform.position).normalized;
+            rb.MovePosition(rb.position + speed * desiredVelocity * Time.fixedDeltaTime);
         }
     }
     private bool validBreak = false;
@@ -47,7 +47,7 @@ public class Ball : MonoBehaviour
     private void ResetAndPool()
     {
         transform.position = new Vector3(0, 0, -50);
-        desiredVelocity = Vector3.zero;
+        target = null;
         targetColor = BlockColor.Unassigned;
         BallPool.Instance.ReturnBall(this);
         gameObject.SetActive(false);

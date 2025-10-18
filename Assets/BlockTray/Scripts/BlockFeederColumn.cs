@@ -17,6 +17,7 @@ public class BlockFeederColumn : MonoBehaviour
     [SerializeField] private float bottomBlockPosY = -0.1f;
     [SerializeField] private float blockVerticalSpacing = 0.16f;
     [SerializeField] private float blockGapZ = 0.53f;
+    [SerializeField] private float cloumnSlidingSpeed = 5f;
 
     [Header("References")]
     [SerializeField] private Transform slidingColumnParent;
@@ -28,7 +29,7 @@ public class BlockFeederColumn : MonoBehaviour
     private Dictionary<int, VertStack> blockStacks = new Dictionary<int, VertStack>();
     private VertStack targetingStack => blockStacks.ContainsKey(currentBreakIndex) ? blockStacks[currentBreakIndex] : null;
     private List<VertStackData> columnData;
-
+    private Queue<Tween> slidingColumnTween = new();
     public void SetLevelLayoutInfo(ColumnData columnData)
     {
         this.columnData = new List<VertStackData>(columnData.vertStacks);
@@ -42,18 +43,35 @@ public class BlockFeederColumn : MonoBehaviour
         ClearExistingBlocks();
         float startY = bottomBlockPosY;
         int stackCounter = 0;
+
         blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
 
-        for (int blockIterator = 0; currentFillIndex < rowCount; blockIterator++)
+        {// Just to make 1st block breakable
+            Block block = CreateNewBlock(startY, stackCounter);
+            var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
+            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, OnBlockBreak, currentFillIndex == 0 && stackCounter >= columnData[currentFillIndex].blockCount - 1);
+            blockStacks[currentFillIndex].blocks.Push(feederInfo);
+
+            // Decide whether to stack further in current row or move to next row
+            if (stackCounter < columnData[currentFillIndex].blockCount - 1)
+            {
+                stackCounter++;
+            }
+            else
+            {
+                stackCounter = 0;
+                currentFillIndex++;
+
+                // Add to new row element
+                if (!blockStacks.ContainsKey(currentFillIndex))
+                    blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
+            }
+        }
+
+        while (currentFillIndex < rowCount)
         {
             // Get block from pool
-            var block = BlockPool.Instance.GetBlock();
-            block.transform.SetParent(slidingColumnParent, false);
-
-            float posY = startY + (stackCounter * blockVerticalSpacing);
-            float posZ = currentFillIndex * blockGapZ;
-            block.transform.localPosition = new Vector3(0f, posY, posZ);
-            block.transform.localRotation = Quaternion.identity;
+            var block = CreateNewBlock(startY, stackCounter);
 
             var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
             block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, OnBlockBreak);
@@ -76,6 +94,18 @@ public class BlockFeederColumn : MonoBehaviour
         }
     }
 
+    private Block CreateNewBlock(float startY, int stackCounter)
+    {
+        var block = BlockPool.Instance.GetBlock();
+        block.transform.SetParent(slidingColumnParent, false);
+
+        float posY = startY + (stackCounter * blockVerticalSpacing);
+        float posZ = currentFillIndex * blockGapZ;
+        block.transform.localPosition = new Vector3(0f, posY, posZ);
+        block.transform.localRotation = Quaternion.identity;
+        return block;
+    }
+
     /// <summary>
     /// Called when a block breaks.
     /// Validates block breaking sequence.
@@ -87,11 +117,11 @@ public class BlockFeederColumn : MonoBehaviour
         if (targetingStack == null || targetingStack.Top != brokenStackInfo)
         {
             Debug.LogError("Block break sequence mismatch!");
-
+            return;
         }
 
         targetingStack.blocks.Pop();
-
+        
         if (targetingStack.blocks.Count <= 0)
         {
             // Remove empty row
@@ -103,14 +133,28 @@ public class BlockFeederColumn : MonoBehaviour
             Vector3 endPos = startPos - new Vector3(0f, 0f, slideDistance);
 
             //Add new element at the top
-            Debug.Log($"Current Fill Index: {currentFillIndex}, Column Data Count: {columnData.Count}");
             if (currentFillIndex < columnData.Count)
             {
                 AddNewRowAtTop();
             }
             //Tweening Sliding animation using DOTween
-            slidingColumnParent.DOLocalMove(endPos, 0.25f).SetEase(Ease.OutCubic);
+            Tween newTween = slidingColumnParent.DOLocalMove(endPos, 0.25f).SetEase(Ease.OutCubic)
+                .OnComplete(() => CheckTweenQueue())
+                .Pause();
+            slidingColumnTween.Enqueue(newTween);
+
+            if (slidingColumnTween.Count <= 1)
+                newTween.Play();
         }
+
+        if (targetingStack?.blocks.Count > 0)
+            targetingStack.Top.block.CanBreakNow();
+    }
+    private void CheckTweenQueue()
+    {
+        slidingColumnTween.Dequeue().Kill();
+        if (slidingColumnTween.Count > 0)
+            slidingColumnTween.Peek().Play();
     }
 
     /// <summary>
@@ -199,7 +243,7 @@ public class FeedingBlockInfo
     public BlockColor color;
     public Block block;
 
-    public FeedingBlockInfo() {color = BlockColor.Unassigned; block = null; }
+    public FeedingBlockInfo() { color = BlockColor.Unassigned; block = null; }
 
     public FeedingBlockInfo(int index, BlockColor color, Block block)
     {

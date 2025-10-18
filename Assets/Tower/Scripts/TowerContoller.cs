@@ -47,7 +47,6 @@ public class TowerContoller : Singleton<TowerContoller>
     }
     public void WaitingSlotLeft(int column, int emptiedIndex)
     {
-        Debug.Log($"Slot left at column {column}, index {emptiedIndex}");
         int key = column + ((emptiedIndex-1) * inlineGridX);
         int nextKey = column + (emptiedIndex * inlineGridX);
         if (activeTowers.ContainsKey(nextKey))
@@ -66,12 +65,12 @@ public class TowerContoller : Singleton<TowerContoller>
 
     public void TowerSelected(int column, int emptiedIndex)
     {
-        Debug.Log($"Tower selected at column {column}, index {emptiedIndex}");
         int key = column + ((emptiedIndex - 1) * inlineGridX);
         if (activeTowers.ContainsKey(key))
         {
             Tower towerToMove = activeTowers[key];
             Vector3 newPos = shooterGrid.GetWorldPosition(key);
+            Debug.Log("ShooterPos : " + newPos);
             if(newPos == Vector3.down)
             {
                 Debug.LogWarning("No available shooter platform!");

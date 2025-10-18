@@ -14,18 +14,24 @@ public class Block : MonoBehaviour
     private FeedingBlockInfo _assignedinfo;                  // Info assigned to this block
     private Action<FeedingBlockInfo> _onBlockBreakRef;       // Callback when block breaks
 
+    private bool isBreakable = false;
+    public bool IsBreakable { get  { return isBreakable; } }
     public BlockColor BlockColor { get { return _assignedinfo != null ? _assignedinfo.color : BlockColor.Unassigned; } }
+    public void CanBreakNow() => isBreakable = true;
+    public void IsTargeted() => isBreakable = false;
+
     /// <summary>
     /// Set up the block with material, info, and break callback.
     /// </summary>
     /// <param name="colorMaterial">Material to assign</param>
     /// <param name="assignedInfo">Block info</param>
     /// <param name="onBlockBreak">Callback when block breaks</param>
-    public void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, Action<FeedingBlockInfo> onBlockBreak)
+    public void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, Action<FeedingBlockInfo> onBlockBreak, bool isBreakable = false)
     {
         meshRenderer.sharedMaterial = colorMaterial;
         _assignedinfo = assignedInfo;
         _onBlockBreakRef = onBlockBreak;
+        this.isBreakable = isBreakable;
         gameObject.SetActive(true);
     }
 

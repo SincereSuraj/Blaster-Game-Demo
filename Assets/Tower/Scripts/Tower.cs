@@ -25,7 +25,7 @@ public class Tower : MonoBehaviour
     private BlockColor targetBlockColor;
     private int ballCount;
     private BlockColorMaterialPair currentMaterialPair;
-
+    private Vector3 shootingPosition;
     private void Start()
     {
         _animator = GetComponent<Animator>();
@@ -78,8 +78,8 @@ public class Tower : MonoBehaviour
             }
             else if (newPosIndex == 0 && currentState.Equals(TowerState.Ready))
             {
-                Debug.Log("tower reached Active state");
                 currentState = TowerState.Active;
+                shootingPosition = position;
                 //Start polling Coroutine to find target and shoot
                 StartCoroutine(ShootingPoll());
                 //start shooting
@@ -95,7 +95,7 @@ public class Tower : MonoBehaviour
         TowerContoller.Instance.WaitingSlotLeft(columnIndex, posIndex);
     }
 
-    private Queue<Transform> targetPoints = new Queue<Transform>();
+    private Queue<Block> targetPoints = new Queue<Block>();
     public LayerMask targetLayer;
     public float scanRange = 5f;
     private IEnumerator ShootingPoll()
@@ -111,69 +111,67 @@ public class Tower : MonoBehaviour
             }
             yield return cooldown;
         }
-
         RunAwayAndPool();
     }
+    private static readonly Collider[] overlapResults = new Collider[256]; // Reuse globally (no alloc)
     private void FindTarget()
     {
-        // Use non-alloc version to reduce GC
-        Collider[] overlapResults = new Collider[50]; // Reuse or make class-level
+        //Non-alloc sphere overlap
         int numTargets = Physics.OverlapSphereNonAlloc(transform.position, scanRange, overlapResults, targetLayer);
 
-        List<Transform> validTargets = new List<Transform>();
-        // Collect valid targets
+        var shootPos = shootPoint.position;
+        var validTargets = new List<(Block target, float distSqr)>();
+
         for (int i = 0; i < numTargets; i++)
         {
             Block targetBlock = overlapResults[i].GetComponent<Block>();
             if (targetBlock != null && targetBlockColor.Equals(targetBlock.BlockColor))
             {
-                validTargets.Add(targetBlock.shootTarget);
+                float distSqr = (shootPos - targetBlock.shootTarget.position).magnitude;
+                validTargets.Add((targetBlock, distSqr));
             }
         }
+        //Sort, ascending order by distance
+        validTargets.Sort((a, b) => a.distSqr.CompareTo(b.distSqr));
 
-        // Sort by distance
-        validTargets.Sort((a, b) =>
-            Vector3.Distance(shootPoint.position, a.position)
-            .CompareTo(Vector3.Distance(shootPoint.position, b.position)));
-
-        int targetsToTake = Mathf.Min(validTargets.Count, ballCount);
-        // Enqueue sorted targets directly
-        for (int iterator = 0; iterator < targetsToTake; iterator++)
+        //Clear queue and enqueue the nearest targets
+        targetPoints.Clear();
+        int count = Mathf.Min(ballCount, validTargets.Count);
+        for (int i = 0; i < count; i++)
         {
-            targetPoints.Enqueue(validTargets[iterator]);
+            targetPoints.Enqueue(validTargets[i].target);
         }
     }
+
     private void ShootBall()
     {
         //Shoot logic
         while (targetPoints.Count > 0)
         {
-            Transform TargetBlock = targetPoints.Dequeue();
-            Vector3 rayDirection = (TargetBlock.position - shootPoint.position).normalized;
-            if (Physics.Raycast(shootPoint.position, rayDirection, out RaycastHit hit, 5, targetLayer))
+            Block targetBlock = targetPoints.Dequeue();
+            if (targetBlock.IsBreakable)
             {
-                if (TargetBlock == hit.transform.GetComponent<Block>().shootTarget)
+                targetBlock.IsTargeted();
+                Vector3 rayDirection = (targetBlock.shootTarget.position - shootPoint.position).normalized;
+                transform.DOLookAt(transform.position + rayDirection, 0.8f / shootRate).OnComplete(() =>
                 {
-                    transform.DOLookAt(transform.position + rayDirection, 0.8f / shootRate).OnComplete(() =>
-                    {
-                        Ball newBall = BallPool.Instance.GetBall();
-                        newBall.Shoot(shootPoint.position, rayDirection, targetBlockColor);
-                        ballCount--;
-                        ballCountText.text = ballCount.ToString();
-                    });
-                    return;
-                }
+                    Ball newBall = BallPool.Instance.GetBall();
+                    newBall.Shoot(shootPoint.position, targetBlock.shootTarget, targetBlockColor);
+                    ballCount--;
+                    ballCountText.text = ballCount.ToString();
+                });
+                return;
             }
         }
     }
     private void RunAwayAndPool()
     {
+        TowerContoller.Instance.FreeupShooterLine(shootingPosition);
         Action onCompleteAction = () =>
         {
             TowerContoller.Instance.ReturnTowerToPool(this);
             ResetTower();
         };
-        TowerContoller.Instance.FreeupShooterLine(transform.position);
         Move(0, TowerContoller.Instance.towerRunAwayTarget.position, onCompleteAction);
     }
     private void ResetTower()

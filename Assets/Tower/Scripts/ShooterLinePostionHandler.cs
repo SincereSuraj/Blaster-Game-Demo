@@ -26,6 +26,7 @@ public class ShooterLinePostionHandler : TowerGridPositionHandler
     }
     public override void FreePlatformAtPosition(Vector3 position)
     {
+        Debug.Log("Releasing Position : " +  position);
         if(ShooterPlatformAvailability.ContainsKey(position))
             ShooterPlatformAvailability[position] = true;
     }
