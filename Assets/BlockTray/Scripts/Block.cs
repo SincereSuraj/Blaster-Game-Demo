@@ -1,5 +1,6 @@
 using DG.Tweening;
 using System;
+using System.Collections;
 using UnityEngine;
 
 /// <summary>
@@ -18,7 +19,6 @@ public class Block : MonoBehaviour
     public bool IsBreakable { get  { return isBreakable; } }
     public BlockColor BlockColor { get { return _assignedinfo != null ? _assignedinfo.color : BlockColor.Unassigned; } }
     public void CanBreakNow() => isBreakable = true;
-    public void IsTargeted() => isBreakable = false;
 
     /// <summary>
     /// Set up the block with material, info, and break callback.
@@ -65,6 +65,17 @@ public class Block : MonoBehaviour
     {
         transform.DOLocalMove(pushVector,0.5f).OnComplete(()=>transform.DOLocalMove(-pushVector,0.4f));
     }
+    public void IsTargeted()
+    {
+        isBreakable = false;
+        StartCoroutine(RevokeTarget());
+    }
+    private IEnumerator RevokeTarget()  //this is a fail safe
+    {
+        yield return new WaitForSeconds(0.5f);
+        isBreakable = true;
+    }
+
     /// <summary>
     /// Resets the block.
     /// </summary>

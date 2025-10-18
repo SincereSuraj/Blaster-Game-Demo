@@ -13,21 +13,19 @@ public class ShooterLinePostionHandler : TowerGridPositionHandler
     public override Vector3 GetWorldPosition(int index)
     {
         Vector3 availablePlatform = ShooterPlatformAvailability.FirstOrDefault(kv => kv.Value).Key;
-        if(availablePlatform != null)
+        if (availablePlatform == default || availablePlatform == null)
+        {
+            return Vector3.down;    // using Vector3.Down for false result
+        }
+        else
         {
             ShooterPlatformAvailability[availablePlatform] = false;
             return availablePlatform;
         }
-        else
-        {
-            Debug.LogWarning("No available shooter platforms!");
-            return Vector3.down;
-        }
     }
     public override void FreePlatformAtPosition(Vector3 position)
     {
-        Debug.Log("Releasing Position : " +  position);
-        if(ShooterPlatformAvailability.ContainsKey(position))
+        if (ShooterPlatformAvailability.ContainsKey(position))
             ShooterPlatformAvailability[position] = true;
     }
 }
