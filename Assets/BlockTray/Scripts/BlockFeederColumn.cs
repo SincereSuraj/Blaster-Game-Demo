@@ -166,6 +166,12 @@ public class BlockFeederColumn : MonoBehaviour
         int stackCounter = 0;
         int newRowIndex = currentFillIndex++;
 
+        var blockColorPair = colorMaterialRef.GetColorMaterialPair(columnData[newRowIndex].color);
+        if (blockColorPair.color.Equals(BlockColor.Unassigned))
+        {
+            return;
+        }
+
         VertStack newVertStack;
         if (blockStacks.ContainsKey(newRowIndex))
         {
@@ -178,7 +184,7 @@ public class BlockFeederColumn : MonoBehaviour
         }
 
         // Fill row with blocks
-        while (stackCounter < columnData[currentFillIndex].blockCount)
+        while (stackCounter < columnData[newRowIndex].blockCount)
         {
             var blockGO = BlockPool.Instance.GetBlock();
             blockGO.transform.SetParent(slidingColumnParent, false);
@@ -189,8 +195,8 @@ public class BlockFeederColumn : MonoBehaviour
             blockGO.transform.localPosition = new Vector3(0f, posY, posZ);
             blockGO.transform.localRotation = Quaternion.identity;
 
-            var feederInfo = new FeedingBlockInfo(newRowIndex, columnData[currentFillIndex].color, blockGO);
-            blockGO.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, OnBlockBreak);
+            var feederInfo = new FeedingBlockInfo(newRowIndex, columnData[newRowIndex].color, blockGO);
+            blockGO.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[newRowIndex].color), feederInfo, OnBlockBreak);
 
             newVertStack.blocks.Push(feederInfo);
             stackCounter++;

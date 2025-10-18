@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,8 +15,10 @@ public class LevelLayoutEditorWindow : EditorWindow
 {
     public ColorMaterialReference colorMaterialRef;
     private LevelData levelData;
-    private Vector2 scroll;
+    private Vector2 blockGridScroll, pageScroll, towerGridScroll;
     private int maxStackEditable = 3;
+
+    private bool showTowerSettings = true;
 
 
     [MenuItem("Tools/Level Layout Editor")]
@@ -48,7 +53,15 @@ public class LevelLayoutEditorWindow : EditorWindow
         EditorGUILayout.Space();
         DrawToolbar();
 
+        EditorGUILayout.Space();
+
+        // Wrap current grid and new tower settings in one main scroll
+        pageScroll = EditorGUILayout.BeginScrollView(pageScroll);
         DrawGrid();
+        EditorGUILayout.Space(20);
+        DrawTowerConfig();
+        EditorGUILayout.EndScrollView();
+
 
         EditorGUILayout.Space();
         DrawFooter();
@@ -93,7 +106,7 @@ public class LevelLayoutEditorWindow : EditorWindow
     private void DrawGrid()
     {
         int maxRows = levelData.MaxRowCount();
-        scroll = EditorGUILayout.BeginScrollView(scroll);
+        blockGridScroll = EditorGUILayout.BeginScrollView(blockGridScroll);
         // Draw rows top-down (higher X values appear at top)
         for (int x = maxRows - 1; x >= 0; x--)
         {
@@ -106,10 +119,9 @@ public class LevelLayoutEditorWindow : EditorWindow
             }
             if (x == selectedRow)
             {
-                EditorGUILayout.Space();
+                GUILayout.Space(1);
                 GUILayout.Label("->", GUILayout.Width(25));
             }
-            //GUILayout.Label($"X{x}", GUILayout.Width(25));
             EditorGUILayout.EndVertical();
 
             for (int z = 0; z < 10; z++)
@@ -126,8 +138,6 @@ public class LevelLayoutEditorWindow : EditorWindow
 
                 if (x == selectedRow)
                 {
-                    GUILayout.Space(1);
-
                     EditorGUILayout.BeginHorizontal();
                     if (GUILayout.Button("<", GUILayout.Width(25)))
                     {
@@ -182,20 +192,205 @@ public class LevelLayoutEditorWindow : EditorWindow
                 }
                 EditorGUILayout.EndVertical();
             }
+
+            //To make the Grid Center Aligned
+            EditorGUILayout.BeginVertical();
+            EditorGUILayout.EndVertical();
+
             EditorGUILayout.EndHorizontal();
+            GUILayout.Space(4);
         }
         EditorGUILayout.EndScrollView();
+    }
+    private int selectedTowerRow = 0;
+    private void DrawTowerConfig()
+    {
+        showTowerSettings = EditorGUILayout.Foldout(showTowerSettings, "Tower Configuration", true);
+        if (!showTowerSettings) return;
+
+        EditorGUILayout.BeginVertical("box");
+        levelData.shooterLinePosCount = EditorGUILayout.IntField("Shooter Line Pos Count", levelData.shooterLinePosCount);
+        levelData.inlineGridX = EditorGUILayout.IntField("Inline Grid X", levelData.inlineGridX);
+        if (GUILayout.Button("Rebuild", GUILayout.Width(50)))
+        {
+            RebuildTower(levelData.inlineGridX);
+        }
+        EditorGUILayout.Space(10);
+        //GUILayout.Label("Tower Sequence", EditorStyles.boldLabel);
+
+        towerGridScroll = EditorGUILayout.BeginScrollView(towerGridScroll, GUILayout.Height(200));
+        int maxTowerRows = levelData.towerSequence.Count;
+        for (int i = 0; i < maxTowerRows; i++)
+        {
+            var towerRow = levelData.towerSequence[i];
+
+            EditorGUILayout.BeginHorizontal();
+            // Row selector
+            EditorGUILayout.BeginVertical();
+            if (GUILayout.Button($"R{i}", GUILayout.Width(25)))
+            {
+                selectedTowerRow = i;
+            }
+            if (i == selectedTowerRow)
+            {
+                GUILayout.Space(1);
+                GUILayout.Label("->", GUILayout.Width(25));
+            }
+            EditorGUILayout.EndVertical();
+
+
+            // Towers in row
+            for (int j = 0; j < towerRow.towers.Count; j++)
+            {
+                var tower = towerRow.towers[j];
+
+                GUIStyle coloredArea = new GUIStyle(GUI.skin.box);
+                coloredArea.normal.background = MakeTex(1, 1, colorMaterialRef.GetMaterial(tower.towerColor).color);
+
+                EditorGUILayout.BeginVertical(coloredArea, GUILayout.Width(70), GUILayout.Height(40));
+
+                if (i == selectedTowerRow)
+                {
+                    GUILayout.Space(1);
+
+                    // Color picker buttons
+                    EditorGUILayout.BeginHorizontal();
+                    if (GUILayout.Button("<", GUILayout.Width(25)))
+                    {
+                        int tempColorIndex = (int)tower.towerColor;
+                        tempColorIndex--;
+                        tower.towerColor = (BlockColor)(tempColorIndex < 0 ? 0 : tempColorIndex);
+                    }
+                    EditorGUILayout.Space(5);
+                    if (GUILayout.Button(">", GUILayout.Width(25)))
+                    {
+                        int tempColorIndex = (int)tower.towerColor;
+                        tempColorIndex++;
+                        int maxColorValue = Enum.GetNames(typeof(BlockColor)).Length - 1;
+                        tower.towerColor = (BlockColor)(tempColorIndex > maxColorValue ? maxColorValue : tempColorIndex);
+                    }
+                    EditorGUILayout.EndHorizontal();
+
+                    GUILayout.Space(4);
+                    tower.towerColor = (BlockColor)EditorGUILayout.EnumPopup(tower.towerColor);
+
+                    // Ball count controls
+                    EditorGUILayout.BeginHorizontal();
+                    GUILayout.Space(2);
+                    if (GUILayout.Button("-", GUILayout.Width(20)))
+                    {
+                        if (tower.ballCount > 5)
+                            tower.ballCount -= 5;
+                        EditorUtility.SetDirty(levelData);
+                    }
+                    tower.ballCount = EditorGUILayout.IntField(tower.ballCount, GUILayout.Width(20));
+                    if (GUILayout.Button("+", GUILayout.Width(20)))
+                    {
+                        tower.ballCount += 5;
+                        EditorUtility.SetDirty(levelData);
+                        towerGridScroll.y = float.MaxValue;
+                    }
+                    GUILayout.Space(2);
+                    EditorGUILayout.EndHorizontal();
+                }
+                else
+                {
+                    // Just show the ball count centered
+                    GUILayout.Space(27);
+                    EditorGUILayout.BeginHorizontal();
+                    GUILayout.Space(25);
+                    GUILayout.Label($"{tower.ballCount}", bigCenterStyle, GUILayout.MinHeight(13), GUILayout.MaxHeight(14), GUILayout.MinWidth(18), GUILayout.MaxWidth(18));
+                    GUILayout.Space(25);
+                    EditorGUILayout.EndHorizontal();
+                    GUILayout.Space(27);
+                }
+
+                EditorGUILayout.EndVertical();
+            }
+            float requiredSpace = GetSpacingValue(levelData.inlineGridX);
+            GUILayout.Space(requiredSpace);
+
+            //To make the Grid Center Aligned
+            EditorGUILayout.BeginVertical();
+            EditorGUILayout.EndVertical();
+
+            EditorGUILayout.EndHorizontal();
+            GUILayout.Space(4); // Space between rows
+        }
+
+        EditorGUILayout.EndScrollView();
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("+ Add Row"))
+        {
+            TowerRow newEntry;
+            if (levelData.towerSequence.Count > 0)
+            {
+                newEntry = new TowerRow(levelData.towerSequence[levelData.towerSequence.Count - 1]);
+            }
+            else
+            {
+                newEntry = new TowerRow();
+                for (int i = 0; i < levelData.inlineGridX; i++)
+                {
+                    newEntry.AddNewTower(new TowerInfo());
+                }
+            }
+            levelData.towerSequence.Add(newEntry);
+            selectedTowerRow++;
+            EditorUtility.SetDirty(levelData);
+        }
+        if (GUILayout.Button("- Remove Row"))
+        {
+            if (levelData.towerSequence.Count > 0)
+            {
+                levelData.towerSequence.RemoveAt(levelData.towerSequence.Count - 1);
+                EditorUtility.SetDirty(levelData);
+
+                if (selectedTowerRow >= levelData.towerSequence.Count)
+                    selectedTowerRow--;
+            }
+        }
+        EditorGUILayout.EndHorizontal();
+        EditorGUILayout.EndVertical();
     }
 
     private void DrawFooter()
     {
         EditorGUILayout.BeginHorizontal();
-        GUILayout.Label($"Rows (X): {levelData.MaxRowCount()}", GUILayout.Width(140));
-        GUILayout.Label($"Total Blocks: {levelData.TotalBlockCount()}", GUILayout.Width(140));
+        GUILayout.Space(20);
+
+        GUILayout.Label($"Total Blocks: {levelData.TotalBlockCount()}");
+        GUILayout.Space(10);
+
         if (GUILayout.Button("Save Asset", GUILayout.Width(120)))
             SaveAsAsset();
+
+        GUILayout.Space(10);
+        GUIStyle validColor = new GUIStyle(GUI.skin.box);
+        validColor.normal.background = MakeTex(1, 1, Color.green);
+        validColor.normal.textColor = Color.black;
+        GUIStyle invalidColor = new GUIStyle(GUI.skin.box);
+        invalidColor.normal.background = MakeTex(1, 1, Color.red);
+        invalidColor.normal.textColor = Color.yellow;
+
+        foreach (BlockColor color in Enum.GetValues(typeof(BlockColor)))
+        {
+            if (color == BlockColor.Unassigned) // skip unassigned placeholder
+                continue;
+
+            int blockCount = 0, towerCount = 0;
+            if (levelData.blocksCount != null)
+                levelData.blocksCount.TryGetValue(color, out blockCount);
+            if (levelData.towerBallCount != null)
+                levelData.towerBallCount.TryGetValue(color, out towerCount);
+
+            GUILayout.Label($"| {color}: B-> {blockCount}, T-> {towerCount} |", (blockCount == towerCount) ? validColor : invalidColor);
+            GUILayout.Space(10);
+        }
         EditorGUILayout.EndHorizontal();
     }
+
+
 
     private void EnsureReady()
     {
@@ -236,8 +431,8 @@ public class LevelLayoutEditorWindow : EditorWindow
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }
-
         CountBlocks();
+        CountTowers();
         EditorUtility.SetDirty(levelData);
         Selection.activeObject = levelData;
     }
@@ -249,7 +444,7 @@ public class LevelLayoutEditorWindow : EditorWindow
         {
             foreach (var stack in col.vertStacks)
             {
-                if (stack.color == BlockColor.Unassigned)
+                if (stack.color.Equals(BlockColor.Unassigned))
                     continue;
                 if (!levelData.blocksCount.ContainsKey(stack.color))
                     levelData.blocksCount.Add(stack.color, 0);
@@ -258,7 +453,28 @@ public class LevelLayoutEditorWindow : EditorWindow
             }
         }
     }
+    private void CountTowers()
+    {
+        int count = 0;
+        levelData.EnsureColumns();
+        levelData.towerBallCount = new Dictionary<BlockColor, int>();
+        foreach (var towerSeq in levelData.towerSequence)
+        {
+            foreach (var towerInfo in towerSeq.towers)
+            {
+                if (towerInfo.towerColor.Equals(BlockColor.Unassigned))
+                    continue;
 
+                if (!levelData.towerBallCount.ContainsKey(towerInfo.towerColor))
+                    levelData.towerBallCount.Add(towerInfo.towerColor, 0);
+
+                levelData.towerBallCount[towerInfo.towerColor] += towerInfo.ballCount;
+
+                count++;
+            }
+        }
+        levelData.totalTowerCount = count;
+    }
     private void AddRowTop()
     {
         EnsureReady();
@@ -298,6 +514,37 @@ public class LevelLayoutEditorWindow : EditorWindow
         EditorUtility.SetDirty(levelData);
     }
 
+    private void RebuildTower(int newLength)
+    {
+        if (levelData.towerSequence.Count > 0)
+        {
+
+            int currentLength = levelData.towerSequence[0].towers.Count;
+            if (newLength > currentLength)
+            {
+                foreach (var item in levelData.towerSequence)
+                {
+                    for (int i = currentLength; i < newLength; i++)
+                    {
+                        item.AddNewTower(new TowerInfo(item.towers[currentLength - 1]));
+                    }
+                }
+            }
+            else if (newLength < currentLength)
+            {
+                foreach (var item in levelData.towerSequence)
+                {
+                    for (int i = currentLength; i > newLength; i--)
+                    {
+                        item.towers.RemoveAt(newLength);
+                    }
+                }
+            }
+        }
+        CountBlocks();
+        CountTowers();
+    }
+
     // Helper to make a 1x1 texture
     Texture2D MakeTex(int width, int height, Color col)
     {
@@ -308,4 +555,17 @@ public class LevelLayoutEditorWindow : EditorWindow
         tex.Apply();
         return tex;
     }
+
+    // Returns Y value for given X based on your fitted curve
+    float GetSpacingValue(float gridX)  //not accurate but works
+    {
+        return
+            -0.11830357f * Mathf.Pow(gridX, 5) +
+             3.38764881f * Mathf.Pow(gridX, 4) -
+            36.24404762f * Mathf.Pow(gridX, 3) +
+           178.5922619f * Mathf.Pow(gridX, 2) -
+           419.5595238f * gridX +
+           534.2857143f;
+    }
+
 }

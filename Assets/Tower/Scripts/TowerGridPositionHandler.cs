@@ -14,15 +14,17 @@ public class TowerGridPositionHandler : MonoBehaviour
     protected List<Transform> activePlatform = new List<Transform>();
     protected int gridX = 1;
     private float startX = 0f;
-    public virtual void SetupGridForCount(int gridX, int elementCount)
+    public virtual int SetupGridForCount(int gridX, int elementCount)
     {
+
         this.gridX = gridX;
 
         float totalWidth = gridX * spacingX;
         startX = spacingX / 2f - totalWidth / 2f;
 
         int i = 0;
-        for (; i < elementCount; i++)
+        int count = Mathf.Min(elementCount, basePlatforms.Count);
+        for (; i < count; i++)
         {
             basePlatforms[i].transform.position = CalculatePositionForPlatforms(i);
             basePlatforms[i].gameObject.SetActive(true);
@@ -32,6 +34,9 @@ public class TowerGridPositionHandler : MonoBehaviour
         {
             basePlatforms[i].gameObject.SetActive(false);
         }
+        Debug.Log($"elements {elementCount}, Count {count}");
+        int gridZ = Mathf.CeilToInt((float)elementCount / gridX);
+        return gridZ;
     }
     private Vector3 CalculatePositionForPlatforms(int index)
     {
@@ -49,7 +54,7 @@ public class TowerGridPositionHandler : MonoBehaviour
     {
         if (index < 0 || index > activePlatform.Count - 1)
         {
-            Debug.LogWarning("Index out of range in GetWorldPosition");
+            //Index out of range in GetWorldPosition
             return Vector3.down;
         }
         else
@@ -61,20 +66,4 @@ public class TowerGridPositionHandler : MonoBehaviour
     {
         // Optional override in derived classes.
     }
-
-    #region Test setup
-    [Header("Test Board"), Range(1, 5)]
-    public int testGridX = 3;
-    [Range(1, 15)]
-    public int testElement = 3;
-    public bool triggerTestSetup = false;
-    private void Update()
-    {
-        if (triggerTestSetup)
-        {
-            triggerTestSetup = false;
-            SetupGridForCount(testGridX, testElement);
-        }
-    }
-    #endregion
 }

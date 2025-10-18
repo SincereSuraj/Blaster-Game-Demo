@@ -284,3 +284,12 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
+  shooterLinePosCount: 2
+  inlineGridX: 2
+  towerSequence:
+  - towers:
+    - towerColor: 4
+      ballCount: 60
+    - towerColor: 1
+      ballCount: 60
+  totalTowerCount: 2

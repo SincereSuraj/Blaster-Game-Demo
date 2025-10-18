@@ -16,7 +16,7 @@ public class Block : MonoBehaviour
     private Action<FeedingBlockInfo> _onBlockBreakRef;       // Callback when block breaks
 
     private bool isBreakable = false;
-    public bool IsBreakable { get  { return isBreakable; } }
+    public bool IsBreakable { get { return isBreakable; } }
     public BlockColor BlockColor { get { return _assignedinfo != null ? _assignedinfo.color : BlockColor.Unassigned; } }
     public void CanBreakNow() => isBreakable = true;
 
@@ -59,16 +59,17 @@ public class Block : MonoBehaviour
         DOTween.Kill(gameObject);
         AnimateBreakingBlock();
         _onBlockBreakRef?.Invoke(_assignedinfo);
+        TrayDataController.onBlockBroken?.Invoke();
         GoBackToPool();
     }
     public void PushAwayBlock(Vector3 pushVector)
     {
-        transform.DOLocalMove(pushVector,0.5f).OnComplete(()=>transform.DOLocalMove(-pushVector,0.4f));
+        transform.DOLocalMove(pushVector, 0.5f).OnComplete(() => transform.DOLocalMove(-pushVector, 0.4f));
     }
     public void IsTargeted()
     {
         isBreakable = false;
-        StartCoroutine(RevokeTarget());
+        if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
     }
     private IEnumerator RevokeTarget()  //this is a fail safe
     {

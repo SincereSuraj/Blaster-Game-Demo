@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TowerContoller : Singleton<TowerContoller>
@@ -8,19 +10,26 @@ public class TowerContoller : Singleton<TowerContoller>
     [SerializeField] private ColorMaterialReference colorMaterialRef;
     [SerializeField] private TowerPool towerPool;
     [SerializeField] private TowerGridPositionHandler shooterGrid, inlineGrid;
-    
+
     public Transform towerRunAwayTarget;
 
-    public int shooterGridX = 4;
-    public int inlineGridX = 3, gridZ = 4;
+    private int shooterGridX = 4;
+    private int inlineGridX = 3, gridZ = 3;
 
     private Dictionary<int, Tower> activeTowers = new Dictionary<int, Tower>();
-
+    private Dictionary<int, int> loadTowerPointer = new Dictionary<int, int>();
+    private Dictionary<Tower, TowerState> shootLineTowerState = new Dictionary<Tower, TowerState>();
+    private int currentLevel = 1;
+    private LevelData levelData;
     public void Start()
     {
-        //load level data
+        //currentLevel = GameManager.Instance.CurreLevel;
+        levelData = levelDataCollection.levels[currentLevel];
+        shooterGridX = levelData.shooterLinePosCount;
+        inlineGridX = levelData.inlineGridX;
+
         shooterGrid.SetupGridForCount(shooterGridX, shooterGridX);
-        inlineGrid.SetupGridForCount(inlineGridX, gridZ * inlineGridX);
+        gridZ = inlineGrid.SetupGridForCount(inlineGridX, levelData.totalTowerCount);
         InitialFill();
     }
     private void InitialFill()
@@ -31,7 +40,8 @@ public class TowerContoller : Singleton<TowerContoller>
             {
                 int towerIterator = iterateColumn + (iterateRow * inlineGridX);
                 Tower tower = towerPool.GetTower();
-                TowerInfo towerInfo = new TowerInfo((BlockColor)Random.Range(1, 6), 20);
+                Debug.Log($"iterator : {iterateColumn}");
+                TowerInfo towerInfo = levelData.towerSequence[iterateRow].towers[iterateColumn];
                 Vector3 spawnPos = inlineGrid.GetWorldPosition(towerIterator);
                 tower.transform.position = spawnPos;
                 tower.transform.rotation = Quaternion.identity;
@@ -40,14 +50,34 @@ public class TowerContoller : Singleton<TowerContoller>
                 activeTowers.Add(towerIterator, tower);
             }
         }
+        for (int i = 0; i < inlineGridX; i++)
+        {
+            loadTowerPointer.Add(i, gridZ);
+        }
+
     }
-    private void AddTowerAtbottm()
+    private void AddTowerAtbottom(int column, int emptiedIndex)     //enptiedIndex is actual row.
     {
         //Add tower at bottom
+        if (loadTowerPointer[column] >= levelData.towerSequence.Count)//all towers are used
+            return;
+
+        TowerInfo towerInfo = levelData.towerSequence[loadTowerPointer[column]++].towers[column];
+
+        if (towerInfo.towerColor.Equals(BlockColor.Unassigned))    //all towers are used
+            return;
+
+        int key = column + ((emptiedIndex - 1) * inlineGridX);
+        Tower tower = towerPool.GetTower();
+        Vector3 newPos = inlineGrid.GetWorldPosition(key);
+        tower.transform.position = newPos;
+        tower.transform.rotation = Quaternion.identity;
+        tower.SetupTower(colorMaterialRef.GetColorMaterialPair(towerInfo.towerColor), TowerState.InLine, column, emptiedIndex, towerInfo);
+        activeTowers.Add(key, tower);
     }
     public void WaitingSlotLeft(int column, int emptiedIndex)
     {
-        int key = column + ((emptiedIndex-1) * inlineGridX);
+        int key = column + ((emptiedIndex - 1) * inlineGridX);
         int nextKey = column + (emptiedIndex * inlineGridX);
         if (activeTowers.ContainsKey(nextKey))
         {
@@ -59,7 +89,7 @@ public class TowerContoller : Singleton<TowerContoller>
         }
         else
         {
-            //Handle adding new tower at bottom
+            AddTowerAtbottom(column, emptiedIndex);
         }
     }
 
@@ -70,14 +100,14 @@ public class TowerContoller : Singleton<TowerContoller>
         {
             Tower towerToMove = activeTowers[key];
             Vector3 newPos = shooterGrid.GetWorldPosition(key);
-            Debug.Log("ShooterPos : " + newPos);
-            if(newPos == Vector3.down)
+            if (newPos == Vector3.down)
             {
-                Debug.LogWarning("No available shooter platform!");
+                //No available shooter platform
                 return;
             }
             activeTowers.Remove(key);
-            StartCoroutine(TowerMoveToNextIndexFrameGap(towerToMove, 0, newPos));
+            towerToMove.MoveToNewIndex(0, newPos);
+            //StartCoroutine(TowerMoveToNextIndexFrameGap(towerToMove, 0, newPos));
         }
     }
     private IEnumerator TowerMoveToNextIndexFrameGap(Tower tower, int newPosIndex, Vector3 position)
@@ -85,8 +115,26 @@ public class TowerContoller : Singleton<TowerContoller>
         yield return null; //wait for one frame
         tower.MoveToNewIndex(newPosIndex, position);
     }
-    public void FreeupShooterLine(Vector3 position)
+
+    public void UpdateShootLineTowerState(Tower tower, TowerState newState)
     {
+        if (shootLineTowerState.ContainsKey(tower))
+            shootLineTowerState[tower] = newState;
+
+        if (newState.Equals(TowerState.Polling))
+        {
+            if (shootLineTowerState.Count(tower => tower.Value.Equals(TowerState.Polling)) >= shooterGridX)
+            {
+                //Lose State
+                Debug.Log("Game Lost");
+            }
+        }
+    }
+    public void FreeupShooterLine(Tower tower, Vector3 position)
+    {
+        if (shootLineTowerState.ContainsKey(tower))
+            shootLineTowerState.Remove(tower);
+
         shooterGrid.FreePlatformAtPosition(position);
     }
     public void ReturnTowerToPool(Tower tower)
@@ -95,6 +143,7 @@ public class TowerContoller : Singleton<TowerContoller>
     }
 }
 
+[Serializable]
 public class TowerInfo
 {
     public BlockColor towerColor;
@@ -111,11 +160,17 @@ public class TowerInfo
         this.towerColor = towerColor;
         this.ballCount = ballCount;
     }
+    public TowerInfo(TowerInfo clone)
+    {
+        towerColor = clone.towerColor;
+        ballCount = clone.ballCount;
+    }
 }
 public enum TowerState
 {
     InLine,     // Moving through line, waiting in positions
     Ready,      // At front of line, ready for selection
     Selected,   // Chosen by player, moving toward the attack platform
-    Active      // Placed and will shoot if targets are visible
+    Active,      // Placed and will shoot if targets are visible
+    Polling
 }

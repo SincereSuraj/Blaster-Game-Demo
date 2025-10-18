@@ -47,7 +47,11 @@ public class LevelData : ScriptableObject
     public int TotalBlockCount()
     {
         EnsureColumns();
-        return columns.Sum(c => c.vertStacks.Sum(v => Mathf.Max(0, v.blockCount)));
+        if (blocksCount != null)
+            return blocksCount.Sum(c => (!c.Key.Equals(BlockColor.Unassigned)) ? c.Value : 0);
+        else
+            return columns.Sum(c => c.vertStacks.Sum(v => Mathf.Max(0, v.blockCount)));
+
     }
 
     /// <summary>
@@ -61,6 +65,40 @@ public class LevelData : ScriptableObject
             if (c.vertStacks != null && c.vertStacks.Count > max)
                 max = c.vertStacks.Count;
         return max;
+    }
+
+    // === Tower Region Configurations ===
+
+    [Header("Tower Configuration")]
+    public int shooterLinePosCount = 1;
+    public int inlineGridX = 1;
+    public List<TowerRow> towerSequence = new List<TowerRow>();
+    [HideInInspector] public int totalTowerCount = 0;
+    public Dictionary<BlockColor, int> towerBallCount = new Dictionary<BlockColor, int>();
+
+}
+[Serializable]
+public class TowerRow
+{
+    public List<TowerInfo> towers;
+
+    public TowerRow()
+    {
+        EnsureTower();
+    }
+    public TowerRow(TowerRow clone)
+    {
+        towers = clone.towers.Select(t => t != null ? new TowerInfo(t) : null).ToList();
+    }
+    private void EnsureTower()
+    {
+        if (towers == null)
+            towers = new List<TowerInfo>();
+    }
+    public void AddNewTower(TowerInfo newTower)
+    {
+        EnsureTower();
+        towers.Add(newTower);
     }
 }
 

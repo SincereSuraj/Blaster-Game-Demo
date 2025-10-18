@@ -5,10 +5,11 @@ using UnityEngine;
 public class ShooterLinePostionHandler : TowerGridPositionHandler
 {
     Dictionary<Vector3, bool> ShooterPlatformAvailability;
-    public override void SetupGridForCount(int gridX, int elementCount)
+    public override int SetupGridForCount(int gridX, int elementCount)
     {
         base.SetupGridForCount(gridX, elementCount);
         ShooterPlatformAvailability = activePlatform.ToDictionary(platform => platform.position, platform => true);
+        return 1;
     }
     public override Vector3 GetWorldPosition(int index)
     {

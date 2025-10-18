@@ -36,7 +36,7 @@ public class Tower : MonoBehaviour
         currentMaterialPair = assignedMat;
         meshRenderer.sharedMaterial = assignedMat.material;
         currentState = initState;
-
+        ballCountText.text = towerInfo.ballCount.ToString();
         if (currentState.Equals(TowerState.Ready))
             meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
 
@@ -141,6 +141,12 @@ public class Tower : MonoBehaviour
         {
             targetPoints.Enqueue(validTargets[i].target);
         }
+        if (targetPoints.Count > 0)
+            currentState = TowerState.Active;
+        else
+            currentState = TowerState.Polling;
+
+        TowerContoller.Instance.UpdateShootLineTowerState(this, currentState);
     }
 
     private void ShootBall()
@@ -166,7 +172,7 @@ public class Tower : MonoBehaviour
     }
     private void RunAwayAndPool()
     {
-        TowerContoller.Instance.FreeupShooterLine(shootingPosition);
+        TowerContoller.Instance.FreeupShooterLine(this, shootingPosition);
         Action onCompleteAction = () =>
         {
             TowerContoller.Instance.ReturnTowerToPool(this);

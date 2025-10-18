@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a613d326b949864680b3862105231e6, type: 3}
   m_Name: LevelData_6
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  level: 0
+  level: 6
   columns:
   - columnID: Col_0
     columnIndex: 0
@@ -284,3 +284,7 @@ MonoBehaviour:
       blockCount: 3
     - color: 7
       blockCount: 3
+  shooterLinePosCount: 1
+  inlineGridX: 1
+  towerSequence: []
+  totalTowerCount: 0
