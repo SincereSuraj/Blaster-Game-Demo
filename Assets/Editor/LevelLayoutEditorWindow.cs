@@ -438,6 +438,7 @@ public class LevelLayoutEditorWindow : EditorWindow
     }
     private void CountBlocks()
     {
+        int count = 0;
         levelData.EnsureColumns();
         levelData.blocksCount = new Dictionary<BlockColor, int>();
         foreach (var col in levelData.columns)
@@ -450,8 +451,10 @@ public class LevelLayoutEditorWindow : EditorWindow
                     levelData.blocksCount.Add(stack.color, 0);
 
                 levelData.blocksCount[stack.color] += stack.blockCount;
+                count += stack.blockCount;
             }
         }
+        levelData.totalBlockCount = count;
     }
     private void CountTowers()
     {

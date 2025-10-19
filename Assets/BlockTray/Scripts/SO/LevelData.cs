@@ -18,7 +18,7 @@ public class LevelData : ScriptableObject
     public Dictionary<BlockColor, int> blocksCount = null;
 
     private const int FixedColumnCount = 10;
-
+    [HideInInspector] public int totalBlockCount = 0;
     public int GetBlockCountByColor(BlockColor color)
     {
         return blocksCount != null && blocksCount.ContainsKey(color) ? blocksCount[color] : 0;
@@ -48,7 +48,7 @@ public class LevelData : ScriptableObject
     {
         EnsureColumns();
         if (blocksCount != null)
-            return blocksCount.Sum(c => (!c.Key.Equals(BlockColor.Unassigned)) ? c.Value : 0);
+            return totalBlockCount;
         else
             return columns.Sum(c => c.vertStacks.Sum(v => Mathf.Max(0, v.blockCount)));
 

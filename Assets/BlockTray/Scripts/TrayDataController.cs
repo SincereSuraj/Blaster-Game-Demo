@@ -33,7 +33,6 @@ public class TrayDataController : MonoBehaviour
             Debug.Log("Game Won");
             //WinState
         }
-        Debug.Log("Block Broken Notify : " + numberOfBlocksLeft);
     }
     private void OnDestroy()
     {
