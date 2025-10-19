@@ -6,12 +6,15 @@ using UnityEngine;
 
 public class TowerContoller : Singleton<TowerContoller>
 {
+    [Header("References")]
     [SerializeField] private LevelDataCollection levelDataCollection;
     [SerializeField] private ColorMaterialReference colorMaterialRef;
     [SerializeField] private TowerPool towerPool;
     [SerializeField] private TowerGridPositionHandler shooterGrid, inlineGrid;
 
-    public Transform towerRunAwayTarget;
+    [Header("Tower Run Away Target")]
+    public Transform atLeft;
+    public Transform atRight;
 
     private int shooterGridX = 4;
     private int inlineGridX = 3, gridZ = 3;
@@ -19,7 +22,7 @@ public class TowerContoller : Singleton<TowerContoller>
     private Dictionary<int, Tower> activeTowers = new Dictionary<int, Tower>();
     private Dictionary<int, int> loadTowerPointer = new Dictionary<int, int>();
     private Dictionary<Tower, TowerState> shootLineTowerState = new Dictionary<Tower, TowerState>();
-    private int currentLevel = 1;
+    private int currentLevel = 3;
     private LevelData levelData;
     public void Start()
     {
@@ -40,7 +43,6 @@ public class TowerContoller : Singleton<TowerContoller>
             {
                 int towerIterator = iterateColumn + (iterateRow * inlineGridX);
                 Tower tower = towerPool.GetTower();
-                Debug.Log($"iterator : {iterateColumn}");
                 TowerInfo towerInfo = levelData.towerSequence[iterateRow].towers[iterateColumn];
                 Vector3 spawnPos = inlineGrid.GetWorldPosition(towerIterator);
                 tower.transform.position = spawnPos;

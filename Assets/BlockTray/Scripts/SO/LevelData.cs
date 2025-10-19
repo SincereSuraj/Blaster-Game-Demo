@@ -47,11 +47,7 @@ public class LevelData : ScriptableObject
     public int TotalBlockCount()
     {
         EnsureColumns();
-        if (blocksCount != null)
-            return totalBlockCount;
-        else
-            return columns.Sum(c => c.vertStacks.Sum(v => Mathf.Max(0, v.blockCount)));
-
+        return columns.Sum(c => c.vertStacks.Sum(v => Mathf.Max(0, v.blockCount)));
     }
 
     /// <summary>

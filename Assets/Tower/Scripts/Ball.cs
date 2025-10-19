@@ -7,21 +7,27 @@ public class Ball : MonoBehaviour
     [SerializeField]private Rigidbody rb;
     private BlockColor targetColor = BlockColor.Unassigned;
     private Transform target;
-    public void Shoot(Vector3 shootPos, Transform target, BlockColor targetColor)
+    private GameObject targetGameObject;
+    public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor targetColor)
     {
         this.targetColor = targetColor;
-        this.target = target;
+        targetGameObject = targetBlock.gameObject;
+        target = targetBlock.shootTarget;
         transform.position = shootPos;
         gameObject.SetActive(true);
         validBreak = false;
     }
 
-    private void FixedUpdate()
+    private void Update()
     {
-        if (!validBreak && target != null)
+        if (!validBreak && target != null && targetGameObject.activeSelf)
         {
-            Vector3 desiredVelocity = (target.position - transform.position).normalized;
-            rb.MovePosition(rb.position + speed * desiredVelocity * Time.fixedDeltaTime);
+            Vector3 direction = (target.position - transform.position).normalized;
+            transform.Translate(speed * direction * Time.deltaTime,Space.World);
+        }
+        if (validBreak)
+        {
+            ResetAndPool();
         }
     }
     private bool validBreak = false;
@@ -30,8 +36,14 @@ public class Ball : MonoBehaviour
         if (other.CompareTag("Block") && !validBreak)
         {
             Block hitBlock = other.GetComponent<Block>();
-            if (targetColor.Equals(hitBlock.BlockColor)) 
+            if (hitBlock.shootTarget.Equals(target))
             {
+                if(!hitBlock.BlockColor.Equals(targetColor)) 
+                {
+                    //Validation
+                    Debug.Log("Target block is not of right color");
+                }
+
                 validBreak = true;
                 hitBlock.BreakBlock();
                 ResetAndPool();
@@ -39,7 +51,7 @@ public class Ball : MonoBehaviour
             else
             {
                 Vector3 pushVector = hitBlock.transform.position - transform.position;
-                pushVector /= 3;
+                pushVector *= 0.3f;
                 hitBlock.PushAwayBlock(pushVector);
             }
         }

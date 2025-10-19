@@ -8,7 +8,7 @@ public class TrayDataController : MonoBehaviour
     [SerializeField] private LevelDataCollection levelDataCollection;
     [SerializeField] private List<BlockFeederColumn> feederColumns = new();
 
-    private int currentLevel = 1;
+    private int currentLevel = 3;
     private List<ColumnData> columns = new();
     private int numberOfBlocksLeft = 0;
 
@@ -21,7 +21,8 @@ public class TrayDataController : MonoBehaviour
         {
             feederColumns[i].SetLevelLayoutInfo(columns[i]);
         }
-        numberOfBlocksLeft = levelDataCollection.levels[currentLevel].TotalBlockCount();
+        numberOfBlocksLeft = levelDataCollection.levels[currentLevel].totalBlockCount;
+        Debug.Log("Total blocks : " + numberOfBlocksLeft);
         onBlockBroken += DecreamentLiveBlockCount;
     }
 

@@ -162,7 +162,7 @@ public class Tower : MonoBehaviour
                 transform.DOLookAt(transform.position + rayDirection, 0.8f / shootRate).OnComplete(() =>
                 {
                     Ball newBall = BallPool.Instance.GetBall();
-                    newBall.Shoot(shootPoint.position, targetBlock.shootTarget, targetBlockColor);
+                    newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor);
                     ballCount--;
                     ballCountText.text = ballCount.ToString();
                 });
@@ -178,7 +178,12 @@ public class Tower : MonoBehaviour
             TowerContoller.Instance.ReturnTowerToPool(this);
             ResetTower();
         };
-        Move(0, TowerContoller.Instance.towerRunAwayTarget.position, onCompleteAction);
+        Vector3 leftRunAwayPos = TowerContoller.Instance.atLeft.position;
+        float distanceToleft = Vector3.Distance(transform.position, leftRunAwayPos);
+        Vector3 rightRunAwayPos = TowerContoller.Instance.atRight.position;
+        float distanceToRight = Vector3.Distance(transform.position, rightRunAwayPos);
+        Vector3 selectedRunAwayPos = distanceToRight < distanceToleft ? rightRunAwayPos : leftRunAwayPos;
+        Move(0, selectedRunAwayPos, onCompleteAction);
     }
     private void ResetTower()
     {

@@ -62,9 +62,17 @@ public class Block : MonoBehaviour
         TrayDataController.onBlockBroken?.Invoke();
         GoBackToPool();
     }
+    private bool isAnimatingPush = false;
     public void PushAwayBlock(Vector3 pushVector)
     {
-        transform.DOLocalMove(pushVector, 0.5f).OnComplete(() => transform.DOLocalMove(-pushVector, 0.4f));
+        if (isAnimatingPush)
+            return;
+
+        Debug.Log("pushed a block with " + pushVector, gameObject);
+        Vector3 initialPosition = transform.localPosition;
+        pushVector.y = 0;
+        isAnimatingPush = true;
+        transform.DOLocalMove(initialPosition + pushVector, 0.4f).OnComplete(() => transform.DOLocalMove(initialPosition, 0.3f).OnComplete(()=> isAnimatingPush = false));
     }
     public void IsTargeted()
     {

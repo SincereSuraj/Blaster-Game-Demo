@@ -364,6 +364,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+  totalBlockCount: 135
   shooterLinePosCount: 5
   inlineGridX: 3
   towerSequence:

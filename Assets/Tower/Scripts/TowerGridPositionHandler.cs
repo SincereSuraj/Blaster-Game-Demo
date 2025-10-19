@@ -34,7 +34,6 @@ public class TowerGridPositionHandler : MonoBehaviour
         {
             basePlatforms[i].gameObject.SetActive(false);
         }
-        Debug.Log($"elements {elementCount}, Count {count}");
         int gridZ = Mathf.CeilToInt((float)elementCount / gridX);
         return gridZ;
     }
