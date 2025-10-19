@@ -9,4 +9,9 @@ public class TowerClickMessageForward : MonoBehaviour, IPointerDownHandler
     {
         onTowerClick?.Invoke(eventData);
     }
+    public void OnPointerDown3D()
+    {
+        onTowerClick?.Invoke(null);
+    }
+
 }

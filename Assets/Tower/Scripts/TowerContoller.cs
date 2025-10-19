@@ -22,11 +22,13 @@ public class TowerContoller : Singleton<TowerContoller>
     private Dictionary<int, Tower> activeTowers = new Dictionary<int, Tower>();
     private Dictionary<int, int> loadTowerPointer = new Dictionary<int, int>();
     private Dictionary<Tower, TowerState> shootLineTowerState = new Dictionary<Tower, TowerState>();
-    private int currentLevel = 3;
+    private int currentLevel = 1;
     private LevelData levelData;
+
+    public static Action onGameLost;
     public void Start()
     {
-        //currentLevel = GameManager.Instance.CurreLevel;
+        currentLevel = GameManager.Instance.CurreLevel;
         levelData = levelDataCollection.levels[currentLevel];
         shooterGridX = levelData.shooterLinePosCount;
         inlineGridX = levelData.inlineGridX;
@@ -129,6 +131,7 @@ public class TowerContoller : Singleton<TowerContoller>
             {
                 //Lose State
                 Debug.Log("Game Lost");
+                onGameLost?.Invoke();
             }
         }
     }
