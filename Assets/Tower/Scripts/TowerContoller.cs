@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class TowerContoller : Singleton<TowerContoller>
 {
@@ -89,7 +90,8 @@ public class TowerContoller : Singleton<TowerContoller>
             Vector3 newPos = inlineGrid.GetWorldPosition(key);
             activeTowers.Remove(nextKey);
             activeTowers.Add(key, towerToMove);
-            StartCoroutine(TowerMoveToNextIndexFrameGap(towerToMove, emptiedIndex, newPos));
+
+            towerToMove.MoveToNewIndex(emptiedIndex, newPos);
         }
         else
         {
@@ -97,7 +99,7 @@ public class TowerContoller : Singleton<TowerContoller>
         }
     }
 
-    public void TowerSelected(int column, int emptiedIndex)
+    public bool TowerSelected(int column, int emptiedIndex)
     {
         int key = column + ((emptiedIndex - 1) * inlineGridX);
         if (activeTowers.ContainsKey(key))
@@ -107,17 +109,13 @@ public class TowerContoller : Singleton<TowerContoller>
             if (newPos == Vector3.down)
             {
                 //No available shooter platform
-                return;
+                return false;
             }
             activeTowers.Remove(key);
             towerToMove.MoveToNewIndex(0, newPos);
-            //StartCoroutine(TowerMoveToNextIndexFrameGap(towerToMove, 0, newPos));
+            return true;
         }
-    }
-    private IEnumerator TowerMoveToNextIndexFrameGap(Tower tower, int newPosIndex, Vector3 position)
-    {
-        yield return null; //wait for one frame
-        tower.MoveToNewIndex(newPosIndex, position);
+        return false;
     }
 
     public void UpdateShootLineTowerState(Tower tower, TowerState newState)

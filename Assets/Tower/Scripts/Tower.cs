@@ -13,7 +13,7 @@ public class Tower : MonoBehaviour
     [SerializeField] private TMP_Text ballCountText;
     [SerializeField] private Transform shootPoint;
     [SerializeField] private TowerClickMessageForward clickBox;
-
+    [SerializeField] private ParticleSystem shootSmoke;
     [Header("Stats")]
     public float moveSpeed = 5f;
     public float rotationSpeed = 180f;
@@ -38,7 +38,10 @@ public class Tower : MonoBehaviour
         currentState = initState;
         ballCountText.text = towerInfo.ballCount.ToString();
         if (currentState.Equals(TowerState.Ready))
+        {
             meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
+            StartCoroutine(IESuttleWave());
+        }
 
         this.columnIndex = columnIndex;
         this.posIndex = posIndex;
@@ -75,8 +78,9 @@ public class Tower : MonoBehaviour
             {
                 currentState = TowerState.Ready;
                 meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
+                StartCoroutine(IESuttleWave());
             }
-            else if (newPosIndex == 0 && currentState.Equals(TowerState.Ready))
+            else if (newPosIndex == 0 && currentState.Equals(TowerState.Selected))
             {
                 currentState = TowerState.Active;
                 shootingPosition = position;
@@ -86,10 +90,33 @@ public class Tower : MonoBehaviour
             }
         };
         Move(newPosIndex, position, afterMovementAction);
-        StartCoroutine(InvokeSlotLeft());
+        StartCoroutine(IEInvokeSlotLeft());
     }
-
-    private IEnumerator InvokeSlotLeft()
+    private float maxWavePitch = 0.8f;
+    public float waveSpeed = 0.1f;
+    private IEnumerator IESuttleWave()
+    {
+        float timeModifier = 0, deltaTime = 0;
+        int direction = 1;
+        timeModifier = maxWavePitch / 2;
+        WaitUntil waitForIdle = new WaitUntil(() => currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling));
+        while (!currentState.Equals(TowerState.InLine))
+        {
+            deltaTime = Time.deltaTime;
+            transform.Translate(Vector3.forward * deltaTime * waveSpeed * direction);
+            transform.localScale += new Vector3(deltaTime * direction * 0.08f, 0, -direction * deltaTime * 0.15f);
+            timeModifier += deltaTime;
+            yield return null;
+            if (timeModifier > maxWavePitch)
+            {
+                timeModifier = 0;
+                direction *= -1;
+            }
+            if (currentState.Equals(TowerState.Selected) || currentState.Equals(TowerState.Active))
+                yield return waitForIdle;
+        }
+    }
+    private IEnumerator IEInvokeSlotLeft()
     {
         yield return new WaitForSeconds(0.1f);
         TowerContoller.Instance.WaitingSlotLeft(columnIndex, posIndex);
@@ -148,7 +175,7 @@ public class Tower : MonoBehaviour
 
         TowerContoller.Instance.UpdateShootLineTowerState(this, currentState);
     }
-
+    public float recoil = 0.05f;
     private void ShootBall()
     {
         //Shoot logic
@@ -163,6 +190,14 @@ public class Tower : MonoBehaviour
                 {
                     Ball newBall = BallPool.Instance.GetBall();
                     newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor);
+
+                    //Recoil Animation
+                    shootSmoke.Emit(1);
+                    Vector3 localPos = transform.localPosition;
+                    transform.Rotate(new Vector3(-5, 0, 0));
+                    transform.localPosition += -recoil * transform.forward;
+                    transform.DOLocalMove(localPos, 0.4f / shootRate);
+                    
                     ballCount--;
                     ballCountText.text = ballCount.ToString();
                 });
@@ -199,7 +234,12 @@ public class Tower : MonoBehaviour
     {
         if (currentState.Equals(TowerState.Ready))
         {
-            TowerContoller.Instance.TowerSelected(columnIndex, posIndex);
+            currentState = TowerState.Selected;
+            if(!TowerContoller.Instance.TowerSelected(columnIndex, posIndex))
+            {
+                //add sound for invalid:: sounds like Pop pop.
+                transform.DOScale(1.1f, 0.4f).OnComplete(() => transform.DOScale(1,0.2f));
+            }
         }
     }
 }
