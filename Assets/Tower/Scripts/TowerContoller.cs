@@ -59,7 +59,6 @@ public class TowerContoller : Singleton<TowerContoller>
         {
             loadTowerPointer.Add(i, gridZ);
         }
-
     }
     private void AddTowerAtbottom(int column, int emptiedIndex)     //enptiedIndex is actual row.
     {
@@ -117,11 +116,16 @@ public class TowerContoller : Singleton<TowerContoller>
         }
         return false;
     }
-
     public void UpdateShootLineTowerState(Tower tower, TowerState newState)
     {
         if (shootLineTowerState.ContainsKey(tower))
             shootLineTowerState[tower] = newState;
+        else
+        {
+            shootLineTowerState.Add(tower, newState);
+            CheckMergeForColor(tower.targetBlockColor);
+        }
+
 
         if (newState.Equals(TowerState.Polling))
         {
@@ -130,6 +134,31 @@ public class TowerContoller : Singleton<TowerContoller>
                 //Lose State
                 Debug.Log("Game Lost");
                 onGameLost?.Invoke();
+            }
+        }
+    }
+    private void CheckMergeForColor(BlockColor newColor)
+    {
+        if (shootLineTowerState.Count >= 3) //merge 3
+        {
+            List<Tower> matchingTowers = new List<Tower>(3);
+            int totalBall = 0;
+            foreach (var selectTower in shootLineTowerState)
+            {
+                if (selectTower.Key.targetBlockColor.Equals(newColor))
+                {
+                    totalBall += selectTower.Key.ballCount;
+                    matchingTowers.Add(selectTower.Key);
+                    if (matchingTowers.Count >= 3)
+                        break;
+                }
+            }
+            if (matchingTowers.Count >= 3) //merge 3
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    matchingTowers[i].Merge3Towers(matchingTowers[1].shootingPosition, i != 1, totalBall);
+                }
             }
         }
     }

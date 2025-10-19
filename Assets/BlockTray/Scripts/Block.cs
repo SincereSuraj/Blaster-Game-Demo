@@ -35,6 +35,7 @@ public class Block : MonoBehaviour
         this.isBreakable = isBreakable;
         boxCollider.enabled = true;
         transform.localScale = Vector3.one;
+        subscriberTower = null;
         gameObject.SetActive(true);
     }
 
@@ -61,23 +62,44 @@ public class Block : MonoBehaviour
         if (isAnimatingPush)
             return;
 
-        Debug.Log("pushed a block with " + pushVector, gameObject);
         Vector3 initialPosition = transform.localPosition;
         pushVector.y = 0;
         isAnimatingPush = true;
-        transform.DOLocalMove(initialPosition + pushVector, 0.4f).OnComplete(() => transform.DOLocalMove(initialPosition, 0.3f).OnComplete(() => isAnimatingPush = false));
+        Sequence pushAwaySeq = DOTween.Sequence();
+        pushAwaySeq.Append(transform.DOLocalMove(initialPosition + pushVector, 0.4f))
+                .Append(transform.DOLocalMove(initialPosition, 0.3f))
+                .OnComplete(() => isAnimatingPush = false);
     }
-    public void IsTargeted()
+    private Tower subscriberTower = null;
+    public void IsTargetedBy(Tower tower)
     {
-        isBreakable = false;
-        if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
-    }
-    private IEnumerator RevokeTarget()  //this is a fail safe
-    {
-        yield return new WaitForSeconds(0.5f);
-        isBreakable = true;
-    }
+        if (subscriberTower == null)
+        {
+            subscriberTower = tower;
+        }
 
+        if (subscriberTower == tower && isBreakable)
+        {
+            isBreakable = false;
+            if (!gameObject.activeSelf)
+                Debug.Log($"{gameObject.name}, Block is inactive when targeted", gameObject);
+
+            Invoke(nameof(RevokeTarget), 0.5f);
+        }
+    }
+    private void RevokeTarget()  //this is a fail safe, cannot be handled by coroutine because gameobject becomes inactive.
+    {
+        Debug.Log($"{gameObject.name}, breakable revoke", gameObject);
+        isBreakable = true;
+        subscriberTower = null;
+    }
+    public bool CanBreakByTower(Tower tower)
+    {
+        if (subscriberTower == null)
+            return isBreakable;
+        else
+            return tower == subscriberTower && isBreakable;
+    }
     /// <summary>
     /// Resets the block.
     /// </summary>

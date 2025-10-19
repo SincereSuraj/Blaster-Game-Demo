@@ -4,7 +4,7 @@ using UnityEngine.XR;
 public class Ball : MonoBehaviour
 {
     public float speed = 3;
-    [SerializeField]private Rigidbody rb;
+    [SerializeField] private Rigidbody rb;
     private BlockColor targetColor = BlockColor.Unassigned;
     private Transform target;
     private GameObject targetGameObject;
@@ -23,7 +23,7 @@ public class Ball : MonoBehaviour
         if (!validBreak && target != null && targetGameObject.activeSelf)
         {
             Vector3 direction = (target.position - transform.position).normalized;
-            transform.Translate(speed * direction * Time.deltaTime,Space.World);
+            transform.Translate(speed * direction * Time.deltaTime, Space.World);
         }
         if (validBreak)
         {
@@ -38,10 +38,10 @@ public class Ball : MonoBehaviour
             Block hitBlock = other.GetComponent<Block>();
             if (hitBlock.shootTarget.Equals(target))
             {
-                if(!hitBlock.BlockColor.Equals(targetColor)) 
+                if (!hitBlock.BlockColor.Equals(targetColor))
                 {
                     //Validation
-                    Debug.Log("Target block is not of right color");
+                    Debug.LogWarning("Target block is not of right color");
                 }
 
                 validBreak = true;
