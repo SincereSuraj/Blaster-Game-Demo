@@ -1,17 +1,18 @@
 using UnityEngine;
-using UnityEngine.XR;
 
 public class Ball : MonoBehaviour
 {
     public float speed = 3;
-    [SerializeField]private Rigidbody rb;
+    [SerializeField] private Rigidbody rb;
     private BlockColor targetColor = BlockColor.Unassigned;
     private Transform target;
     private GameObject targetGameObject;
-    public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor targetColor)
+    private Tower shooterTower;
+    public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor targetColor, Tower tower)
     {
         this.targetColor = targetColor;
         targetGameObject = targetBlock.gameObject;
+        shooterTower = tower;
         target = targetBlock.shootTarget;
         transform.position = shootPos;
         gameObject.SetActive(true);
@@ -23,10 +24,15 @@ public class Ball : MonoBehaviour
         if (!validBreak && target != null && targetGameObject.activeSelf)
         {
             Vector3 direction = (target.position - transform.position).normalized;
-            transform.Translate(speed * direction * Time.deltaTime,Space.World);
+            transform.Translate(speed * direction * Time.deltaTime, Space.World);
         }
-        if (validBreak)
+        else if (validBreak)
         {
+            ResetAndPool();
+        }
+        else
+        {
+            shooterTower.TakeBackUnUsedBall();
             ResetAndPool();
         }
     }
@@ -38,7 +44,7 @@ public class Ball : MonoBehaviour
             Block hitBlock = other.GetComponent<Block>();
             if (hitBlock.shootTarget.Equals(target))
             {
-                if(!hitBlock.BlockColor.Equals(targetColor)) 
+                if (!hitBlock.BlockColor.Equals(targetColor))
                 {
                     //Validation
                     Debug.Log("Target block is not of right color");
@@ -61,6 +67,7 @@ public class Ball : MonoBehaviour
         transform.position = new Vector3(0, 0, -50);
         target = null;
         targetColor = BlockColor.Unassigned;
+        shooterTower = null;
         BallPool.Instance.ReturnBall(this);
         gameObject.SetActive(false);
     }

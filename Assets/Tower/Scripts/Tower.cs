@@ -192,7 +192,7 @@ public class Tower : MonoBehaviour
                 transform.DOLookAt(transform.position + rayDirection, 0.8f / shootRate).OnComplete(() =>
                 {
                     Ball newBall = BallPool.Instance.GetBall();
-                    newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor);
+                    newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor, this);
 
                     //Recoil Animation
                     shootSmoke.Emit(1);
@@ -207,6 +207,10 @@ public class Tower : MonoBehaviour
             }
         }
         transform.DORotate(Vector3.zero, 0.2f / shootRate);
+    }
+    public void TakeBackUnUsedBall()
+    {
+        ballCount++;
     }
     private void RunAwayAndPool()
     {

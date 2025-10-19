@@ -69,8 +69,11 @@ public class Block : MonoBehaviour
     }
     public void IsTargeted()
     {
-        isBreakable = false;
-        if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
+        if (isBreakable)
+        {
+            isBreakable = false;
+            StartCoroutine(RevokeTarget());
+        }
     }
     private IEnumerator RevokeTarget()  //this is a fail safe
     {
