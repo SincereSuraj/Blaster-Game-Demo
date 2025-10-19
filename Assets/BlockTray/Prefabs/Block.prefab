@@ -137,6 +137,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Block
   meshRenderer: {fileID: 6210731786034920276}
+  boxCollider: {fileID: 6710954474089388898}
   shootTarget: {fileID: 1332502404417148742}
 --- !u!65 &6710954474089388898
 BoxCollider:

@@ -12,7 +12,7 @@ public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
                 _instance = FindAnyObjectByType<T>();
                 if (_instance == null)
                 {
-                    Debug.LogError($"[Singleton] Instance of {typeof(T)} not found in scene!");
+                    Debug.LogWarning($"[Singleton] Instance of {typeof(T)} not found in scene!");
                 }
             }
             return _instance;

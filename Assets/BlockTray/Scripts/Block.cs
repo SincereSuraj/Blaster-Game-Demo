@@ -10,6 +10,7 @@ using UnityEngine;
 public class Block : MonoBehaviour
 {
     [SerializeField] private MeshRenderer meshRenderer; // Reference to the block's mesh renderer
+    [SerializeField] private Collider boxCollider;
     public Transform shootTarget;
 
     private FeedingBlockInfo _assignedinfo;                  // Info assigned to this block
@@ -32,17 +33,9 @@ public class Block : MonoBehaviour
         _assignedinfo = assignedInfo;
         _onBlockBreakRef = onBlockBreak;
         this.isBreakable = isBreakable;
+        boxCollider.enabled = true;
+        transform.localScale = Vector3.one;
         gameObject.SetActive(true);
-    }
-
-    /// <summary>
-    /// Simulates block breaking (for testing or editor use).
-    /// Invokes break callback and returns block to pool.
-    /// </summary>
-    private void AnimateBreakingBlock()
-    {
-        // TODO: Animate block breaking
-
     }
 
     /// <summary>
@@ -57,10 +50,10 @@ public class Block : MonoBehaviour
     public void BreakBlock()
     {
         DOTween.Kill(gameObject);
-        AnimateBreakingBlock();
         _onBlockBreakRef?.Invoke(_assignedinfo);
         TrayDataController.onBlockBroken?.Invoke();
-        GoBackToPool();
+        GetComponent<Collider>().enabled = false;
+        transform.DOScale(0, 0.25f).SetEase(Ease.OutQuart).OnComplete(() => GoBackToPool());
     }
     private bool isAnimatingPush = false;
     public void PushAwayBlock(Vector3 pushVector)
@@ -72,7 +65,7 @@ public class Block : MonoBehaviour
         Vector3 initialPosition = transform.localPosition;
         pushVector.y = 0;
         isAnimatingPush = true;
-        transform.DOLocalMove(initialPosition + pushVector, 0.4f).OnComplete(() => transform.DOLocalMove(initialPosition, 0.3f).OnComplete(()=> isAnimatingPush = false));
+        transform.DOLocalMove(initialPosition + pushVector, 0.4f).OnComplete(() => transform.DOLocalMove(initialPosition, 0.3f).OnComplete(() => isAnimatingPush = false));
     }
     public void IsTargeted()
     {

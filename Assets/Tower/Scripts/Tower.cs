@@ -164,11 +164,14 @@ public class Tower : MonoBehaviour
         //Clear queue and enqueue the nearest targets
         targetPoints.Clear();
         int count = Mathf.Min(ballCount, validTargets.Count);
+        bool hasValidTarget = false;
         for (int i = 0; i < count; i++)
         {
             targetPoints.Enqueue(validTargets[i].target);
+            hasValidTarget |= validTargets[i].target.IsBreakable;
         }
-        if (targetPoints.Count > 0)
+
+        if (hasValidTarget)
             currentState = TowerState.Active;
         else
             currentState = TowerState.Polling;
@@ -197,13 +200,13 @@ public class Tower : MonoBehaviour
                     transform.Rotate(new Vector3(-5, 0, 0));
                     transform.localPosition += -recoil * transform.forward;
                     transform.DOLocalMove(localPos, 0.4f / shootRate);
-                    
                     ballCount--;
                     ballCountText.text = ballCount.ToString();
                 });
                 return;
             }
         }
+        transform.DORotate(Vector3.zero, 0.2f / shootRate);
     }
     private void RunAwayAndPool()
     {
@@ -235,10 +238,10 @@ public class Tower : MonoBehaviour
         if (currentState.Equals(TowerState.Ready))
         {
             currentState = TowerState.Selected;
-            if(!TowerContoller.Instance.TowerSelected(columnIndex, posIndex))
+            if (!TowerContoller.Instance.TowerSelected(columnIndex, posIndex))
             {
                 //add sound for invalid:: sounds like Pop pop.
-                transform.DOScale(1.1f, 0.4f).OnComplete(() => transform.DOScale(1,0.2f));
+                transform.DOScale(1.1f, 0.4f).OnComplete(() => transform.DOScale(1, 0.2f));
             }
         }
     }

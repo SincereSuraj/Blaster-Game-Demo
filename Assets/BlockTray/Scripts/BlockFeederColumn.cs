@@ -106,6 +106,8 @@ public class BlockFeederColumn : MonoBehaviour
         return block;
     }
 
+
+    private Vector3 nextStartPosition = Vector3.zero;
     /// <summary>
     /// Called when a block breaks.
     /// Validates block breaking sequence.
@@ -129,22 +131,20 @@ public class BlockFeederColumn : MonoBehaviour
 
             // Animate sliding column down
             float slideDistance = blockGapZ;
-            Vector3 startPos = slidingColumnParent.localPosition;
-            Vector3 endPos = startPos - new Vector3(0f, 0f, slideDistance);
-
+            nextStartPosition -= new Vector3(0f, 0f, slideDistance);
             //Add new element at the top
             if (currentFillIndex < columnData.Count)
             {
                 AddNewRowAtTop();
             }
             //Tweening Sliding animation using DOTween
-            Tween newTween = slidingColumnParent.DOLocalMove(endPos, 0.25f).SetEase(Ease.OutCubic)
+            Tween newTween = slidingColumnParent.DOLocalMove(nextStartPosition, 0.15f).SetEase(Ease.OutCubic)
                 .OnComplete(() => CheckTweenQueue())
                 .Pause();
             slidingColumnTween.Enqueue(newTween);
 
             if (slidingColumnTween.Count <= 1)
-                newTween.Play();
+                newTween.Play().SetDelay(0.25f);
         }
 
         if (targetingStack?.blocks.Count > 0)
@@ -152,7 +152,7 @@ public class BlockFeederColumn : MonoBehaviour
     }
     private void CheckTweenQueue()
     {
-        slidingColumnTween.Dequeue().Kill();
+        slidingColumnTween.Dequeue();
         if (slidingColumnTween.Count > 0)
             slidingColumnTween.Peek().Play();
     }

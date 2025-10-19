@@ -235,7 +235,7 @@ MonoBehaviour:
   shootSmoke: {fileID: 712575968335572736}
   moveSpeed: 7
   rotationSpeed: 180
-  shootRate: 9
+  shootRate: 8
   waveSpeed: 0.1
   targetLayer:
     serializedVersion: 2
