@@ -176,7 +176,6 @@ public class TowerContoller : Singleton<TowerContoller>
     {
         if (!shootLineTowerState.ContainsKey(towerId))
         {
-            Debug.Log("Add Element : " + towerId);
             shootLineTowerState.Add(towerId, tower);
         }
 
@@ -186,7 +185,6 @@ public class TowerContoller : Singleton<TowerContoller>
     {
         if (shootLineTowerState.ContainsKey(towerId))
         {
-            Debug.Log("Remove Element : " + towerId);
             shootLineTowerState.Remove(towerId);
         }
     }

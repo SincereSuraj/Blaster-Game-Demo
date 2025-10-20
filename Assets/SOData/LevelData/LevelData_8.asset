@@ -57,7 +57,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
-    - color: 2
+    - color: 0
       blockCount: 1
   - columnID: Col_1
     columnIndex: 1
@@ -235,7 +235,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
-    - color: 0
+    - color: 2
       blockCount: 1
     - color: 0
       blockCount: 1

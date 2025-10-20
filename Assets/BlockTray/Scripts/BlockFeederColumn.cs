@@ -2,6 +2,7 @@ using DG.Tweening;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Android.Gradle;
 using UnityEngine;
 
 /// <summary>
@@ -30,7 +31,6 @@ public class BlockFeederColumn : MonoBehaviour
     private Dictionary<int, VertStack> blockStacks = new Dictionary<int, VertStack>();
     private VertStack targetingStack => blockStacks.ContainsKey(currentBreakIndex) ? blockStacks[currentBreakIndex] : null;
     private List<VertStackData> columnData;
-    private Queue<Tween> slidingColumnTween = new();
     public void SetLevelLayoutInfo(ColumnData columnData)
     {
         this.columnData = new List<VertStackData>(columnData.vertStacks);
@@ -47,11 +47,12 @@ public class BlockFeederColumn : MonoBehaviour
 
         blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
 
-        while (currentFillIndex <= 0)
+        while (currentFillIndex <= 0)   // 1st Row
         {// Just to make 1st block breakable
-            Block block = CreateNewBlock(startY, stackCounter);
+            float posY = startY + (stackCounter * blockVerticalSpacing);
+            Block block = CreateNewBlock(posY);
             var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
-            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, OnBlockBreak, currentFillIndex == 0 && stackCounter >= columnData[currentFillIndex].blockCount - 1);
+            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, 0, OnBlockBreak, currentFillIndex == 0 && stackCounter >= columnData[currentFillIndex].blockCount - 1);
             blockStacks[currentFillIndex].blocks.Push(feederInfo);
 
             // Decide whether to stack further in current row or move to next row
@@ -71,13 +72,13 @@ public class BlockFeederColumn : MonoBehaviour
             Tower.AddNewBlockIntoTarget(feederInfo.color, block);
         }
 
-        while (currentFillIndex < rowCount)
+        while (currentFillIndex < rowCount - 2)
         {
             // Get block from pool
-            var block = CreateNewBlock(startY, stackCounter);
-
+            float posY = startY + (stackCounter * blockVerticalSpacing);
+            var block = CreateNewBlock(posY);
             var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
-            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, OnBlockBreak);
+            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, 0, OnBlockBreak);
             blockStacks[currentFillIndex].blocks.Push(feederInfo);
 
             // Decide whether to stack further in current row or move to next row
@@ -95,24 +96,26 @@ public class BlockFeederColumn : MonoBehaviour
                     blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
             }
         }
+        //2 extra row to fill the gate
+        AddNewRowAtTop();
+        AddNewRowAtTop();
+        //if (currentFillIndex < columnData.Count - 1)
+        //{
+        //}
 
         StartCoroutine(IEPollTargetForTowers());
     }
-
-    private Block CreateNewBlock(float startY, int stackCounter)
+    private Block CreateNewBlock(float posY = 0f)
     {
         var block = BlockPool.Instance.GetBlock();
         block.transform.SetParent(slidingColumnParent, false);
 
-        float posY = startY + (stackCounter * blockVerticalSpacing);
         float posZ = currentFillIndex * blockGapZ;
         block.transform.localPosition = new Vector3(0f, posY, posZ);
         block.transform.localRotation = Quaternion.identity;
         return block;
     }
 
-
-    private Vector3 nextStartPosition = Vector3.zero;
     /// <summary>
     /// Called when a block breaks.
     /// Validates block breaking sequence.
@@ -121,10 +124,15 @@ public class BlockFeederColumn : MonoBehaviour
     /// <param name="brokenStackInfo">The block info that was broken.</param>
     private void OnBlockBreak(FeedingBlockInfo brokenStackInfo)
     {
-        if (targetingStack == null || targetingStack.Top != brokenStackInfo)
+        if (targetingStack.Top != brokenStackInfo)  //errorhandling
         {
-            Debug.LogError("Block break sequence mismatch!");
-            return;
+            brokenStackInfo.block.Recover();
+            targetingStack.Top.block.BreakQuitely();
+            Debug.LogWarning("Block break sequence mismatch!");
+        }
+        else// normal case
+        {
+            brokenStackInfo.block.GoBackToPool(0.25f);
         }
 
         targetingStack.blocks.Pop();
@@ -134,22 +142,18 @@ public class BlockFeederColumn : MonoBehaviour
             // Remove empty row
             blockStacks.Remove(currentBreakIndex++);
 
-            // Animate sliding column down
-            float slideDistance = blockGapZ;
-            nextStartPosition -= new Vector3(0f, 0f, slideDistance);
             //Add new element at the top
-            if (currentFillIndex < columnData.Count)
+            if (currentFillIndex < columnData.Count - 1)
             {
                 AddNewRowAtTop();
             }
-            //Tweening Sliding animation using DOTween
-            Tween newTween = slidingColumnParent.DOLocalMove(nextStartPosition, 0.15f).SetEase(Ease.OutCubic)
-                .OnComplete(() => CheckTweenQueue())
-                .Pause();
-            slidingColumnTween.Enqueue(newTween);
 
-            if (slidingColumnTween.Count <= 1)
-                newTween.Play().SetDelay(0.25f);
+            // Animate sliding column down
+            nextStartPosition -= new Vector3(0f, 0f, blockGapZ);
+            slideTargets.Enqueue(nextStartPosition);
+            //Sliding Coroutine
+            if (slideRoutine == null)
+                StartCoroutine(IESlideColumn());
         }
 
         if (targetingStack?.blocks.Count > 0)
@@ -161,10 +165,61 @@ public class BlockFeederColumn : MonoBehaviour
             }
         }
     }
+
+    private Vector3 nextStartPosition = Vector3.zero;
+    private Queue<Vector3> slideTargets = new Queue<Vector3>();
+    private Coroutine slideRoutine;
+    public event Action<float> OnSlideDeltaZ; // invoked every frame during slide
+    [SerializeField] float slideSpeed = 8f; // adjust in Inspector
+    IEnumerator IESlideColumn()
+    {
+        yield return new WaitForSeconds(0.25f);
+
+        Vector3 previousPos = slidingColumnParent.localPosition;
+
+        while (slideTargets.Count > 0)
+        {
+            Vector3 target = slideTargets.Dequeue();
+            Vector3 start = slidingColumnParent.localPosition;
+
+            float totalDist = Vector3.Distance(start, target);
+            float duration = totalDist / slideSpeed;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                t = EaseOutCubic(t);
+
+                Vector3 newPos = Vector3.Lerp(start, target, t);
+                float deltaZ = newPos.z - previousPos.z;
+
+                OnSlideDeltaZ?.Invoke(deltaZ);
+                slidingColumnParent.localPosition = newPos;
+                previousPos = newPos;
+
+                yield return null;
+            }
+
+            slidingColumnParent.localPosition = target;
+            OnSlideDeltaZ?.Invoke(0f);
+        }
+
+        slideRoutine = null;
+    }
+
+
+
+    float EaseOutCubic(float t)
+    {
+        return 1f - Mathf.Pow(1f - t, 3f);
+    }
+
     private IEnumerator IEPollTargetForTowers()
     {
         var pollingTimer = new WaitForSeconds(1f);
-        while (currentFillIndex < columnData.Count)
+        while (true)
         {
             if (targetingStack != null)
             {
@@ -175,12 +230,6 @@ public class BlockFeederColumn : MonoBehaviour
             }
             yield return pollingTimer;
         }
-    }
-    private void CheckTweenQueue()
-    {
-        slidingColumnTween.Dequeue();
-        if (slidingColumnTween.Count > 0)
-            slidingColumnTween.Peek().Play();
     }
 
     /// <summary>
@@ -218,11 +267,11 @@ public class BlockFeederColumn : MonoBehaviour
             float posY = startY + (stackCounter * blockVerticalSpacing);
             float posZ = newRowIndex * blockGapZ;
 
-            blockGO.transform.localPosition = new Vector3(0f, posY, posZ);
+            blockGO.transform.localPosition = new Vector3(0f, 0f, posZ);
             blockGO.transform.localRotation = Quaternion.identity;
 
             var feederInfo = new FeedingBlockInfo(newRowIndex, columnData[newRowIndex].color, blockGO);
-            blockGO.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[newRowIndex].color), feederInfo, OnBlockBreak);
+            blockGO.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[newRowIndex].color), feederInfo, posY, OnBlockBreak);
 
             newVertStack.blocks.Push(feederInfo);
             stackCounter++;

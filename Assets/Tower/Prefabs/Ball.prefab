@@ -321,7 +321,7 @@ TrailRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.26797825
+        value: 0.27967414
         inSlope: 0.029700365
         outSlope: 0.029700365
         tangentMode: 0
@@ -329,8 +329,8 @@ TrailRenderer:
         inWeight: 0.33333334
         outWeight: 1
       - serializedVersion: 3
-        time: 0.038191125
-        value: 0.2690368
+        time: 0.017248718
+        value: 0.2807327
         inSlope: -0.755195
         outSlope: -0.755195
         tangentMode: 0
@@ -338,16 +338,16 @@ TrailRenderer:
         inWeight: 1
         outWeight: 0.33333334
       - serializedVersion: 3
-        time: 0.56675744
+        time: 0.18979412
         value: 0
-        inSlope: -0.8646065
-        outSlope: -0.8646065
+        inSlope: -1.5853149
+        outSlope: -1.5853149
         tangentMode: 0
         weightedMode: 0
-        inWeight: 0.20379153
+        inWeight: 0.70550305
         outWeight: 0
       - serializedVersion: 3
-        time: 0.56948227
+        time: 0.19775453
         value: 0
         inSlope: 0
         outSlope: 0
@@ -370,7 +370,7 @@ TrailRenderer:
       key7: {r: 0, g: 0, b: 0, a: 0}
       ctime0: 0
       ctime1: 65535
-      ctime2: 65535
+      ctime2: 0
       ctime3: 0
       ctime4: 0
       ctime5: 0
@@ -385,7 +385,7 @@ TrailRenderer:
       atime6: 0
       atime7: 0
       m_Mode: 0
-      m_ColorSpace: 0
+      m_ColorSpace: -1
       m_NumColorKeys: 2
       m_NumAlphaKeys: 3
     numCornerVertices: 0

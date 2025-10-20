@@ -1,7 +1,8 @@
-using DG.Tweening;
+﻿using DG.Tweening;
 using Solo.MOST_IN_ONE;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -23,21 +24,79 @@ public class Block : MonoBehaviour
     public BlockColor BlockColor { get { return _assignedinfo != null ? _assignedinfo.color : BlockColor.Unassigned; } }
     public void CanBreakNow() => isBreakable = true;
 
+    private float stackPosY = 0;
+    private BlockFeederColumn columnController;
+
+    [Header("Jiggle Settings")]
+    public float zStretchMultiplier = 5f;     // how strongly z-stretch reacts
+    public float xSquashMultiplier = 0.4f;    // how much x compresses when z stretches
+    public float smoothSpeed = 10f;           // how fast scaling interpolates
+    public float settleSpeed = 3f;            // how fast it relaxes to normal when still
+
+    private Vector3 originalScale;
+    private Vector3 targetScale;
+    private float jiggleVelocity;
+
+    void Start()
+    {
+        columnController = GetComponentInParent<BlockFeederColumn>();
+        if (columnController != null)
+            columnController.OnSlideDeltaZ += HandleSlideDeltaZ;
+
+        originalScale = transform.localScale;
+        targetScale = originalScale;
+    }
+
+    void OnDestroy()
+    {
+        if (columnController != null)
+            columnController.OnSlideDeltaZ -= HandleSlideDeltaZ;
+    }
+
+    void HandleSlideDeltaZ(float deltaZ)
+    {
+        // If there’s movement, stretch based on deltaZ
+        if (Mathf.Abs(deltaZ) > 0.01f)
+        {
+            float stretchZ = Mathf.Clamp(deltaZ * zStretchMultiplier, -0.3f, 0.3f);
+            float squashX = -Mathf.Abs(stretchZ) * xSquashMultiplier;
+
+            targetScale = originalScale + new Vector3(squashX, 0f, stretchZ);
+        }
+        else
+        {
+            // When no movement, softly jiggle back to original
+            float springForce = (originalScale.z - targetScale.z) * settleSpeed;
+            jiggleVelocity += springForce * Time.deltaTime;
+            jiggleVelocity *= 0.9f; // damping
+            targetScale.z += jiggleVelocity;
+            targetScale.x = originalScale.x - (targetScale.z - originalScale.z) * xSquashMultiplier;
+        }
+
+        // Smooth interpolation toward target scale
+        transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * smoothSpeed);
+
+        // Reset lastDeltaZ after applying
+        deltaZ = 0f;
+    }
     /// <summary>
     /// Set up the block with material, info, and break callback.
     /// </summary>
     /// <param name="colorMaterial">Material to assign</param>
     /// <param name="assignedInfo">Block info</param>
     /// <param name="onBlockBreak">Callback when block breaks</param>
-    public void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, Action<FeedingBlockInfo> onBlockBreak, bool isBreakable = false)
+    public void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY, Action<FeedingBlockInfo> onBlockBreak, bool isBreakable = false)
     {
         meshRenderer.sharedMaterial = colorMaterial;
         _assignedinfo = assignedInfo;
         _onBlockBreakRef = onBlockBreak;
         this.isBreakable = isBreakable;
         boxCollider.enabled = true;
+        this.stackPosY = stackPosY;
         transform.localScale = Vector3.one;
+
         initialPosition = transform.localPosition;
+
         gameObject.SetActive(true);
     }
 
@@ -49,6 +108,23 @@ public class Block : MonoBehaviour
         ResetBlock();
         BlockPool.Instance.ReturnBlock(this);
     }
+    public void GoBackToPool(float delay)
+    {
+        StartCoroutine(DelayedReset(delay));
+    }
+
+    private IEnumerator DelayedReset(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        ResetBlock();
+        BlockPool.Instance.ReturnBlock(this);
+    }
+    public void Recover()
+    {
+        DOTween.Kill(gameObject);
+        GetComponent<Collider>().enabled = transform;
+        transform.localScale = Vector3.one;
+    }
 
     public void BreakBlock()
     {
@@ -58,8 +134,16 @@ public class Block : MonoBehaviour
         _onBlockBreakRef?.Invoke(_assignedinfo);
         TrayDataController.onBlockBroken?.Invoke();
         GetComponent<Collider>().enabled = false;
-        transform.DOScale(0, 0.25f).SetEase(Ease.OutQuart).OnComplete(() => GoBackToPool());
+        transform.DOScale(0, 0.25f).SetEase(Ease.OutQuart);
     }
+
+    public void BreakQuitely()
+    {
+        DOTween.Kill(gameObject);
+        GetComponent<Collider>().enabled = false;
+        GoBackToPool();
+    }
+
     private bool isAnimatingPush = false;
     private Vector3 initialPosition;
     public void PushAwayBlock(Vector3 pushVector)
@@ -84,6 +168,13 @@ public class Block : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
         isBreakable = true;
     }
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Roof"))
+        {
+            transform.DOLocalMoveY(stackPosY, 0.2f);
+        }
+    }
 
     /// <summary>
     /// Resets the block.
@@ -93,6 +184,7 @@ public class Block : MonoBehaviour
         _assignedinfo = null;
         _onBlockBreakRef = null;
         meshRenderer.sharedMaterial = null;
+        transform.localPosition = new Vector3(0, -20, 300);
         gameObject.SetActive(false);
     }
 }

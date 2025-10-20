@@ -86,6 +86,8 @@ public class GameManager : Singleton<GameManager>
             PlayerPrefs.SetInt(HAPTICS_ENABLED_KEY, hapticsEnabled);
         }
     }
+
+    [SerializeField] private int MaxLevel = 20;
     void Start()
     {
         currentLevel = PlayerPrefs.GetInt(LEVELSAVE_KEY, 1);
@@ -114,6 +116,7 @@ public class GameManager : Singleton<GameManager>
     private void SaveLevelCompleteData()
     {
         CurreLevel++;
+        Mathf.Clamp(currentLevel, 0, MaxLevel);
         NewFeatureProgress += newFeatureListController.GetFeatureOfIndex(NewFeatureIndex).progressPerLevel * 0.01f;
         if (NewFeatureProgress > 0.98f)
         {
