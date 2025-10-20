@@ -168,7 +168,6 @@ public class TowerContoller : Singleton<TowerContoller>
     }
 
     private readonly object towerLock = new object();
-
     private void AddShootLineTower(int towerId, Tower tower)
     {
         lock (towerLock)
@@ -193,6 +192,13 @@ public class TowerContoller : Singleton<TowerContoller>
             }
         }
     }
+    private int GetShootLineCount()
+    {
+        lock (towerLock)
+        {
+            return shootLineTowerState.Count;
+        }
+    }
 
     public void ReturnTowerToPool(Tower tower)
     {
@@ -215,7 +221,7 @@ public class TowerContoller : Singleton<TowerContoller>
         float shooterGridFillTime = 0;
         while (!gameWon)
         {
-            if (shootLineTowerState.Count >= shooterGridX)
+            if (GetShootLineCount() >= shooterGridX)
             {
                 if (lastTrackedBrokenBlockCount == numberOfBlockBroken)
                 {

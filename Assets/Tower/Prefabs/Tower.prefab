@@ -239,9 +239,6 @@ MonoBehaviour:
   shootRate: 8
   merge3Yoffset: 0.9
   waveSpeed: 0.1
-  targetLayer:
-    serializedVersion: 2
-    m_Bits: 64
   scanRange: 5
   recoil: 0.05
 --- !u!1 &5282779165327131334

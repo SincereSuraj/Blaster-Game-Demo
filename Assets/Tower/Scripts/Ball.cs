@@ -13,7 +13,7 @@ public class Ball : MonoBehaviour
         this.targetColor = targetColor;
         targetGameObject = targetBlock.gameObject;
         shooterTower = tower;
-        target = targetBlock.shootTarget;
+        target = targetBlock.transform;
         transform.position = shootPos;
         gameObject.SetActive(true);
         validBreak = false;
@@ -42,7 +42,7 @@ public class Ball : MonoBehaviour
         if (other.CompareTag("Block") && !validBreak)
         {
             Block hitBlock = other.GetComponent<Block>();
-            if (hitBlock.shootTarget.Equals(target))
+            if (hitBlock.transform.Equals(target))
             {
                 if (!hitBlock.BlockColor.Equals(targetColor))
                 {

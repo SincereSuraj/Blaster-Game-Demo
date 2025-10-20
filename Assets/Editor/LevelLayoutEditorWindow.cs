@@ -456,6 +456,7 @@ public class LevelLayoutEditorWindow : EditorWindow
         {
             foreach (var stack in col.vertStacks)
             {
+                stack.blockCount = Mathf.Min(stack.blockCount, maxStackEditable);
                 if (stack.color.Equals(BlockColor.Unassigned))
                     continue;
                 if (!levelData.blocksCount.ContainsKey(stack.color))

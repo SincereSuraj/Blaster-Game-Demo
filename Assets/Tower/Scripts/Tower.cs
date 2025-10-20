@@ -5,6 +5,8 @@ using DG.Tweening;
 using System.Collections;
 using System.Collections.Generic;
 using System;
+using Solo.MOST_IN_ONE;
+using System.Linq;
 
 public class Tower : MonoBehaviour
 {
@@ -20,7 +22,6 @@ public class Tower : MonoBehaviour
 
     [Header("Stats")]
     public float moveSpeed = 5f;
-    public float rotationSpeed = 180f;
     public float shootRate = 3f;
 
     public int towerId { get; private set; }
@@ -42,19 +43,23 @@ public class Tower : MonoBehaviour
     {
         towerId = id;
         currentMaterialPair = assignedMat;
-        meshRenderer.sharedMaterial = assignedMat.material;
         currentState = initState;
-        ballCountText.text = towerInfo.ballCount.ToString();
         if (currentState.Equals(TowerState.Ready))
         {
             meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
             StartCoroutine(IESuttleWave());
         }
+        else
+        {
+            meshRenderer.sharedMaterial = assignedMat.material;
+        }
 
         this.columnIndex = columnIndex;
         this.posIndex = posIndex;
         targetBlockColor = towerInfo.towerColor;
+
         ballCount = towerInfo.ballCount;
+        ballCountText.text = ballCount.ToString();
     }
 
     //Merge 3
@@ -70,52 +75,78 @@ public class Tower : MonoBehaviour
         currentState = TowerState.InLine;
         DOTween.Kill(gameObject);
         transform.rotation = Quaternion.identity;
-        mergePosition.y += merge3Yoffset; //merging offset y
 
-        Sequence mergeSeq = DOTween.Sequence();
-        mergeSeq.Append(transform.DOMoveY(transform.position.y + merge3Yoffset, 0.6f))
-                .Append(transform.DOMove(mergePosition, 0.8f))
-                .OnComplete(() =>
-                {
-                    if (resetAfterMerge)
-                    {
-                        TowerContoller.Instance.ReturnTowerToPool(this);
-                        ResetTower();
-                    }
-                    else
-                    {
-                        currentState = TowerState.Selected;
-                        ballCount = newBallCount;
-                        ballCountText.text = ballCount.ToString();
-                        MoveToNewIndex(posIndex, shootingPosition);
-                    }
-                });
+        StartCoroutine(IEMergeBlocks(mergePosition, resetAfterMerge, newBallCount));
+    }
+    private IEnumerator IEMergeBlocks(Vector3 mergePosition, bool resetAfterMerge, int newBallCount)
+    {
+        mergePosition.y += merge3Yoffset; //merging offset y 
+        transform.DOMoveY(transform.position.y + merge3Yoffset, 0.6f);
+        yield return new WaitForSeconds(0.6f);
+        transform.DOMove(mergePosition, 0.8f);
+        yield return new WaitForSeconds(0.8f);
+        if (resetAfterMerge)
+        {
+            TowerContoller.Instance.ReturnTowerToPool(this);
+            ResetTower();
+        }
+        else
+        {
+            transform.DOMove(shootingPosition, 0.2f);
+            yield return new WaitForSeconds(0.2f);
+            currentState = TowerState.Active;
+            ballCount = newBallCount;
+            ballCountText.text = ballCount.ToString();
+            shootPoll = StartCoroutine(IEShootingPoll());
+        }
+
     }
 
-
-    public void Move(int newPosIndex, Vector3 position, Action onComplete)
+    public IEnumerator IEMove(int newPosIndex, Vector3 position, Action<int> onComplete)
     {
         _animator.SetBool("walking", true);
         float tweenTime = Vector3.Distance(transform.position, position) / moveSpeed;
 
+        StartCoroutine(LookAtOverTime(transform, position, 0.3f));
+        transform.DOMove(position, tweenTime).SetEase(Ease.Linear);
+
+        if (newPosIndex >= 0 && posIndex > newPosIndex)
+        {
+            yield return new WaitForSeconds(0.05f);
+            TowerContoller.Instance.WaitingSlotLeft(columnIndex, posIndex);
+        }
+
+        yield return new WaitForSeconds(tweenTime);
         if (newPosIndex == 0)
-        {
             meshRenderer.sharedMaterial = currentMaterialPair.material;
-        }
-        if (newPosIndex != posIndex)
-        {
-            transform.DOLookAt(position, 0.3f).SetEase(Ease.Linear)
-                .OnComplete(() => transform.LookAt(transform.position + Vector3.forward));
-        }
-        transform.DOMove(position, tweenTime).SetEase(Ease.Linear)
-            .OnComplete(() =>
-            {
-                onComplete?.Invoke();
-            });
+
+        transform.LookAt(transform.position + Vector3.forward);
+        onComplete?.Invoke(newPosIndex);
+
     }
+    IEnumerator LookAtOverTime(Transform targetTransform, Vector3 lookAtPosition, float duration)
+    {
+        Quaternion startRotation = targetTransform.rotation;
+        Quaternion targetRotation = Quaternion.LookRotation(lookAtPosition - targetTransform.position);
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / duration; // Linear ease
+            targetTransform.rotation = Quaternion.Slerp(startRotation, targetRotation, t);
+            yield return null;
+        }
+
+        targetTransform.rotation = targetRotation; // ensure exact finish
+    }
+
     public void MoveToNewIndex(int newPosIndex, Vector3 position)
     {
-        Action afterMovementAction = () =>
+        if (newPosIndex == 0)
+            shootingPosition = position;
+
+        Action<int> afterMovementAction = (newPosIndex) =>
         {
             posIndex = newPosIndex;
             _animator.SetBool("walking", false);
@@ -129,16 +160,12 @@ public class Tower : MonoBehaviour
             else if (newPosIndex == 0 && currentState.Equals(TowerState.Selected))
             {
                 currentState = TowerState.Active;
-                shootingPosition = position;
                 //Start polling Coroutine to find target and shoot
-                shootPoll = StartCoroutine(ShootingPoll());
-                //start shooting
+                shootPoll = StartCoroutine(IEShootingPoll());
             }
         };
-        Move(newPosIndex, position, afterMovementAction);
+        StartCoroutine(IEMove(newPosIndex, position, afterMovementAction));
 
-        if (newPosIndex != posIndex)
-            StartCoroutine(IEInvokeSlotLeft());
     }
     private float maxWavePitch = 0.8f;
     public float waveSpeed = 0.1f;
@@ -146,7 +173,7 @@ public class Tower : MonoBehaviour
     {
         float timeModifier = 0, deltaTime = 0;
         int direction = 1;
-        timeModifier = maxWavePitch / 2;
+        timeModifier = maxWavePitch / 2f;
         WaitUntil waitForIdle = new WaitUntil(() => currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling));
         while (!currentState.Equals(TowerState.InLine))
         {
@@ -160,98 +187,88 @@ public class Tower : MonoBehaviour
                 timeModifier = 0;
                 direction *= -1;
             }
-            if (currentState.Equals(TowerState.Selected) || currentState.Equals(TowerState.Active))
+            if (!(currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)))
                 yield return waitForIdle;
         }
     }
-    private IEnumerator IEInvokeSlotLeft()
-    {
-        yield return new WaitForSeconds(0.1f);
-        TowerContoller.Instance.WaitingSlotLeft(columnIndex, posIndex);
-    }
 
-    private Queue<Block> targetPoints = new Queue<Block>();
-    public LayerMask targetLayer;
-    public float scanRange = 5f;
-    private IEnumerator ShootingPoll()
+    private static Dictionary<BlockColor, List<Block>> targetPoints = new()
     {
-        var cooldown = new WaitForSeconds(1f / shootRate);
+        {BlockColor.Red,new() },
+        {BlockColor.Blue,new() },
+        {BlockColor.Green,new() },
+        {BlockColor.Yellow,new() },
+        {BlockColor.Purple,new() },
+        {BlockColor.Pink,new() },
+        {BlockColor.Orange,new() }
+    };
+    private Block targetBlock;
+    public static void AddNewBlockIntoTarget(BlockColor color, Block block)
+    {
+        if (!targetPoints.ContainsKey(color))
+            targetPoints.Add(color, new List<Block>());
+
+        targetPoints[color].Add(block);
+    }
+    private IEnumerator IEShootingPoll()
+    {
+        float cooldownTime = 1 / shootRate;
+        var cooldown = new WaitForSeconds(cooldownTime);
+        var targetRefresh = new WaitForSeconds(cooldownTime * 0.3f);
         while (ballCount > 0)
         {
-            FindTarget();
             while (targetPoints.Count > 0 && ballCount > 0)
             {
-                ShootBall();
-                yield return cooldown;
+                if (FindTarget())
+                    yield return IEShootBall(cooldownTime);
+                else
+                    yield return targetRefresh;
             }
-            transform.DORotate(Vector3.zero, 0.8f / shootRate);
+            transform.DORotate(Vector3.zero, 0.65f * cooldownTime);
             yield return cooldown;
         }
         RunAwayAndPool();
     }
-    private static readonly Collider[] overlapResults = new Collider[256]; // Reuse globally (no alloc)
-    private void FindTarget()
+    private bool FindTarget()
     {
-        //Non-alloc sphere overlap
-        int numTargets = Physics.OverlapSphereNonAlloc(transform.position, scanRange, overlapResults, targetLayer);
-
-        var shootPos = shootPoint.position;
-        var validTargets = new List<(Block target, float distSqr)>();
-
-        for (int i = 0; i < numTargets; i++)
+        if (targetPoints[targetBlockColor].Count <= 0)
         {
-            Block targetBlock = overlapResults[i].GetComponent<Block>();
-            if (targetBlock != null && targetBlockColor.Equals(targetBlock.BlockColor))
-            {
-                float distSqr = (shootPos - targetBlock.shootTarget.position).magnitude;
-                validTargets.Add((targetBlock, distSqr));
-            }
-        }
-        //Sort, ascending order by distance
-        validTargets.Sort((a, b) => a.distSqr.CompareTo(b.distSqr));
-
-        //Clear queue and enqueue the nearest targets
-        targetPoints.Clear();
-        int count = Mathf.Min(ballCount, validTargets.Count);
-        bool hasValidTarget = false;
-        for (int i = 0; i < count; i++)
-        {
-            targetPoints.Enqueue(validTargets[i].target);
-            hasValidTarget = hasValidTarget || validTargets[i].target.IsBreakable;
-        }
-        if (hasValidTarget)
-            currentState = TowerState.Active;
-        else
             currentState = TowerState.Polling;
-
+        }
+        else
+        {
+            targetBlock= targetPoints[targetBlockColor]
+                .OrderBy(block => Vector3.SqrMagnitude(block.transform.position - transform.position)).FirstOrDefault();
+            targetPoints[targetBlockColor].Remove(targetBlock);
+            currentState = TowerState.Active;
+        }
         TowerContoller.Instance.UpdateShootLineTowerState(towerId, this);
+
+        return currentState == TowerState.Active;
     }
     public float recoil = 0.05f;
-    private void ShootBall()
+    private IEnumerator IEShootBall(float cooldownTime)
     {
-        //Shoot logic
-        while (targetPoints.Count > 0)
+        if (targetBlock.IsBreakable)
         {
-            Block targetBlock = targetPoints.Dequeue();
-            if (targetBlock.IsBreakable)
-            {
-                targetBlock.IsTargeted();
-                Vector3 rayDirection = (targetBlock.shootTarget.position - shootPoint.position).normalized;
-                transform.DOLookAt(transform.position + rayDirection, 0.8f / shootRate).OnComplete(() =>
-                {
-                    Ball newBall = BallPool.Instance.GetBall();
-                    newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor, this);
+            targetBlock.MarkTarget();
+            Vector3 lookAtPos = targetBlock.transform.position;
+            lookAtPos.y = transform.position.y;
 
-                    //Recoil Animation
-                    shootSmoke.Emit(1);
-                    transform.Rotate(new Vector3(-5, 0, 0));
-                    transform.localPosition += -recoil * transform.forward;
-                    transform.DOMove(shootingPosition, 0.4f / shootRate);
-                    ballCount--;
-                    ballCountText.text = ballCount.ToString();
-                });
-                return;
-            }
+            yield return StartCoroutine(LookAtOverTime(transform, lookAtPos, cooldownTime * 0.75f));
+
+            Ball newBall = BallPool.Instance.GetBall();
+            newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor, this);
+
+            //Recoil Animation
+            shootSmoke.Emit(1);
+            transform.Rotate(new Vector3(-5, 0, 0));
+            transform.localPosition += -recoil * transform.forward;
+            transform.DOMove(shootingPosition, 0.4f / shootRate);
+            ballCount--;
+            ballCountText.text = ballCount.ToString();
+            targetBlock = null;
+            yield break;
         }
         transform.DORotate(Vector3.zero, 0.8f / shootRate);
     }
@@ -262,7 +279,7 @@ public class Tower : MonoBehaviour
     private void RunAwayAndPool()
     {
         TowerContoller.Instance.FreeupShooterLine(towerId, this);
-        Action onCompleteAction = () =>
+        Action<int> onCompleteAction = (int newPosIndex) =>
         {
             TowerContoller.Instance.ReturnTowerToPool(this);
             ResetTower();
@@ -272,7 +289,7 @@ public class Tower : MonoBehaviour
         Vector3 rightRunAwayPos = TowerContoller.Instance.atRight.position;
         float distanceToRight = Vector3.Distance(transform.position, rightRunAwayPos);
         Vector3 selectedRunAwayPos = distanceToRight < distanceToleft ? rightRunAwayPos : leftRunAwayPos;
-        Move(-1, selectedRunAwayPos, onCompleteAction);
+        StartCoroutine(IEMove(-1, selectedRunAwayPos, onCompleteAction));       //using non existing index for resting position
     }
     private void ResetTower()
     {
@@ -295,7 +312,7 @@ public class Tower : MonoBehaviour
             }
             else
             {
-                //add sound for invalid:: sounds like Pop pop.
+                Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
                 transform.DOScale(1.1f, 0.4f).OnComplete(() => transform.DOScale(1, 0.2f));
                 currentState = TowerState.Ready;
             }

@@ -6,15 +6,17 @@ public class BallPool : Singleton<BallPool>
     [SerializeField] private Ball[] preLoadBalls;
     [SerializeField] private Ball ballPrefab;
     private Queue<Ball> ballPool = new Queue<Ball>();
-
+    private int counter = 0;
     protected override void Awake()
     {
         base.Awake();
+
         foreach (var ball in preLoadBalls)
         {
             ball.gameObject.SetActive(false);
             ballPool.Enqueue(ball);
         }
+        counter = preLoadBalls.Length;
     }
     public Ball GetBall()
     {
@@ -26,7 +28,9 @@ public class BallPool : Singleton<BallPool>
         }
         else
         {
-            return Instantiate(ballPrefab, transform);
+            Ball newBall = Instantiate(ballPrefab, transform);
+            newBall.gameObject.name = $"Ball ({counter++})";
+            return newBall;
         }
     }
     public void ReturnBall(Ball ball)

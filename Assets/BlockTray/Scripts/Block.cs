@@ -66,17 +66,17 @@ public class Block : MonoBehaviour
     {
         if (isAnimatingPush)
             return;
-        
+
         pushVector.y = 0;
         isAnimatingPush = true;
-        transform.DOLocalMove(initialPosition + pushVector, 0.4f).OnComplete(() => transform.DOLocalMove(initialPosition, 0.3f).OnComplete(() => isAnimatingPush = false));
+        transform.DOLocalMove(initialPosition + pushVector, 0.2f).OnComplete(() => transform.DOLocalMove(initialPosition, 0.1f).OnComplete(() => isAnimatingPush = false));
     }
-    public void IsTargeted()
+    public void MarkTarget()
     {
         if (isBreakable)
         {
             isBreakable = false;
-            if(gameObject.activeSelf)StartCoroutine(RevokeTarget());
+            if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
         }
     }
     private IEnumerator RevokeTarget()  //this is a fail safe

@@ -67,6 +67,7 @@ public class BlockFeederColumn : MonoBehaviour
                 if (!blockStacks.ContainsKey(currentFillIndex))
                     blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
             }
+            Tower.AddNewBlockIntoTarget(feederInfo.color, block);
         }
 
         while (currentFillIndex < rowCount)
@@ -149,7 +150,13 @@ public class BlockFeederColumn : MonoBehaviour
         }
 
         if (targetingStack?.blocks.Count > 0)
+        {
             targetingStack.Top.block.CanBreakNow();
+            foreach (var feedingData in targetingStack.blocks)
+            {
+                Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
+            }
+        }
     }
     private void CheckTweenQueue()
     {
