@@ -42,7 +42,7 @@ public class GameManager : Singleton<GameManager>
         private set
         {
             newFeatureIndex = value;
-            PlayerPrefs.SetInt(NEW_FEATURE_INDEX_KEY, coins);
+            PlayerPrefs.SetInt(NEW_FEATURE_INDEX_KEY, newFeatureIndex);
         }
     }
     public float NewFeatureProgress
@@ -51,7 +51,7 @@ public class GameManager : Singleton<GameManager>
         private set
         {
             newFeatureProgress = value;
-            PlayerPrefs.SetFloat(NEW_FEATURE_PROGRESS_KEY, coins);
+            PlayerPrefs.SetFloat(NEW_FEATURE_PROGRESS_KEY, newFeatureProgress);
         }
     }
 
