@@ -1,9 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class TowerContoller : Singleton<TowerContoller>
 {
@@ -22,17 +20,21 @@ public class TowerContoller : Singleton<TowerContoller>
 
     private Dictionary<int, Tower> activeTowers = new Dictionary<int, Tower>();
     private Dictionary<int, int> loadTowerPointer = new Dictionary<int, int>();
-    private Dictionary<Tower, TowerState> shootLineTowerState = new Dictionary<Tower, TowerState>();
+    private Dictionary<int, Tower> shootLineTowerState = new Dictionary<int, Tower>();
     private int currentLevel = 1;
     private LevelData levelData;
-
+    private int nextTowerGenId = 0;
     public static Action onGameLost;
     public void Start()
     {
+        activeTowers = new Dictionary<int, Tower>();
+        loadTowerPointer = new Dictionary<int, int>();
+        shootLineTowerState = new Dictionary<int, Tower>();
         currentLevel = GameManager.Instance.CurreLevel;
         levelData = levelDataCollection.levels[currentLevel];
         shooterGridX = levelData.shooterLinePosCount;
         inlineGridX = levelData.inlineGridX;
+        nextTowerGenId = 0;
 
         shooterGrid.SetupGridForCount(shooterGridX, shooterGridX);
         gridZ = inlineGrid.SetupGridForCount(inlineGridX, levelData.totalTowerCount);
@@ -40,6 +42,7 @@ public class TowerContoller : Singleton<TowerContoller>
     }
     private void InitialFill()
     {
+
         for (int iterateRow = 0; iterateRow < gridZ; iterateRow++)
         {
             for (int iterateColumn = 0; iterateColumn < inlineGridX; iterateColumn++)
@@ -51,7 +54,7 @@ public class TowerContoller : Singleton<TowerContoller>
                 tower.transform.position = spawnPos;
                 tower.transform.rotation = Quaternion.identity;
                 TowerState initState = (iterateRow == 0) ? TowerState.Ready : TowerState.InLine;
-                tower.SetupTower(colorMaterialRef.GetColorMaterialPair(towerInfo.towerColor), initState, iterateColumn, iterateRow + 1, towerInfo);
+                tower.SetupTower(nextTowerGenId++, colorMaterialRef.GetColorMaterialPair(towerInfo.towerColor), initState, iterateColumn, iterateRow + 1, towerInfo);
                 activeTowers.Add(towerIterator, tower);
             }
         }
@@ -60,6 +63,9 @@ public class TowerContoller : Singleton<TowerContoller>
             loadTowerPointer.Add(i, gridZ);
         }
 
+        TrayDataController.onGameWon += GameWon;
+        TrayDataController.onBlockBroken += BlockBroken;
+        StartCoroutine(IEGameLostStateCheck());
     }
     private void AddTowerAtbottom(int column, int emptiedIndex)     //enptiedIndex is actual row.
     {
@@ -77,7 +83,7 @@ public class TowerContoller : Singleton<TowerContoller>
         Vector3 newPos = inlineGrid.GetWorldPosition(key);
         tower.transform.position = newPos;
         tower.transform.rotation = Quaternion.identity;
-        tower.SetupTower(colorMaterialRef.GetColorMaterialPair(towerInfo.towerColor), TowerState.InLine, column, emptiedIndex, towerInfo);
+        tower.SetupTower(nextTowerGenId++, colorMaterialRef.GetColorMaterialPair(towerInfo.towerColor), TowerState.InLine, column, emptiedIndex, towerInfo);
         activeTowers.Add(key, tower);
     }
     public void WaitingSlotLeft(int column, int emptiedIndex)
@@ -117,32 +123,132 @@ public class TowerContoller : Singleton<TowerContoller>
         }
         return false;
     }
-
-    public void UpdateShootLineTowerState(Tower tower, TowerState newState)
+    public void UpdateShootLineTowerState(int towerId, Tower tower)
     {
-        if (shootLineTowerState.ContainsKey(tower))
-            shootLineTowerState[tower] = newState;
-
-        if (newState.Equals(TowerState.Polling))
+        AddShootLineTower(towerId, tower);
+        if (CheckMergeForColor(tower.targetBlockColor))
+            return;
+    }
+    private bool CheckMergeForColor(BlockColor newColor)
+    {
+        if (shootLineTowerState.Count >= 3) //merge 3
         {
-            if (shootLineTowerState.Count(tower => tower.Value.Equals(TowerState.Polling)) >= shooterGridX)
+            List<Tower> matchingTowers = new List<Tower>();
+            int totalBall = 0;
+            foreach (var selectTower in shootLineTowerState)
             {
-                //Lose State
-                Debug.Log("Game Lost");
-                onGameLost?.Invoke();
+                if (selectTower.Value.targetBlockColor.Equals(newColor))
+                {
+                    totalBall += selectTower.Value.ballCount;
+                    matchingTowers.Add(selectTower.Value);
+                    if (matchingTowers.Count >= 3)
+                        break;
+                }
+            }
+            if (matchingTowers.Count >= 3) //merge 3
+            {
+                FreeupShooterLine(matchingTowers[0].towerId, matchingTowers[0]);
+                matchingTowers[0].Merge3Towers(matchingTowers[1].shootingPosition, true, totalBall);
+                FreeupShooterLine(matchingTowers[2].towerId, matchingTowers[2]);
+                matchingTowers[2].Merge3Towers(matchingTowers[1].shootingPosition, true, totalBall);
+
+                //middle element stays
+                matchingTowers[1].Merge3Towers(matchingTowers[1].shootingPosition, false, totalBall);
+
+                return true;
+            }
+        }
+        return false;
+    }
+    public void FreeupShooterLine(int towerId, Tower tower)
+    {
+        RemoveShootLineTower(towerId);
+
+        shooterGrid.FreePlatformAtPosition(tower.shootingPosition);
+    }
+
+    private readonly object towerLock = new object();
+
+    private void AddShootLineTower(int towerId, Tower tower)
+    {
+        lock (towerLock)
+        {
+            if (shootLineTowerState.ContainsKey(towerId))
+            {
+                shootLineTowerState[towerId] = tower;
+            }
+            else
+            {
+                shootLineTowerState.Add(towerId, tower);
             }
         }
     }
-    public void FreeupShooterLine(Tower tower, Vector3 position)
+    private void RemoveShootLineTower(int towerId)
     {
-        if (shootLineTowerState.ContainsKey(tower))
-            shootLineTowerState.Remove(tower);
-
-        shooterGrid.FreePlatformAtPosition(position);
+        lock (towerLock)
+        {
+            if (shootLineTowerState.ContainsKey(towerId))
+            {
+                shootLineTowerState.Remove(towerId);
+            }
+        }
     }
+
     public void ReturnTowerToPool(Tower tower)
     {
         towerPool.ReturnTower(tower);
+    }
+
+    private void GameWon(int _)
+    {
+        gameWon = true;
+    }
+    //check Game Lost
+    private bool gameWon = false;
+    private int numberOfBlockBroken = 0;
+    private IEnumerator IEGameLostStateCheck()
+    {
+        WaitForSeconds timer = new(0.05f);
+        gameWon = false;
+        numberOfBlockBroken = 0;
+        int lastTrackedBrokenBlockCount = 0;
+        float shooterGridFillTime = 0;
+        while (!gameWon)
+        {
+            if (shootLineTowerState.Count >= shooterGridX)
+            {
+                if (lastTrackedBrokenBlockCount == numberOfBlockBroken)
+                {
+                    shooterGridFillTime += 0.05f;
+                    //GameOver case
+                    if (shooterGridFillTime > 2f)
+                    {
+                        Debug.Log("ShootLineCount : " + shootLineTowerState.Count);
+                        onGameLost?.Invoke();
+                        yield break;
+                    }
+                }
+                else
+                {
+                    shooterGridFillTime = 0;
+                    lastTrackedBrokenBlockCount = numberOfBlockBroken;
+                }
+            }
+            else
+            {
+                shooterGridFillTime = 0;
+            }
+            yield return timer;
+        }
+    }
+    private void BlockBroken()
+    {
+        numberOfBlockBroken++;
+    }
+    private void OnDestroy()
+    {
+        TrayDataController.onGameWon -= GameWon;
+        TrayDataController.onBlockBroken -= BlockBroken;
     }
 }
 

@@ -27,7 +27,7 @@ public class HUD : MonoBehaviour
     [SerializeField] private Transform coinIcon;
     [SerializeField] private TMP_Text coinValue;
 
-    [Header("Win panel")]
+    [Header("Win Panel")]
     [SerializeField] private TMP_Text winPanelLevelText;
     [SerializeField] private TMP_Text newFeatureLabel;
     [SerializeField] private Image newFeatureImage;
@@ -35,6 +35,20 @@ public class HUD : MonoBehaviour
     [SerializeField] private TMP_Text newFeaturePercentage;
     [SerializeField] private Transform WinCoinGroup;
     [SerializeField] private TMP_Text winCoinValue;
+
+
+    [Header("Setting Panel")]
+    [SerializeField] private Slider sfxToggle;
+    [SerializeField] private Slider bgToggle;
+    [SerializeField] private Slider hapticsToggle;
+
+    [Header("Audio Clip")]
+    [SerializeField] private AudioClip popupOpen;
+    [SerializeField] private AudioClip popupClose;
+
+    [SerializeField] private AudioClip winConfetti;
+    [SerializeField] private AudioClip coinFill;
+
 
     private PanelType activePanel;
 
@@ -52,6 +66,10 @@ public class HUD : MonoBehaviour
         TrayDataController.onBlockBroken += LevelProgress;
         TrayDataController.onGameWon += GameWon;
         TowerContoller.onGameLost += GameLost;
+
+        sfxToggle.onValueChanged.AddListener(SfxToggle);
+        bgToggle.onValueChanged.AddListener(BgToggle);
+        hapticsToggle.onValueChanged.AddListener(HapticsToggle);
     }
     public void SceneStart(string sceneName)
     {
@@ -124,6 +142,7 @@ public class HUD : MonoBehaviour
         GameManager.Instance.LevelCompleteAndRestingWinPanel(winCoin);
         activePanel = PanelType.WinPanel;
         setUiInfo(winCoin);
+        AudioManager.Instance.PlaySFX(winConfetti);
     }
 
     private void GameLost()
@@ -143,29 +162,35 @@ public class HUD : MonoBehaviour
     {
         activePanel = PanelType.SettingPanel;
         settingPanel.SetActive(true);
+        AudioManager.Instance.PlaySFX(popupOpen);
     }
     public void CloseSettings()
     {
         activePanel = PanelType.MainPanel;
         settingPanel.SetActive(false);
+        AudioManager.Instance.PlaySFX(popupClose);
     }
     public void OpenLostPanel()
     {
         activePanel = PanelType.LosePanel;
         losePanel.SetActive(true);
+        AudioManager.Instance.PlaySFX(popupClose);
     }
     public void GoToHome()
     {
         //Go to main menu
         Application.Quit();
+        AudioManager.Instance.PlaySFX(popupClose);
     }
     public void PlayNextLevel()
     {
         GameManager.Instance.LoadNextLevel(currentLevel);
+        AudioManager.Instance.PlaySFX(popupOpen);
     }
     public void PlaySameLevel()
     {
         GameManager.Instance.LoadSameLevel(currentLevel);
+        AudioManager.Instance.PlaySFX(popupOpen);
     }
 
     //Main Panel
@@ -179,6 +204,7 @@ public class HUD : MonoBehaviour
     public void AddOneCoin()
     {
         coins++;
+        AudioManager.Instance.PlaySFX(coinFill);
         GameManager.Instance.AddCoin(1);
         coinValue.text = coins.ToString();
     }
@@ -248,5 +274,20 @@ public class HUD : MonoBehaviour
         currentFill = maxFill;
         newFeatureImageFill.fillAmount = currentFill;
         newFeaturePercentage.text = $"{currentFill * 100:0}%";
+    }
+
+
+    // setting Panel
+    private void SfxToggle(float value)
+    {
+        AudioManager.Instance.MuteSfxSource(sfxToggle.value == 0);
+    }
+    private void BgToggle(float value)
+    {
+        AudioManager.Instance.MuteBgSource(sfxToggle.value == 0);
+    }
+    private void HapticsToggle(float value)
+    {
+        AudioManager.Instance.EnableHaptics(sfxToggle.value == 0);
     }
 }

@@ -48,6 +48,9 @@ public class Ball : MonoBehaviour
                 {
                     //Validation
                     Debug.Log("Target block is not of right color");
+                    shooterTower.TakeBackUnUsedBall();
+                    ResetAndPool();
+                    return;
                 }
 
                 validBreak = true;

@@ -6,6 +6,9 @@ public class GameManager : Singleton<GameManager>
     private const string COIN_KEY = "ThisisBlastCoins";
     private const string NEW_FEATURE_INDEX_KEY = "ThisisBlastNewFeatureIndex";
     private const string NEW_FEATURE_PROGRESS_KEY = "ThisisBlastNewFeatureProgress";
+    private const string BACKGROUP_MUSIC_MUTE_KEY = "ThisisBlastBgMute";
+    private const string SFX_MUTE_KEY = "ThisisBlastSfxMute";
+    private const string HAPTICS_ENABLED_KEY = "ThisisBlastHapticsEnabled";
 
     [SerializeField] private TutorialList tutorialdataController;
     [SerializeField] private FeatureList newFeatureListController;
@@ -51,12 +54,47 @@ public class GameManager : Singleton<GameManager>
             PlayerPrefs.SetFloat(NEW_FEATURE_PROGRESS_KEY, coins);
         }
     }
+
+
+    private int sfxMute;
+    private int bgMuted;
+    private int hapticsEnabled;
+    public int SfxMute
+    {
+        get { return sfxMute; }
+        set
+        {
+            sfxMute = value;
+            PlayerPrefs.SetInt(SFX_MUTE_KEY, sfxMute);
+        }
+    }
+    public int BgMute
+    {
+        get { return bgMuted; }
+        set
+        {
+            bgMuted = value;
+            PlayerPrefs.SetInt(BACKGROUP_MUSIC_MUTE_KEY, bgMuted);
+        }
+    }
+    public int HapticsEnabled
+    {
+        get { return hapticsEnabled; }
+        set
+        {
+            hapticsEnabled = value;
+            PlayerPrefs.SetInt(HAPTICS_ENABLED_KEY, hapticsEnabled);
+        }
+    }
     void Start()
     {
         currentLevel = PlayerPrefs.GetInt(LEVELSAVE_KEY, 1);
         coins = PlayerPrefs.GetInt(COIN_KEY, 0);
         newFeatureIndex = PlayerPrefs.GetInt(NEW_FEATURE_INDEX_KEY, 0);
         newFeatureProgress = PlayerPrefs.GetFloat(NEW_FEATURE_PROGRESS_KEY, 0);
+        sfxMute = PlayerPrefs.GetInt(SFX_MUTE_KEY, 1);
+        bgMuted = PlayerPrefs.GetInt(BACKGROUP_MUSIC_MUTE_KEY, 1);
+        hapticsEnabled = PlayerPrefs.GetInt(HAPTICS_ENABLED_KEY, 1);
 
         GameSceneManager.Instance.LoadGameSceneAsync();
     }

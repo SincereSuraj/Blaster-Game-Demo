@@ -1,4 +1,5 @@
 using DG.Tweening;
+using Solo.MOST_IN_ONE;
 using System;
 using System.Collections;
 using UnityEngine;
@@ -11,6 +12,7 @@ public class Block : MonoBehaviour
 {
     [SerializeField] private MeshRenderer meshRenderer; // Reference to the block's mesh renderer
     [SerializeField] private Collider boxCollider;
+    [SerializeField] private AudioClip blockbreakClip;
     public Transform shootTarget;
 
     private FeedingBlockInfo _assignedinfo;                  // Info assigned to this block
@@ -35,6 +37,7 @@ public class Block : MonoBehaviour
         this.isBreakable = isBreakable;
         boxCollider.enabled = true;
         transform.localScale = Vector3.one;
+        initialPosition = transform.localPosition;
         gameObject.SetActive(true);
     }
 
@@ -49,6 +52,8 @@ public class Block : MonoBehaviour
 
     public void BreakBlock()
     {
+        Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
+        AudioManager.Instance.PlaySFX(blockbreakClip);
         DOTween.Kill(gameObject);
         _onBlockBreakRef?.Invoke(_assignedinfo);
         TrayDataController.onBlockBroken?.Invoke();
@@ -56,13 +61,12 @@ public class Block : MonoBehaviour
         transform.DOScale(0, 0.25f).SetEase(Ease.OutQuart).OnComplete(() => GoBackToPool());
     }
     private bool isAnimatingPush = false;
+    private Vector3 initialPosition;
     public void PushAwayBlock(Vector3 pushVector)
     {
         if (isAnimatingPush)
             return;
-
-        Debug.Log("pushed a block with " + pushVector, gameObject);
-        Vector3 initialPosition = transform.localPosition;
+        
         pushVector.y = 0;
         isAnimatingPush = true;
         transform.DOLocalMove(initialPosition + pushVector, 0.4f).OnComplete(() => transform.DOLocalMove(initialPosition, 0.3f).OnComplete(() => isAnimatingPush = false));
@@ -72,7 +76,7 @@ public class Block : MonoBehaviour
         if (isBreakable)
         {
             isBreakable = false;
-            StartCoroutine(RevokeTarget());
+            if(gameObject.activeSelf)StartCoroutine(RevokeTarget());
         }
     }
     private IEnumerator RevokeTarget()  //this is a fail safe

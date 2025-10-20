@@ -15,3 +15,5 @@ MonoBehaviour:
   tutorialRef:
   - level: 1
     messagePrefab: {fileID: 4668093388269583369, guid: 6f0674945cb15bd49a0d9a5604decc6f, type: 3}
+  - level: 4
+    messagePrefab: {fileID: 8717201279498437673, guid: 50f815f466b932a4bb43cf7e5a75cd0c, type: 3}

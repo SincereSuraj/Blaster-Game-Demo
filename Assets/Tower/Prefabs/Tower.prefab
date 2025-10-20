@@ -233,9 +233,11 @@ MonoBehaviour:
   shootPoint: {fileID: 2148301750986948661}
   clickBox: {fileID: 9177724498229968396}
   shootSmoke: {fileID: 712575968335572736}
+  tapOnSelection: {fileID: 8300000, guid: 393b5f1d3fef85446a67f2fc6cc28f32, type: 3}
   moveSpeed: 7
   rotationSpeed: 180
   shootRate: 8
+  merge3Yoffset: 0.9
   waveSpeed: 0.1
   targetLayer:
     serializedVersion: 2
