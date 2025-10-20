@@ -235,11 +235,9 @@ MonoBehaviour:
   shootSmoke: {fileID: 712575968335572736}
   tapOnSelection: {fileID: 8300000, guid: 393b5f1d3fef85446a67f2fc6cc28f32, type: 3}
   moveSpeed: 7
-  rotationSpeed: 180
-  shootRate: 8
+  shootRate: 5
   merge3Yoffset: 0.9
   waveSpeed: 0.1
-  scanRange: 5
   recoil: 0.05
 --- !u!1 &5282779165327131334
 GameObject:

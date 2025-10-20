@@ -1,5 +1,6 @@
 using DG.Tweening;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -94,6 +95,8 @@ public class BlockFeederColumn : MonoBehaviour
                     blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
             }
         }
+
+        StartCoroutine(IEPollTargetForTowers());
     }
 
     private Block CreateNewBlock(float startY, int stackCounter)
@@ -156,6 +159,21 @@ public class BlockFeederColumn : MonoBehaviour
             {
                 Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
             }
+        }
+    }
+    private IEnumerator IEPollTargetForTowers()
+    {
+        var pollingTimer = new WaitForSeconds(1f);
+        while (currentFillIndex < columnData.Count)
+        {
+            if (targetingStack != null)
+            {
+                foreach (var feedingData in targetingStack.blocks)
+                {
+                    Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
+                }
+            }
+            yield return pollingTimer;
         }
     }
     private void CheckTweenQueue()

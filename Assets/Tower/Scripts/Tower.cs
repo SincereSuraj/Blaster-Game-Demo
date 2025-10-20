@@ -22,6 +22,7 @@ public class Tower : MonoBehaviour
 
     [Header("Stats")]
     public float moveSpeed = 5f;
+    public float rotationRate = 30f;
     public float shootRate = 3f;
 
     public int towerId { get; private set; }
@@ -57,6 +58,7 @@ public class Tower : MonoBehaviour
         this.columnIndex = columnIndex;
         this.posIndex = posIndex;
         targetBlockColor = towerInfo.towerColor;
+        willResetAfterMerge = false;
 
         ballCount = towerInfo.ballCount;
         ballCountText.text = ballCount.ToString();
@@ -67,24 +69,23 @@ public class Tower : MonoBehaviour
     public float merge3Yoffset = 0.9f;
     public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount)
     {
-        if (shootPoll != null)
-        {
-            StopCoroutine(shootPoll);
-            shootPoll = null;
-        }
         currentState = TowerState.InLine;
         DOTween.Kill(gameObject);
         transform.rotation = Quaternion.identity;
 
         StartCoroutine(IEMergeBlocks(mergePosition, resetAfterMerge, newBallCount));
     }
+
+    //exclusively using flat to stop updating towerState to controller
+    private bool willResetAfterMerge = false;
     private IEnumerator IEMergeBlocks(Vector3 mergePosition, bool resetAfterMerge, int newBallCount)
     {
+        willResetAfterMerge = resetAfterMerge;
         mergePosition.y += merge3Yoffset; //merging offset y 
-        transform.DOMoveY(transform.position.y + merge3Yoffset, 0.6f);
-        yield return new WaitForSeconds(0.6f);
-        transform.DOMove(mergePosition, 0.8f);
-        yield return new WaitForSeconds(0.8f);
+        transform.DOMoveY(transform.position.y + merge3Yoffset, 0.3f);
+        yield return new WaitForSeconds(0.3f);
+        transform.DOMove(mergePosition, 0.2f).SetEase(Ease.InCubic);
+        yield return new WaitForSeconds(0.2f);
         if (resetAfterMerge)
         {
             TowerContoller.Instance.ReturnTowerToPool(this);
@@ -92,14 +93,13 @@ public class Tower : MonoBehaviour
         }
         else
         {
-            transform.DOMove(shootingPosition, 0.2f);
-            yield return new WaitForSeconds(0.2f);
+            transform.DOMove(shootingPosition, 0.15f);
+            yield return new WaitForSeconds(0.15f);
             currentState = TowerState.Active;
             ballCount = newBallCount;
             ballCountText.text = ballCount.ToString();
             shootPoll = StartCoroutine(IEShootingPoll());
         }
-
     }
 
     public IEnumerator IEMove(int newPosIndex, Vector3 position, Action<int> onComplete)
@@ -174,7 +174,8 @@ public class Tower : MonoBehaviour
         float timeModifier = 0, deltaTime = 0;
         int direction = 1;
         timeModifier = maxWavePitch / 2f;
-        WaitUntil waitForIdle = new WaitUntil(() => currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling));
+        WaitUntil waitForIdle = new WaitUntil(() => !willResetAfterMerge
+                && (currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)));
         while (!currentState.Equals(TowerState.InLine))
         {
             deltaTime = Time.deltaTime;
@@ -187,7 +188,7 @@ public class Tower : MonoBehaviour
                 timeModifier = 0;
                 direction *= -1;
             }
-            if (!(currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)))
+            if (willResetAfterMerge || !(currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)))
                 yield return waitForIdle;
         }
     }
@@ -203,12 +204,14 @@ public class Tower : MonoBehaviour
         {BlockColor.Orange,new() }
     };
     private Block targetBlock;
+    public static bool TargetPointsHasElements { get { return targetPoints.Any(target => target.Value.Count > 0); } }
     public static void AddNewBlockIntoTarget(BlockColor color, Block block)
     {
         if (!targetPoints.ContainsKey(color))
             targetPoints.Add(color, new List<Block>());
 
-        targetPoints[color].Add(block);
+        if (!targetPoints[color].Contains(block))
+            targetPoints[color].Add(block);
     }
     private IEnumerator IEShootingPoll()
     {
@@ -222,7 +225,12 @@ public class Tower : MonoBehaviour
                 if (FindTarget())
                     yield return IEShootBall(cooldownTime);
                 else
+                {
+                    float angle = transform.eulerAngles.y;
+                    float resetingValue = -rotationRate * angle * cooldownTime * 0.05f;
+                    transform.Rotate(0, resetingValue, 0);
                     yield return targetRefresh;
+                }
             }
             transform.DORotate(Vector3.zero, 0.65f * cooldownTime);
             yield return cooldown;
@@ -231,13 +239,15 @@ public class Tower : MonoBehaviour
     }
     private bool FindTarget()
     {
+        if (willResetAfterMerge)
+            return false;
         if (targetPoints[targetBlockColor].Count <= 0)
         {
             currentState = TowerState.Polling;
         }
         else
         {
-            targetBlock= targetPoints[targetBlockColor]
+            targetBlock = targetPoints[targetBlockColor]
                 .OrderBy(block => Vector3.SqrMagnitude(block.transform.position - transform.position)).FirstOrDefault();
             targetPoints[targetBlockColor].Remove(targetBlock);
             currentState = TowerState.Active;
@@ -257,6 +267,9 @@ public class Tower : MonoBehaviour
 
             yield return StartCoroutine(LookAtOverTime(transform, lookAtPos, cooldownTime * 0.75f));
 
+            if (willResetAfterMerge)
+                yield break;
+
             Ball newBall = BallPool.Instance.GetBall();
             newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor, this);
 
@@ -267,7 +280,6 @@ public class Tower : MonoBehaviour
             transform.DOMove(shootingPosition, 0.4f / shootRate);
             ballCount--;
             ballCountText.text = ballCount.ToString();
-            targetBlock = null;
             yield break;
         }
         transform.DORotate(Vector3.zero, 0.8f / shootRate);

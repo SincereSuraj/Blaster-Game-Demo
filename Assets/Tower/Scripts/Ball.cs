@@ -11,6 +11,10 @@ public class Ball : MonoBehaviour
     public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor targetColor, Tower tower)
     {
         this.targetColor = targetColor;
+
+        if (targetBlock == null)
+            RevertShot();
+
         targetGameObject = targetBlock.gameObject;
         shooterTower = tower;
         target = targetBlock.transform;
@@ -32,10 +36,16 @@ public class Ball : MonoBehaviour
         }
         else
         {
-            shooterTower.TakeBackUnUsedBall();
-            ResetAndPool();
+            RevertShot();
         }
     }
+
+    private void RevertShot()
+    {
+        shooterTower.TakeBackUnUsedBall();
+        ResetAndPool();
+    }
+
     private bool validBreak = false;
     private void OnTriggerEnter(Collider other)
     {
@@ -48,8 +58,7 @@ public class Ball : MonoBehaviour
                 {
                     //Validation
                     Debug.Log("Target block is not of right color");
-                    shooterTower.TakeBackUnUsedBall();
-                    ResetAndPool();
+                    RevertShot();
                     return;
                 }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TowerContoller : Singleton<TowerContoller>
@@ -145,15 +146,19 @@ public class TowerContoller : Singleton<TowerContoller>
                         break;
                 }
             }
-            if (matchingTowers.Count >= 3) //merge 3
+            if (matchingTowers.Count == 3) //merge 3
             {
-                FreeupShooterLine(matchingTowers[0].towerId, matchingTowers[0]);
-                matchingTowers[0].Merge3Towers(matchingTowers[1].shootingPosition, true, totalBall);
-                FreeupShooterLine(matchingTowers[2].towerId, matchingTowers[2]);
-                matchingTowers[2].Merge3Towers(matchingTowers[1].shootingPosition, true, totalBall);
+                var sorted = matchingTowers.OrderBy(t => t.shootingPosition.x).ToList();
+
+
+
+                FreeupShooterLine(sorted[0].towerId, sorted[0]);
+                sorted[0].Merge3Towers(sorted[1].shootingPosition, true, totalBall);
+                FreeupShooterLine(sorted[2].towerId, sorted[2]);
+                sorted[2].Merge3Towers(sorted[1].shootingPosition, true, totalBall);
 
                 //middle element stays
-                matchingTowers[1].Merge3Towers(matchingTowers[1].shootingPosition, false, totalBall);
+                sorted[1].Merge3Towers(sorted[1].shootingPosition, false, totalBall);
 
                 return true;
             }
@@ -167,36 +172,22 @@ public class TowerContoller : Singleton<TowerContoller>
         shooterGrid.FreePlatformAtPosition(tower.shootingPosition);
     }
 
-    private readonly object towerLock = new object();
     private void AddShootLineTower(int towerId, Tower tower)
     {
-        lock (towerLock)
+        if (!shootLineTowerState.ContainsKey(towerId))
         {
-            if (shootLineTowerState.ContainsKey(towerId))
-            {
-                shootLineTowerState[towerId] = tower;
-            }
-            else
-            {
-                shootLineTowerState.Add(towerId, tower);
-            }
+            Debug.Log("Add Element : " + towerId);
+            shootLineTowerState.Add(towerId, tower);
         }
+
+        shootLineTowerState[towerId] = tower;
     }
     private void RemoveShootLineTower(int towerId)
     {
-        lock (towerLock)
+        if (shootLineTowerState.ContainsKey(towerId))
         {
-            if (shootLineTowerState.ContainsKey(towerId))
-            {
-                shootLineTowerState.Remove(towerId);
-            }
-        }
-    }
-    private int GetShootLineCount()
-    {
-        lock (towerLock)
-        {
-            return shootLineTowerState.Count;
+            Debug.Log("Remove Element : " + towerId);
+            shootLineTowerState.Remove(towerId);
         }
     }
 
@@ -221,7 +212,7 @@ public class TowerContoller : Singleton<TowerContoller>
         float shooterGridFillTime = 0;
         while (!gameWon)
         {
-            if (GetShootLineCount() >= shooterGridX)
+            if (shootLineTowerState.Count >= shooterGridX)
             {
                 if (lastTrackedBrokenBlockCount == numberOfBlockBroken)
                 {
@@ -230,6 +221,10 @@ public class TowerContoller : Singleton<TowerContoller>
                     if (shooterGridFillTime > 2f)
                     {
                         Debug.Log("ShootLineCount : " + shootLineTowerState.Count);
+                        for (int i = 0; i < shootLineTowerState.Count; i++)
+                        {
+                            Debug.Log("Remaining in list " + shootLineTowerState[i].towerId, shootLineTowerState[i].gameObject);
+                        }
                         onGameLost?.Invoke();
                         yield break;
                     }
