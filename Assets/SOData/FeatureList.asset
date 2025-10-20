@@ -15,7 +15,17 @@ MonoBehaviour:
   featureList:
   - name: BlockStack
     index: 0
+    progressPerLevel: 25
     featureSprite: {fileID: 21300000, guid: c0012ee6a4408a64ba1080261cce2fc7, type: 3}
   - name: SurpriseTower
     index: 1
+    progressPerLevel: 33.33
     featureSprite: {fileID: 21300000, guid: ba6111cf103ed234db2a0d542e487cda, type: 3}
+  - name: AttachedTowers
+    index: 2
+    progressPerLevel: 12.5
+    featureSprite: {fileID: 21300000, guid: 421a5bbc0d310314b9dbceaad01cc871, type: 3}
+  - name: TriangleTower
+    index: 3
+    progressPerLevel: 20
+    featureSprite: {fileID: 21300000, guid: 421a5bbc0d310314b9dbceaad01cc871, type: 3}

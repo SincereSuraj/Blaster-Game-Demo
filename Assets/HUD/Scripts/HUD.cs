@@ -232,14 +232,15 @@ public class HUD : MonoBehaviour
     {
         winPanelLevelText.text = $"Level {currentLevel}";
 
-        StartCoroutine(IEFadeInWinPanel(0.5f, winCoin));
-        Sprite featureSprite = GameManager.Instance.GetActiveFeatureImage();
-        newFeatureImage.sprite = featureSprite;
-        newFeatureImageFill.sprite = featureSprite;
+        FeatureInfo featureInfo = GameManager.Instance.GetActiveFeatureInfo();
+        newFeatureImage.sprite = featureInfo.featureSprite;
+        newFeatureImageFill.sprite = featureInfo.featureSprite;
+        float increament = featureInfo.progressPerLevel * 0.01f;
         //reward Coins
         winCoinValue.text = winCoin.ToString();
+        StartCoroutine(IEFadeInWinPanel(0.5f, winCoin,increament));
     }
-    private IEnumerator IEFadeInWinPanel(float delay, int winCoin)
+    private IEnumerator IEFadeInWinPanel(float delay, int winCoin, float featureProgress)
     {
         winPanel.SetActive(true);
         winPanelGroup.alpha = 0f;
@@ -252,12 +253,12 @@ public class HUD : MonoBehaviour
         GetItemEffect.mInstance.GetItem("coins", winCoin, transform.position, null,
            GetItemEffectType.Explostion_First,
            () => AddOneCoin());
-        StartCoroutine(IENewFeatureFill());
+        StartCoroutine(IENewFeatureFill(featureProgress));
     }
-    private IEnumerator IENewFeatureFill()
+    private IEnumerator IENewFeatureFill(float featureProgress)
     {
         float currentFill = GameManager.Instance.NewFeatureProgress;
-        float maxFill = currentFill + 0.25f;
+        float maxFill = currentFill + featureProgress;
         while (currentFill < maxFill)
         {
             currentFill += Time.deltaTime;

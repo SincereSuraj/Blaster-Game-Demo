@@ -285,7 +285,35 @@ MonoBehaviour:
     - color: 1
       blockCount: 2
   totalBlockCount: 240
-  shooterLinePosCount: 1
-  inlineGridX: 1
-  towerSequence: []
-  totalTowerCount: 0
+  shooterLinePosCount: 5
+  inlineGridX: 3
+  towerSequence:
+  - towers:
+    - towerColor: 4
+      ballCount: 20
+    - towerColor: 1
+      ballCount: 20
+    - towerColor: 4
+      ballCount: 20
+  - towers:
+    - towerColor: 1
+      ballCount: 20
+    - towerColor: 4
+      ballCount: 20
+    - towerColor: 1
+      ballCount: 20
+  - towers:
+    - towerColor: 4
+      ballCount: 20
+    - towerColor: 1
+      ballCount: 20
+    - towerColor: 4
+      ballCount: 20
+  - towers:
+    - towerColor: 1
+      ballCount: 20
+    - towerColor: 4
+      ballCount: 20
+    - towerColor: 1
+      ballCount: 20
+  totalTowerCount: 12

@@ -29,5 +29,6 @@ public class FeatureInfo
 {
     public string name;
     public int index;
+    public float progressPerLevel;
     public Sprite featureSprite;
 }

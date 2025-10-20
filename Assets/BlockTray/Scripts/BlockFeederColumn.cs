@@ -46,6 +46,7 @@ public class BlockFeederColumn : MonoBehaviour
 
         blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
 
+        while (currentFillIndex <= 0)
         {// Just to make 1st block breakable
             Block block = CreateNewBlock(startY, stackCounter);
             var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
@@ -123,7 +124,7 @@ public class BlockFeederColumn : MonoBehaviour
         }
 
         targetingStack.blocks.Pop();
-        
+
         if (targetingStack.blocks.Count <= 0)
         {
             // Remove empty row

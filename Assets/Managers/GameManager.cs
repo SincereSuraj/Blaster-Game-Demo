@@ -114,7 +114,7 @@ public class GameManager : Singleton<GameManager>
     private void SaveLevelCompleteData()
     {
         CurreLevel++;
-        NewFeatureProgress += 0.25f;
+        NewFeatureProgress += newFeatureListController.GetFeatureOfIndex(NewFeatureIndex).progressPerLevel * 0.01f;
         if (NewFeatureProgress > 0.98f)
         {
             NewFeatureIndex++;
@@ -138,13 +138,9 @@ public class GameManager : Singleton<GameManager>
         return tutorialdataController.GetTutorialPrefab(level);
     }
 
-    public Sprite GetActiveFeatureImage()
+    public FeatureInfo GetActiveFeatureInfo()
     {
-        FeatureInfo newFeatureInfo = newFeatureListController.GetFeatureOfIndex(NewFeatureIndex);
-        if (newFeatureInfo != null)
-            return newFeatureInfo.featureSprite;
-
-        return null;
+        return newFeatureListController.GetFeatureOfIndex(NewFeatureIndex);
     }
 
     public void AddCoin(int addValue)

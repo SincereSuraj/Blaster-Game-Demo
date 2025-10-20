@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -29,7 +30,7 @@ public class LevelLayoutEditorWindow : EditorWindow
     {
         if (!initializeColor)
         {
-            colorMaterialRef = AssetDatabase.LoadAssetAtPath<ColorMaterialReference>("Assets/BlockTray/SOData/DefaultThemeBlockColorReference.asset");
+            colorMaterialRef = AssetDatabase.LoadAssetAtPath<ColorMaterialReference>("Assets/SOData/DefaultThemeBlockColorReference.asset");
             colorMaterialRef.Initialize();
             initializeColor = true;
 
@@ -63,7 +64,7 @@ public class LevelLayoutEditorWindow : EditorWindow
         EditorGUILayout.Space();
         DrawFooter();
     }
-
+    BlockColor pointerColor = BlockColor.Unassigned;
     private void DrawHeaderSection()
     {
         EditorGUILayout.BeginHorizontal();
@@ -93,6 +94,12 @@ public class LevelLayoutEditorWindow : EditorWindow
             RemoveRowAt(operateIndex);
 
         operateIndex = EditorGUILayout.IntField(operateIndex, GUILayout.Width(20));
+
+        GUILayout.FlexibleSpace();
+
+
+        EditorGUILayout.LabelField("Pointer color", GUILayout.Width(80));
+        pointerColor = (BlockColor)EditorGUILayout.EnumPopup(pointerColor);
 
         GUILayout.FlexibleSpace();
         maxStackEditable = EditorGUILayout.IntSlider("Max Stack (Y)", maxStackEditable, 1, 10);
@@ -136,14 +143,17 @@ public class LevelLayoutEditorWindow : EditorWindow
                 if (x == selectedRow)
                 {
                     EditorGUILayout.BeginHorizontal();
-                    if (GUILayout.Button("<", GUILayout.Width(25)))
+                    if (GUILayout.Button("<", GUILayout.Width(20)))
                     {
                         int tempColorIndex = (int)stack.color;
                         tempColorIndex--;
                         stack.color = (BlockColor)(tempColorIndex < 0 ? 0 : tempColorIndex);
                     }
-                    EditorGUILayout.Space(10);
-                    if (GUILayout.Button(">", GUILayout.Width(25)))
+                    if (GUILayout.Button("v", GUILayout.Width(20)))
+                    {
+                        stack.color = pointerColor;
+                    }
+                    if (GUILayout.Button(">", GUILayout.Width(20)))
                     {
                         int tempColorIndex = (int)stack.color;
                         tempColorIndex++;
@@ -179,13 +189,17 @@ public class LevelLayoutEditorWindow : EditorWindow
                 }
                 else
                 {
-                    GUILayout.Space(27);
+                    GUILayout.Space(10);
+                    if (GUILayout.Button("v", GUILayout.Height(30)))
+                    {
+                        stack.color = pointerColor;
+                    }
                     EditorGUILayout.BeginHorizontal();
                     GUILayout.Space(29);
                     GUILayout.Label($"{stack.blockCount}", bigCenterStyle, GUILayout.MinHeight(13), GUILayout.MaxHeight(14), GUILayout.MinWidth(11), GUILayout.MaxWidth(11));
                     GUILayout.Space(29);
                     EditorGUILayout.EndHorizontal();
-                    GUILayout.Space(27);
+                    GUILayout.Space(10);
                 }
                 EditorGUILayout.EndVertical();
             }
