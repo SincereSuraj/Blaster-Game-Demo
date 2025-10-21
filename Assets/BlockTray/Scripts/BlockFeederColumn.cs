@@ -54,7 +54,7 @@ public class BlockFeederColumn : MonoBehaviour
             float posY = startY + (stackCounter * blockVerticalSpacing);
             Block block = CreateNewBlock(posY);
             var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
-            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, 0, OnBlockBreak, currentFillIndex == 0 && stackCounter >= columnData[currentFillIndex].blockCount - 1);
+            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockBreak, currentFillIndex == 0 && stackCounter >= columnData[currentFillIndex].blockCount - 1);
             blockStacks[currentFillIndex].blocks.Push(feederInfo);
 
             // Decide whether to stack further in current row or move to next row
@@ -80,7 +80,7 @@ public class BlockFeederColumn : MonoBehaviour
             float posY = startY + (stackCounter * blockVerticalSpacing);
             var block = CreateNewBlock(posY);
             var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
-            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, 0, OnBlockBreak);
+            block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockBreak);
             blockStacks[currentFillIndex].blocks.Push(feederInfo);
 
             // Decide whether to stack further in current row or move to next row
@@ -113,7 +113,7 @@ public class BlockFeederColumn : MonoBehaviour
         block.transform.SetParent(slidingColumnParent, false);
 
         float posZ = currentFillIndex * blockGapZ;
-        block.transform.localPosition = new Vector3(0f, 0f, posZ);
+        block.transform.localPosition = new Vector3(0f, posY, posZ);
         block.transform.localRotation = Quaternion.identity;
         return block;
     }
