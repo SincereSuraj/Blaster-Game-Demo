@@ -6,87 +6,45 @@ public class Ball : MonoBehaviour
     [SerializeField] private Rigidbody rb;
     private Transform target;
     private GameObject targetGameObject;
-    private Tower shooterTower;
     private Block targetBlock;
-
-    private void Start()
-    {
-        TrayDataController.onBlockBroken += VerifyBlockBreak;
-    }
-    private void OnDestroy()
-    {
-        TrayDataController.onBlockBroken -= VerifyBlockBreak;
-    }
-    public void Shoot(Vector3 shootPos, Block targetBlock, Tower tower)
+    private BlockColor towerColor;
+    public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor color)
     {
         if (targetBlock == null)
-        {
-            RevertShot();
             return;
-        }
 
         this.targetBlock = targetBlock;
         targetGameObject = targetBlock.gameObject;
-        shooterTower = tower;
-
-        target = targetBlock.shootTarget;
+        towerColor = color;
+        target = targetBlock.transform;
         transform.position = shootPos;
         gameObject.SetActive(true);
-        validBreak = false;
-        blockBreakTimer = 0;
-        calledBlockBreak = false;
     }
-
-    private float blockBreakTimer = 0;
-    private bool calledBlockBreak = false;
     private void Update()
     {
-        if (!calledBlockBreak && target != null && targetGameObject.activeSelf)
+        if (target != null && targetGameObject.activeSelf)
         {
             Vector3 direction = (target.position - transform.position);
             if (direction.magnitude < 0.2f)
             {
                 //Assume Collision
-                validBreak = true;
-                targetBlock.BreakBlock();
-                calledBlockBreak = true;
+                targetBlock.BreakBlock(towerColor);
+                ResetAndPool();
             }
             else if (direction.magnitude > 1)
                 direction.Normalize();
 
             transform.Translate(speed * direction * Time.deltaTime, Space.World);
         }
-        else if (calledBlockBreak)
-        {
-            blockBreakTimer += Time.deltaTime;
-            if(blockBreakTimer  > 0.1f)
-            {
-                RevertShot();
-            }
-        }
         else
         {
-            RevertShot();
-        }
-    }
-    private void VerifyBlockBreak(Block brokenBlock)
-    {
-        if(brokenBlock == targetBlock)
-        {
-            calledBlockBreak = false;  //stoping counter in update
             ResetAndPool();
         }
     }
-    private void RevertShot()
-    {
-        shooterTower.TakeBackUnUsedBall();
-        ResetAndPool();
-    }
 
-    private bool validBreak = false;
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Block") && !validBreak)
+        if (other.CompareTag("Block"))
         {
             Block hitBlock = other.GetComponent<Block>();
             if (hitBlock != targetBlock)
@@ -101,6 +59,7 @@ public class Ball : MonoBehaviour
     {
         transform.position = new Vector3(0, 0, -50);
         target = null;
+        targetGameObject = null;
         BallPool.Instance.ReturnBall(this);
         gameObject.SetActive(false);
     }

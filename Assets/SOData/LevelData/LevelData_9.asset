@@ -83,6 +83,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_1
     columnIndex: 1
     vertStacks:
@@ -149,6 +151,8 @@ MonoBehaviour:
     - color: 2
       blockCount: 1
     - color: 2
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -221,6 +225,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_3
     columnIndex: 3
     vertStacks:
@@ -287,6 +293,8 @@ MonoBehaviour:
     - color: 2
       blockCount: 1
     - color: 2
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -359,6 +367,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_5
     columnIndex: 5
     vertStacks:
@@ -428,6 +438,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 4
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_6
     columnIndex: 6
     vertStacks:
@@ -492,6 +504,8 @@ MonoBehaviour:
     - color: 2
       blockCount: 1
     - color: 4
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -566,6 +580,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 4
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_8
     columnIndex: 8
     vertStacks:
@@ -635,6 +651,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 4
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_9
     columnIndex: 9
     vertStacks:
@@ -695,6 +713,8 @@ MonoBehaviour:
     - color: 1
       blockCount: 1
     - color: 2
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1

@@ -43,7 +43,15 @@ public class TowerContoller : Singleton<TowerContoller>
     }
     private void InitialFill()
     {
-
+        Tower.targetPoints = new(){
+                    {BlockColor.Red,new() },
+                    {BlockColor.Blue,new() },
+                    {BlockColor.Green,new() },
+                    {BlockColor.Yellow,new() },
+                    {BlockColor.Purple,new() },
+                    {BlockColor.Pink,new() },
+                    {BlockColor.Orange,new() }
+                };
         for (int iterateRow = 0; iterateRow < gridZ; iterateRow++)
         {
             for (int iterateColumn = 0; iterateColumn < inlineGridX; iterateColumn++)
@@ -150,7 +158,9 @@ public class TowerContoller : Singleton<TowerContoller>
             {
                 var sorted = matchingTowers.OrderBy(t => t.shootingPosition.x).ToList();
 
-
+                List<Block> shotBlocks = new List<Block>();
+                shotBlocks.AddRange(sorted[0].shotBlocks);
+                shotBlocks.AddRange(sorted[1].shotBlocks);
 
                 FreeupShooterLine(sorted[0].towerId, sorted[0]);
                 sorted[0].Merge3Towers(sorted[1].shootingPosition, true, totalBall);
@@ -158,7 +168,7 @@ public class TowerContoller : Singleton<TowerContoller>
                 sorted[2].Merge3Towers(sorted[1].shootingPosition, true, totalBall);
 
                 //middle element stays
-                sorted[1].Merge3Towers(sorted[1].shootingPosition, false, totalBall);
+                sorted[1].Merge3Towers(sorted[1].shootingPosition, false, totalBall, shotBlocks);
 
                 return true;
             }
@@ -218,11 +228,6 @@ public class TowerContoller : Singleton<TowerContoller>
                     //GameOver case
                     if (shooterGridFillTime > 2f)
                     {
-                        Debug.Log("ShootLineCount : " + shootLineTowerState.Count);
-                        for (int i = 0; i < shootLineTowerState.Count; i++)
-                        {
-                            Debug.Log("Remaining in list " + shootLineTowerState[i].towerId, shootLineTowerState[i].gameObject);
-                        }
                         onGameLost?.Invoke();
                         yield break;
                     }

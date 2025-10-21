@@ -36,7 +36,9 @@ public class Tower : MonoBehaviour
     private int columnIndex, posIndex = 0;
     private BlockColorMaterialPair currentMaterialPair;
 
-    private static Dictionary<BlockColor, List<Block>> targetPoints = new()
+    private int ballCountForUI = 0;
+
+    public static Dictionary<BlockColor, List<Block>> targetPoints = new()
     {
         {BlockColor.Red,new() },
         {BlockColor.Blue,new() },
@@ -59,20 +61,12 @@ public class Tower : MonoBehaviour
     {
         _animator = GetComponent<Animator>();
         clickBox.onTowerClick += OnClick;
-        targetPoints =
-            new(){
-                    {BlockColor.Red,new() },
-                    {BlockColor.Blue,new() },
-                    {BlockColor.Green,new() },
-                    {BlockColor.Yellow,new() },
-                    {BlockColor.Purple,new() },
-                    {BlockColor.Pink,new() },
-                    {BlockColor.Orange,new() }
-                };
+        TrayDataController.onBlockBroken += VerifyBlockBreak;
         TrayDataController.onGameWon += RunAwayIfActive;
     }
     private void OnDestroy()
     {
+        TrayDataController.onBlockBroken -= VerifyBlockBreak;
         TrayDataController.onGameWon -= RunAwayIfActive;
     }
     public void SetupTower(int id, BlockColorMaterialPair assignedMat, TowerState initState, int columnIndex, int posIndex, TowerInfo towerInfo)
@@ -85,7 +79,8 @@ public class Tower : MonoBehaviour
         isSurpriseColor = towerInfo.isSurpriseColor;
         targetBlockColor = towerInfo.towerColor;
         ballCount = towerInfo.ballCount;
-        ballCountText.text = ballCount.ToString();
+        ballCountForUI = ballCount;
+        ballCountText.text = ballCountForUI.ToString();
 
         if (currentState.Equals(TowerState.Ready))
         {
@@ -101,17 +96,13 @@ public class Tower : MonoBehaviour
 
         this.columnIndex = columnIndex;
         this.posIndex = posIndex;
-        targetBlockColor = towerInfo.towerColor;
-        willResetAfterMerge = false;
-        returnedBall = 0;
-        ballCount = towerInfo.ballCount;
-        ballCountText.text = ballCount.ToString();
+        shotBlocks = new();
     }
 
     //Merge 3
     private Coroutine shootPoll = null;
     public float merge3Yoffset = 0.9f;
-    public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount)
+    public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount, List<Block> shotBlocks = null)
     {
         currentState = TowerState.InLine;
         if (shootPoll != null)
@@ -122,10 +113,12 @@ public class Tower : MonoBehaviour
         DOTween.Kill(gameObject);
         transform.rotation = Quaternion.identity;
         willResetAfterMerge = resetAfterMerge;
+        if (!resetAfterMerge)
+            this.shotBlocks.AddRange(shotBlocks);
+
         StartCoroutine(IEMergeBlocks(mergePosition, newBallCount));
     }
 
-    //exclusively using flat to stop updating towerState to controller
     private bool willResetAfterMerge = false;
     private IEnumerator IEMergeBlocks(Vector3 mergePosition, int newBallCount)
     {
@@ -145,7 +138,8 @@ public class Tower : MonoBehaviour
             yield return new WaitForSeconds(0.15f);
             currentState = TowerState.Active;
             ballCount = newBallCount;
-            ballCountText.text = ballCount.ToString();
+            ballCountForUI = ballCount;
+            ballCountText.text = ballCountForUI.ToString();
 
             if (shootPoll == null)
                 shootPoll = StartCoroutine(IEShootingPoll());
@@ -223,6 +217,8 @@ public class Tower : MonoBehaviour
     }
     private float maxWavePitch = 0.8f;
     public float waveSpeed = 0.1f;
+
+    private bool isWaving = false;
     private IEnumerator IESuttleWave()
     {
         float timeModifier = 0, deltaTime = 0;
@@ -230,6 +226,7 @@ public class Tower : MonoBehaviour
         timeModifier = maxWavePitch / 2f;
         WaitUntil waitForIdle = new WaitUntil(() => !willResetAfterMerge
                 && (currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)));
+        isWaving = true;
         while (!currentState.Equals(TowerState.InLine))
         {
             deltaTime = Time.deltaTime;
@@ -243,7 +240,11 @@ public class Tower : MonoBehaviour
                 direction *= -1;
             }
             if (willResetAfterMerge || !(currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)))
+            {
+                isWaving = false;
                 yield return waitForIdle;
+                isWaving = true;
+            }
         }
     }
 
@@ -253,12 +254,20 @@ public class Tower : MonoBehaviour
         lastTargetPoition = transform.position;
         float cooldownTime = 1 / shootRate;
         var cooldown = new WaitForSeconds(cooldownTime);
+        var cooldownOnAnalyze = new WaitForSeconds(cooldownTime / 5);
         FindTarget();
         while (ballCount > 0)
         {
             while (targetPoints[targetBlockColor].Count > 0 && ballCount > 0)
             {
-                if (FindTarget())
+                if (shotBlocks.Count > 0)
+                    AnalyzeShotBlocks();
+
+                if (shotBlocks.Count >= ballCount)
+                {
+                    yield return cooldownOnAnalyze;
+                }
+                else if (FindTarget())
                 {
                     yield return IEShootBall(cooldownTime);
                 }
@@ -267,17 +276,21 @@ public class Tower : MonoBehaviour
                     yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
                     lastTargetPoition.x *= -1;
                 }
-                yield return null;
             }
             if (ballCount > 0)
             {
+                targetBlock = null;
+                currentState = TowerState.Polling;
+                TowerContoller.Instance.UpdateShootLineTowerState(towerId, this);
                 yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
                 lastTargetPoition.x *= -1;
                 yield return cooldown;
             }
         }
+        shootPoll = null;
         RunAwayAndPool();
     }
+
     private bool FindTarget()
     {
         if (willResetAfterMerge)
@@ -296,18 +309,27 @@ public class Tower : MonoBehaviour
                     return Vector3.SqrMagnitude(block.transform.position - lastTargetPoition);
                 }).Take(1).ToList();
 
-            if (targetBlockSortedList.Count > 0)
+            if (targetBlock != null)
+            {
+                lastTargetPoition = targetBlock.transform.position;
+                currentState = TowerState.Active;
+            }
+            else if (targetBlockSortedList.Count > 0)
             {
                 targetBlock = targetBlockSortedList[0];
                 targetPoints[targetBlockColor].Remove(targetBlock);
-                lastTargetPoition = targetBlock.transform.position;
-                currentState = TowerState.Active;
+                if (!targetBlock.BlockColor.Equals(targetBlockColor))
+                {
+                    targetBlock = null;
+                    FindTarget();
+                }
+                else
+                {
+                    lastTargetPoition = targetBlock.transform.position;
+                    currentState = TowerState.Active;
+                }
             }
-            else if (targetBlock != null)
-            {
-                lastTargetPoition = targetBlock.transform.position;
-                currentState = TowerState.Active;
-            }
+
             else
             {
                 //go to rotate and look idle
@@ -319,6 +341,8 @@ public class Tower : MonoBehaviour
 
         return currentState == TowerState.Active;
     }
+
+    public List<Block> shotBlocks { get; private set; } = new();
     public float recoil = 0.05f;
     private IEnumerator IEShootBall(float cooldownTime)
     {
@@ -332,26 +356,68 @@ public class Tower : MonoBehaviour
             yield break;
 
         Ball newBall = BallPool.Instance.GetBall();
-        newBall.Shoot(shootPoint.position, targetBlock, this);
+        newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor);
 
         //Recoil Animation
         shootSmoke.Emit(1);
         transform.Rotate(new Vector3(-5, 0, 0));
         transform.localPosition += -recoil * transform.forward;
         transform.DOMove(shootingPosition, cooldownTime * 0.25f);
+
+        if (!shotBlocks.Contains(targetBlock))
+        {
+            ballCountForUI--;
+            ballCountForUI = Mathf.Clamp(ballCountForUI, 0, 200);
+            ballCountText.text = ballCountForUI.ToString();
+            shotBlocks.Add(targetBlock);
+        }
+
         targetBlock = null;
-        ballCount--;
-        ballCountText.text = ballCount.ToString();
         yield return new WaitForSeconds(cooldownTime * 0.45f);  // handle extra time to make equal to cooldown time.
     }
-    int returnedBall = 0;
-    public void TakeBackUnUsedBall()
+    private void AnalyzeShotBlocks()
     {
-        returnedBall++;
-        ballCount++;
-        ballCountText.text = ballCount.ToString();
-        Debug.LogWarning("Ball Returned because invalid Block, Returned Ball count : " + returnedBall);
+        if (shotBlocks.Count > 0)
+        {
+            for (int i = 0; i < shotBlocks.Count;)
+            {
+                Block peekBlock = shotBlocks[i];
+                if (!(peekBlock.gameObject.activeSelf && peekBlock.BlockColor.Equals(targetBlockColor)))
+                    shotBlocks.Remove(peekBlock);
+                else
+                    i++;
+            }
+        }
+
+        if (shotBlocks.Count == 0)
+        {
+            ballCountForUI = ballCount;
+            ballCountText.text = ballCountForUI.ToString();
+        }
     }
+    private void VerifyBlockBreak(Block brokenBlock)
+    {
+        if (shotBlocks.Contains(brokenBlock))
+        {
+            ballCount--;
+            shotBlocks.Remove(brokenBlock);
+
+
+        }
+        //Special case for fail safe.
+        // some times the tower is just stuck in active state even if there is target.
+        if (brokenBlock.BlockColor.Equals(targetBlockColor))
+        {
+            if (!isWaving)
+            {
+                if (shootPoll == null)
+                {
+                    shootPoll = StartCoroutine(IEShootingPoll());
+                }
+            }
+        }
+    }
+
     private void RunAwayIfActive(int _)
     {
         if (ballCount > 0)
@@ -388,6 +454,7 @@ public class Tower : MonoBehaviour
         posIndex = 0;
         targetBlockColor = BlockColor.Unassigned;
         ballCount = 0;
+        ballCountForUI = 0;
         willResetAfterMerge = false;
         transform.position = new Vector3(0, 0, -20);
         gameObject.SetActive(false);

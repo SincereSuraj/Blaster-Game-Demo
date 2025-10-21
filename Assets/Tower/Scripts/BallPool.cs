@@ -35,7 +35,10 @@ public class BallPool : Singleton<BallPool>
     }
     public void ReturnBall(Ball ball)
     {
-        ball.gameObject.SetActive(false);
-        ballPool.Enqueue(ball);
+        if (!ballPool.Contains(ball))
+        {
+            ball.gameObject.SetActive(false);
+            ballPool.Enqueue(ball);
+        }
     }
 }

@@ -238,13 +238,8 @@ public class BlockFeederColumn : MonoBehaviour
         int newRowIndex = currentFillIndex++;
 
         var blockColorPair = colorMaterialRef.GetColorMaterialPair(columnData[newRowIndex].color);
-        if (blockColorPair.color.Equals(BlockColor.Pig))
-        {
-            newRowIndex = currentFillIndex++;
-            blockColorPair = colorMaterialRef.GetColorMaterialPair(columnData[newRowIndex].color);
-        }
 
-        if (blockColorPair.color.Equals(BlockColor.Unassigned))
+        if (columnData[newRowIndex].color.Equals(BlockColor.Unassigned))
         {
             return;
         }

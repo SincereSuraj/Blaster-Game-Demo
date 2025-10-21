@@ -114,20 +114,14 @@ public class Block : MonoBehaviour
         ResetBlock();
         BlockPool.Instance.ReturnBlock(this);
     }
-    public void Recover()
-    {
-        DOTween.Kill(gameObject);
-        GetComponent<Collider>().enabled = transform;
-        transform.localScale = Vector3.one;
-    }
 
-    public void BreakBlock()
+    public void BreakBlock(BlockColor color)
     {
-        Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
-        AudioManager.Instance.PlaySFX(blockbreakClip);
-        DOTween.Kill(gameObject);
-        if ((bool)(_onBlockBreakRef?.Invoke(_assignedinfo)))
+        if ((bool)_onBlockBreakRef?.Invoke(_assignedinfo) && color.Equals(BlockColor))
         {
+            Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
+            AudioManager.Instance.PlaySFX(blockbreakClip);
+            DOTween.Kill(gameObject);
             TrayDataController.onBlockBroken?.Invoke(this);
             GetComponent<Collider>().enabled = false;
             transform.parent = null;

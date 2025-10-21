@@ -73,6 +73,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 3
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_1
     columnIndex: 1
     vertStacks:
@@ -113,6 +115,8 @@ MonoBehaviour:
     - color: 3
       blockCount: 1
     - color: 3
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -191,6 +195,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_3
     columnIndex: 3
     vertStacks:
@@ -221,6 +227,8 @@ MonoBehaviour:
     - color: 2
       blockCount: 1
     - color: 3
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -309,6 +317,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_5
     columnIndex: 5
     vertStacks:
@@ -336,6 +346,8 @@ MonoBehaviour:
       blockCount: 2
     - color: 4
       blockCount: 2
+    - color: 0
+      blockCount: 1
     - color: 0
       blockCount: 1
     - color: 0
@@ -427,6 +439,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_7
     columnIndex: 7
     vertStacks:
@@ -463,6 +477,8 @@ MonoBehaviour:
     - color: 2
       blockCount: 1
     - color: 2
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -545,6 +561,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_9
     columnIndex: 9
     vertStacks:
@@ -604,6 +622,8 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
   totalBlockCount: 300
   shooterLinePosCount: 5
   inlineGridX: 3
@@ -611,36 +631,51 @@ MonoBehaviour:
   - towers:
     - towerColor: 3
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 3
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 3
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 6
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 6
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 3
       ballCount: 20
+      isSurpriseColor: 0
   totalTowerCount: 15
