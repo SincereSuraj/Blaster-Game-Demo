@@ -196,10 +196,10 @@ public class BlockFeederColumn : MonoBehaviour
 
                 yield return null;
             }
-            yield return new WaitForSeconds(0.15f);
 
             slidingColumnParent.localPosition = target;
             OnSlideDeltaZ?.Invoke(0f);
+            yield return new WaitForSeconds(0.15f);
         }
 
         slideRoutine = null;

@@ -131,7 +131,7 @@ public class Block : MonoBehaviour
             TrayDataController.onBlockBroken?.Invoke(this);
             GetComponent<Collider>().enabled = false;
             transform.parent = null;
-            transform.DOScale(0, 0.3f).SetEase(Ease.InSine).OnComplete(() => GoBackToPool());
+            transform.DOScale(0, 0.25f).SetEase(Ease.OutSine).OnComplete(() => GoBackToPool());
         }
     }
     private bool isAnimatingPush = false;

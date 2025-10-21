@@ -135,7 +135,9 @@ public class Tower : MonoBehaviour
             currentState = TowerState.Active;
             ballCount = newBallCount;
             ballCountText.text = ballCount.ToString();
-            shootPoll = StartCoroutine(IEShootingPoll());
+
+            if (shootPoll == null)
+                shootPoll = StartCoroutine(IEShootingPoll());
         }
     }
 
@@ -200,7 +202,8 @@ public class Tower : MonoBehaviour
                 TowerContoller.Instance.UpdateShootLineTowerState(towerId, this);
 
                 //Start polling Coroutine to find target and shoot
-                shootPoll = StartCoroutine(IEShootingPoll());
+                if (shootPoll == null)
+                    shootPoll = StartCoroutine(IEShootingPoll());
             }
         };
         StartCoroutine(IEMove(newPosIndex, position, afterMovementAction));
