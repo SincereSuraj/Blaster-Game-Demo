@@ -275,7 +275,6 @@ public class Tower : MonoBehaviour
         }
         else
         {
-
             var targetBlockSortedList = targetPoints[targetBlockColor].Where(block => block.IsBreakable && block != null && block.gameObject.activeSelf)
                 .OrderBy(block =>
                 {
@@ -286,6 +285,11 @@ public class Tower : MonoBehaviour
             {
                 targetBlock = targetBlockSortedList[0];
                 targetPoints[targetBlockColor].Remove(targetBlock);
+                lastTargetPoition = targetBlock.transform.position;
+                currentState = TowerState.Active;
+            }
+            else if (targetBlock != null)
+            {
                 lastTargetPoition = targetBlock.transform.position;
                 currentState = TowerState.Active;
             }
@@ -330,6 +334,7 @@ public class Tower : MonoBehaviour
     {
         returnedBall++;
         ballCount++;
+        ballCountText.text = ballCount.ToString();
         Debug.LogWarning("Ball Returned because invalid Block, Returned Ball count : " + returnedBall);
     }
     private void RunAwayIfActive(int _)

@@ -1,10 +1,7 @@
-using DG.Tweening;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.Android.Gradle;
 using UnityEngine;
-using static UnityEngine.GraphicsBuffer;
 
 /// <summary>
 /// Manages a column of blocks.
@@ -199,6 +196,7 @@ public class BlockFeederColumn : MonoBehaviour
 
                 yield return null;
             }
+            yield return new WaitForSeconds(0.15f);
 
             slidingColumnParent.localPosition = target;
             OnSlideDeltaZ?.Invoke(0f);
@@ -240,10 +238,17 @@ public class BlockFeederColumn : MonoBehaviour
         int newRowIndex = currentFillIndex++;
 
         var blockColorPair = colorMaterialRef.GetColorMaterialPair(columnData[newRowIndex].color);
+        if (blockColorPair.color.Equals(BlockColor.Pig))
+        {
+            newRowIndex = currentFillIndex++;
+            blockColorPair = colorMaterialRef.GetColorMaterialPair(columnData[newRowIndex].color);
+        }
+
         if (blockColorPair.color.Equals(BlockColor.Unassigned))
         {
             return;
         }
+
 
         VertStack newVertStack;
         if (blockStacks.ContainsKey(newRowIndex))
