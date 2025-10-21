@@ -238,7 +238,7 @@ public class HUD : MonoBehaviour
         float increament = featureInfo.progressPerLevel * 0.01f;
         //reward Coins
         winCoinValue.text = winCoin.ToString();
-        StartCoroutine(IEFadeInWinPanel(0.5f, winCoin,increament));
+        StartCoroutine(IEFadeInWinPanel(0.5f, winCoin, increament));
     }
     private IEnumerator IEFadeInWinPanel(float delay, int winCoin, float featureProgress)
     {
@@ -250,7 +250,7 @@ public class HUD : MonoBehaviour
             winPanelGroup.alpha += Time.deltaTime;
             yield return null;
         }
-        GetItemEffect.mInstance.GetItem("coins", winCoin, transform.position, null,
+        GetItemEffect.mInstance.GetItem("coins", winCoin, WinCoinGroup.position, null,
            GetItemEffectType.Explostion_First,
            () => AddOneCoin());
         StartCoroutine(IENewFeatureFill(featureProgress));
