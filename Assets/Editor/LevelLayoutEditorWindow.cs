@@ -82,8 +82,11 @@ public class LevelLayoutEditorWindow : EditorWindow
     private void DrawToolbar()
     {
         EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("Add Row at top"))
+        if (GUILayout.Button("Add Repeating Row at top"))
             AddRowTop();
+
+        if (GUILayout.Button("Add Clear Row at top"))
+            AddClearRowTop();
 
         if (GUILayout.Button("Remove Row at top"))
             RemoveRowTop();
@@ -117,14 +120,14 @@ public class LevelLayoutEditorWindow : EditorWindow
             EditorGUILayout.BeginHorizontal();
 
             EditorGUILayout.BeginVertical();
-            if (GUILayout.Button($"X{x}", GUILayout.Width(25)))
+            if (GUILayout.Button($"X{x}", GUILayout.Width(35)))
             {
                 selectedRow = x;
             }
             if (x == selectedRow)
             {
                 GUILayout.Space(1);
-                GUILayout.Label("->", GUILayout.Width(25));
+                GUILayout.Label("->", GUILayout.Width(35));
             }
             EditorGUILayout.EndVertical();
 
@@ -222,14 +225,48 @@ public class LevelLayoutEditorWindow : EditorWindow
         EditorGUILayout.BeginVertical("box");
         levelData.shooterLinePosCount = EditorGUILayout.IntField("Shooter Line Pos Count", levelData.shooterLinePosCount);
         levelData.inlineGridX = EditorGUILayout.IntField("Inline Grid X", levelData.inlineGridX);
-        if (GUILayout.Button("Rebuild", GUILayout.Width(50)))
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Rebuild"))
         {
             RebuildTower(levelData.inlineGridX);
         }
-        EditorGUILayout.Space(10);
+        if (GUILayout.Button("+ Add Row"))
+        {
+            TowerRow newEntry;
+            if (levelData.towerSequence.Count > 0)
+            {
+                newEntry = new TowerRow(levelData.towerSequence[levelData.towerSequence.Count - 1]);
+                towerGridScroll.y = float.MaxValue;
+            }
+            else
+            {
+
+                newEntry = new TowerRow();
+                for (int i = 0; i < levelData.inlineGridX; i++)
+                {
+                    newEntry.AddNewTower(new TowerInfo());
+                }
+                selectedTowerRow = 0;
+            }
+            levelData.towerSequence.Add(newEntry);
+            selectedTowerRow++;
+            EditorUtility.SetDirty(levelData);
+        }
+        if (GUILayout.Button("- Remove Row"))
+        {
+            if (levelData.towerSequence.Count > 0)
+            {
+                levelData.towerSequence.RemoveAt(levelData.towerSequence.Count - 1);
+                EditorUtility.SetDirty(levelData);
+
+                if (selectedTowerRow >= levelData.towerSequence.Count)
+                    selectedTowerRow--;
+            }
+        }
+        EditorGUILayout.EndHorizontal();
         //GUILayout.Label("Tower Sequence", EditorStyles.boldLabel);
 
-        towerGridScroll = EditorGUILayout.BeginScrollView(towerGridScroll, GUILayout.Height(200));
+        towerGridScroll = EditorGUILayout.BeginScrollView(towerGridScroll, GUILayout.Height(400));
         int maxTowerRows = levelData.towerSequence.Count;
         for (int i = 0; i < maxTowerRows; i++)
         {
@@ -238,14 +275,14 @@ public class LevelLayoutEditorWindow : EditorWindow
             EditorGUILayout.BeginHorizontal();
             // Row selector
             EditorGUILayout.BeginVertical();
-            if (GUILayout.Button($"R{i}", GUILayout.Width(25)))
+            if (GUILayout.Button($"R{i}", GUILayout.Width(35)))
             {
                 selectedTowerRow = i;
             }
             if (i == selectedTowerRow)
             {
                 GUILayout.Space(1);
-                GUILayout.Label("->", GUILayout.Width(25));
+                GUILayout.Label("->", GUILayout.Width(35));
             }
             EditorGUILayout.EndVertical();
 
@@ -266,14 +303,17 @@ public class LevelLayoutEditorWindow : EditorWindow
 
                     // Color picker buttons
                     EditorGUILayout.BeginHorizontal();
-                    if (GUILayout.Button("<", GUILayout.Width(25)))
+                    if (GUILayout.Button("<", GUILayout.Width(20)))
                     {
                         int tempColorIndex = (int)tower.towerColor;
                         tempColorIndex--;
                         tower.towerColor = (BlockColor)(tempColorIndex < 0 ? 0 : tempColorIndex);
                     }
-                    EditorGUILayout.Space(5);
-                    if (GUILayout.Button(">", GUILayout.Width(25)))
+                    if (GUILayout.Button("v", GUILayout.Width(20)))
+                    {
+                        tower.towerColor = pointerColor;
+                    }
+                    if (GUILayout.Button(">", GUILayout.Width(20)))
                     {
                         int tempColorIndex = (int)tower.towerColor;
                         tempColorIndex++;
@@ -307,13 +347,17 @@ public class LevelLayoutEditorWindow : EditorWindow
                 else
                 {
                     // Just show the ball count centered
-                    GUILayout.Space(27);
+                    GUILayout.Space(10);
+                    if (GUILayout.Button("v", GUILayout.Height(30)))
+                    {
+                        tower.towerColor = pointerColor;
+                    }
                     EditorGUILayout.BeginHorizontal();
                     GUILayout.Space(25);
                     GUILayout.Label($"{tower.ballCount}", bigCenterStyle, GUILayout.MinHeight(13), GUILayout.MaxHeight(14), GUILayout.MinWidth(18), GUILayout.MaxWidth(18));
                     GUILayout.Space(25);
                     EditorGUILayout.EndHorizontal();
-                    GUILayout.Space(27);
+                    GUILayout.Space(10);
                 }
 
                 EditorGUILayout.EndVertical();
@@ -330,38 +374,6 @@ public class LevelLayoutEditorWindow : EditorWindow
         }
 
         EditorGUILayout.EndScrollView();
-        EditorGUILayout.BeginHorizontal();
-        if (GUILayout.Button("+ Add Row"))
-        {
-            TowerRow newEntry;
-            if (levelData.towerSequence.Count > 0)
-            {
-                newEntry = new TowerRow(levelData.towerSequence[levelData.towerSequence.Count - 1]);
-            }
-            else
-            {
-                newEntry = new TowerRow();
-                for (int i = 0; i < levelData.inlineGridX; i++)
-                {
-                    newEntry.AddNewTower(new TowerInfo());
-                }
-            }
-            levelData.towerSequence.Add(newEntry);
-            selectedTowerRow++;
-            EditorUtility.SetDirty(levelData);
-        }
-        if (GUILayout.Button("- Remove Row"))
-        {
-            if (levelData.towerSequence.Count > 0)
-            {
-                levelData.towerSequence.RemoveAt(levelData.towerSequence.Count - 1);
-                EditorUtility.SetDirty(levelData);
-
-                if (selectedTowerRow >= levelData.towerSequence.Count)
-                    selectedTowerRow--;
-            }
-        }
-        EditorGUILayout.EndHorizontal();
         EditorGUILayout.EndVertical();
     }
 
@@ -370,7 +382,7 @@ public class LevelLayoutEditorWindow : EditorWindow
         EditorGUILayout.BeginHorizontal();
         GUILayout.Space(20);
 
-        GUILayout.Label($"Total Blocks: {levelData.TotalBlockCount()}");
+        GUILayout.Label($"Total Blocks: {levelData.totalBlockCount}");
         GUILayout.Space(10);
 
         if (GUILayout.Button("Save Asset", GUILayout.Width(120)))
@@ -400,9 +412,6 @@ public class LevelLayoutEditorWindow : EditorWindow
         }
         EditorGUILayout.EndHorizontal();
     }
-
-
-
     private void EnsureReady()
     {
         if (levelData == null) return;
@@ -499,6 +508,15 @@ public class LevelLayoutEditorWindow : EditorWindow
                 col.vertStacks.Add(new VertStackData());
             else
                 col.vertStacks.Add(new VertStackData(col.vertStacks[col.vertStacks.Count - 1]));
+        }
+        EditorUtility.SetDirty(levelData);
+    }
+    private void AddClearRowTop()
+    {
+        EnsureReady();
+        foreach (var col in levelData.columns)
+        {
+            col.vertStacks.Add(new VertStackData());
         }
         EditorUtility.SetDirty(levelData);
     }

@@ -69,5 +69,6 @@ public enum BlockColor
     Yellow,
     Purple,
     Pink,
-    Orange
+    Orange,
+    Pig
 }

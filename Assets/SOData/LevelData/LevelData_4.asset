@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a613d326b949864680b3862105231e6, type: 3}
   m_Name: LevelData_4
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
-  level: 4
+  level: 0
   columns:
   - columnID: Col_0
     columnIndex: 0
@@ -53,7 +53,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
-    - color: 2
+    - color: 1
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -96,7 +96,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
-    - color: 2
+    - color: 1
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -266,7 +266,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
-    - color: 1
+    - color: 2
       blockCount: 1
     - color: 1
       blockCount: 1
@@ -350,9 +350,9 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
-    - color: 1
+    - color: 2
       blockCount: 1
-    - color: 0
+    - color: 1
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -432,7 +432,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
-    - color: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1

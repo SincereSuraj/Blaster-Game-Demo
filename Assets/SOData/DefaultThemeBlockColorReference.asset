@@ -37,3 +37,6 @@ MonoBehaviour:
   - color: 4
     material: {fileID: 2100000, guid: c9949da7438d98046b9fd293d5147fdb, type: 2}
     outlineMaterial: {fileID: 2100000, guid: e2058d47d0fa413479cc53d5fb06ca16, type: 2}
+  - color: 8
+    material: {fileID: 2100000, guid: 2983452db8ea1e94990494d0630650f2, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: 817864067df2f034b859232949c2081c, type: 2}
