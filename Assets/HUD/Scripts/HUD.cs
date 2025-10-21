@@ -194,7 +194,7 @@ public class HUD : MonoBehaviour
     }
 
     //Main Panel
-    private void LevelProgress()
+    private void LevelProgress(Block _)
     {
         numberofBlocksBroken++;
         levelProgress.value = numberofBlocksBroken;
@@ -281,14 +281,14 @@ public class HUD : MonoBehaviour
     // setting Panel
     private void SfxToggle(float value)
     {
-        AudioManager.Instance.MuteSfxSource(sfxToggle.value == 0);
+        AudioManager.Instance.MuteSfxSource(sfxToggle.value < 0.5f);
     }
     private void BgToggle(float value)
     {
-        AudioManager.Instance.MuteBgSource(sfxToggle.value == 0);
+        AudioManager.Instance.MuteBgSource(sfxToggle.value < 0.5f);
     }
     private void HapticsToggle(float value)
     {
-        AudioManager.Instance.EnableHaptics(sfxToggle.value == 0);
+        AudioManager.Instance.EnableHaptics(sfxToggle.value < 0.5f);
     }
 }

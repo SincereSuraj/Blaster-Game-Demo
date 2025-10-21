@@ -240,7 +240,7 @@ public class TowerContoller : Singleton<TowerContoller>
             yield return timer;
         }
     }
-    private void BlockBroken()
+    private void BlockBroken(Block _)
     {
         numberOfBlockBroken++;
     }

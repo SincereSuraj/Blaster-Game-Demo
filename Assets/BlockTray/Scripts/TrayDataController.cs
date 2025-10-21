@@ -16,7 +16,7 @@ public class TrayDataController : Singleton<TrayDataController>
     private int numberOfBlocksLeft = 0;
     private int totalNumberofBlocks = 0;
     public int TotalNumberOfBlocks { get { return totalNumberofBlocks; } }
-    public static Action onBlockBroken;
+    public static Action<Block> onBlockBroken;
     public static Action<int> onGameWon;        // pass in winCoin
     private void Start()
     {
@@ -32,14 +32,14 @@ public class TrayDataController : Singleton<TrayDataController>
         onBlockBroken += DecreamentLiveBlockCount;
     }
 
-    private void DecreamentLiveBlockCount()
+    private void DecreamentLiveBlockCount(Block _)
     {
         numberOfBlocksLeft--;
         if (numberOfBlocksLeft <= 0)
         {
             //WinState
             Debug.Log("Game Won");
-            Instantiate(winConfetti, confettiPosition.position,Quaternion.identity);
+            Instantiate(winConfetti, confettiPosition.position, Quaternion.identity);
             onGameWon?.Invoke(currentLevel * 10);
         }
     }

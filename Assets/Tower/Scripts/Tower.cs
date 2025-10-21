@@ -24,12 +24,10 @@ public class Tower : MonoBehaviour
     public float moveSpeed = 5f;
     public float rotationRate = 30f;
     public float shootRate = 3f;
-
     public int towerId { get; private set; }
     public BlockColor targetBlockColor { get; private set; }
     public Vector3 shootingPosition { get; private set; }
     public int ballCount { get; private set; }
-
 
     private TowerState currentState = TowerState.InLine;
     private Animator _animator;
@@ -69,6 +67,11 @@ public class Tower : MonoBehaviour
                     {BlockColor.Pink,new() },
                     {BlockColor.Orange,new() }
                 };
+        TrayDataController.onGameWon += RunAwayIfActive;
+    }
+    private void OnDestroy()
+    {
+        TrayDataController.onGameWon -= RunAwayIfActive;
     }
     public void SetupTower(int id, BlockColorMaterialPair assignedMat, TowerState initState, int columnIndex, int posIndex, TowerInfo towerInfo)
     {
@@ -89,6 +92,7 @@ public class Tower : MonoBehaviour
         this.posIndex = posIndex;
         targetBlockColor = towerInfo.towerColor;
         willResetAfterMerge = false;
+        returnedBall = 0;
         ballCount = towerInfo.ballCount;
         ballCountText.text = ballCount.ToString();
     }
@@ -234,7 +238,7 @@ public class Tower : MonoBehaviour
         lastTargetPoition = transform.position;
         float cooldownTime = 1 / shootRate;
         var cooldown = new WaitForSeconds(cooldownTime);
-        var targetRefresh = new WaitForSeconds(cooldownTime * 0.3f);
+        FindTarget();
         while (ballCount > 0)
         {
             while (targetPoints[targetBlockColor].Count > 0 && ballCount > 0)
@@ -242,17 +246,20 @@ public class Tower : MonoBehaviour
                 if (FindTarget())
                 {
                     yield return IEShootBall(cooldownTime);
-                    yield return targetRefresh;
                 }
                 else
                 {
-                    yield return StartCoroutine(LookAtOverTime(transform, Vector3.forward, cooldownTime * 0.4f));
+                    yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
                     lastTargetPoition.x *= -1;
                 }
+                yield return null;
             }
-            yield return StartCoroutine(LookAtOverTime(transform, Vector3.forward, cooldownTime * 0.4f));
-            lastTargetPoition.x *= -1;
-            yield return cooldown;
+            if (ballCount > 0)
+            {
+                yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
+                lastTargetPoition.x *= -1;
+                yield return cooldown;
+            }
         }
         RunAwayAndPool();
     }
@@ -263,34 +270,30 @@ public class Tower : MonoBehaviour
 
         if (targetPoints[targetBlockColor].Count <= 0)
         {
-            currentState = TowerState.Polling;
             targetBlock = null;
+            currentState = TowerState.Polling;
         }
         else
         {
-            targetBlock = targetPoints[targetBlockColor]
+
+            var targetBlockSortedList = targetPoints[targetBlockColor].Where(block => block.IsBreakable && block != null && block.gameObject.activeSelf)
                 .OrderBy(block =>
                 {
-
-                    if (block == null || !block.gameObject.activeSelf || !block.IsBreakable)
-                    {
-                        return 100;
-                    }
                     return Vector3.SqrMagnitude(block.transform.position - lastTargetPoition);
+                }).Take(1).ToList();
 
-                }).FirstOrDefault();
-
-            if (targetBlock == default)
+            if (targetBlockSortedList.Count > 0)
             {
-                //go to rotate and look idle
-                currentState = TowerState.Polling;
-                targetBlock = null;
+                targetBlock = targetBlockSortedList[0];
+                targetPoints[targetBlockColor].Remove(targetBlock);
+                lastTargetPoition = targetBlock.transform.position;
+                currentState = TowerState.Active;
             }
             else
             {
-                lastTargetPoition = targetBlock.transform.position;
-                targetPoints[targetBlockColor].Remove(targetBlock);
-                currentState = TowerState.Active;
+                //go to rotate and look idle
+                targetBlock = null;
+                currentState = TowerState.Polling;
             }
         }
         TowerContoller.Instance.UpdateShootLineTowerState(towerId, this);
@@ -304,7 +307,7 @@ public class Tower : MonoBehaviour
         Vector3 lookAtPos = targetBlock.transform.position;
         lookAtPos.y = transform.position.y;
 
-        yield return StartCoroutine(LookAtOverTime(transform, lookAtPos, cooldownTime * 0.75f));
+        yield return StartCoroutine(LookAtOverTime(transform, lookAtPos, cooldownTime * 0.55f));
 
         if (willResetAfterMerge)
             yield break;
@@ -316,15 +319,31 @@ public class Tower : MonoBehaviour
         shootSmoke.Emit(1);
         transform.Rotate(new Vector3(-5, 0, 0));
         transform.localPosition += -recoil * transform.forward;
-        transform.DOMove(shootingPosition, 0.4f / shootRate);
+        transform.DOMove(shootingPosition, cooldownTime * 0.25f);
         targetBlock = null;
         ballCount--;
         ballCountText.text = ballCount.ToString();
-    
+        yield return new WaitForSeconds(cooldownTime * 0.45f);  // handle extra time to make equal to cooldown time.
     }
+    int returnedBall = 0;
     public void TakeBackUnUsedBall()
     {
+        returnedBall++;
         ballCount++;
+        Debug.LogWarning("Ball Returned because invalid Block, Returned Ball count : " + returnedBall);
+    }
+    private void RunAwayIfActive(int _)
+    {
+        if (ballCount > 0)
+        {
+            if (shootPoll != null)
+            {
+                StopCoroutine(shootPoll);
+                shootPoll = null;
+            }
+            ballCountText.text = 0.ToString();
+            RunAwayAndPool();
+        }
     }
     private void RunAwayAndPool()
     {

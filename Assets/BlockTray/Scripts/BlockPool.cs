@@ -7,7 +7,7 @@ using System.Collections.Generic;
 public class BlockPool : Singleton<BlockPool>
 {
     [Header("Pool Config")]
-    [SerializeField] private Block[] preLoadedBlocks;   // Blocks added in editor to prefill the pool
+    [SerializeField] private List<Block> preLoadedBlocks;   // Blocks added in editor to prefill the pool
     [SerializeField] private Block blockPrefab;         // Prefab used when pool runs out
 
     private Queue<Block> blockPool = new Queue<Block>(); // Internal pool of inactive blocks
@@ -42,6 +42,8 @@ public class BlockPool : Singleton<BlockPool>
         if (blockPool.Count <= 0)
         {
             var block = Instantiate(blockPrefab);
+            preLoadedBlocks.Add(block);
+            block.updateTimerId = preLoadedBlocks.Count % 2;
             return block;
         }
         else

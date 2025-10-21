@@ -8,10 +8,22 @@ public class Ball : MonoBehaviour
     private GameObject targetGameObject;
     private Tower shooterTower;
     private Block targetBlock;
+
+    private void Start()
+    {
+        TrayDataController.onBlockBroken += VerifyBlockBreak;
+    }
+    private void OnDestroy()
+    {
+        TrayDataController.onBlockBroken -= VerifyBlockBreak;
+    }
     public void Shoot(Vector3 shootPos, Block targetBlock, Tower tower)
     {
         if (targetBlock == null)
+        {
             RevertShot();
+            return;
+        }
 
         this.targetBlock = targetBlock;
         targetGameObject = targetBlock.gameObject;
@@ -21,11 +33,15 @@ public class Ball : MonoBehaviour
         transform.position = shootPos;
         gameObject.SetActive(true);
         validBreak = false;
+        blockBreakTimer = 0;
+        calledBlockBreak = false;
     }
 
+    private float blockBreakTimer = 0;
+    private bool calledBlockBreak = false;
     private void Update()
     {
-        if (target != null && targetGameObject.activeSelf)
+        if (!calledBlockBreak && target != null && targetGameObject.activeSelf)
         {
             Vector3 direction = (target.position - transform.position);
             if (direction.magnitude < 0.2f)
@@ -33,19 +49,34 @@ public class Ball : MonoBehaviour
                 //Assume Collision
                 validBreak = true;
                 targetBlock.BreakBlock();
-                ResetAndPool();
+                calledBlockBreak = true;
             }
             else if (direction.magnitude > 1)
                 direction.Normalize();
 
             transform.Translate(speed * direction * Time.deltaTime, Space.World);
         }
+        else if (calledBlockBreak)
+        {
+            blockBreakTimer += Time.deltaTime;
+            if(blockBreakTimer  > 0.1f)
+            {
+                RevertShot();
+            }
+        }
         else
         {
             RevertShot();
         }
     }
-
+    private void VerifyBlockBreak(Block brokenBlock)
+    {
+        if(brokenBlock == targetBlock)
+        {
+            calledBlockBreak = false;  //stoping counter in update
+            ResetAndPool();
+        }
+    }
     private void RevertShot()
     {
         shooterTower.TakeBackUnUsedBall();

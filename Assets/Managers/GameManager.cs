@@ -56,9 +56,9 @@ public class GameManager : Singleton<GameManager>
     }
 
 
-    private int sfxMute;
-    private int bgMuted;
-    private int hapticsEnabled;
+    private int sfxMute = 1;
+    private int bgMuted = 1;
+    private int hapticsEnabled = 1;
     public int SfxMute
     {
         get { return sfxMute; }

@@ -17,7 +17,7 @@ public class Block : MonoBehaviour
     public Transform shootTarget;
 
     private FeedingBlockInfo _assignedinfo;                  // Info assigned to this block
-    private Action<FeedingBlockInfo> _onBlockBreakRef;       // Callback when block breaks
+    private Func<FeedingBlockInfo, bool> _onBlockBreakRef;       // Callback when block breaks
 
     private bool isBreakable = false;
     public bool IsBreakable { get { return isBreakable; } }
@@ -37,6 +37,7 @@ public class Block : MonoBehaviour
     private Vector3 targetScale;
     private float jiggleVelocity;
 
+    public int updateTimerId;
     void Start()
     {
         columnController = GetComponentInParent<BlockFeederColumn>();
@@ -45,6 +46,7 @@ public class Block : MonoBehaviour
 
         originalScale = transform.localScale;
         targetScale = originalScale;
+        updateTimerId = transform.GetSiblingIndex() % 2;
     }
 
     void OnDestroy()
@@ -53,15 +55,19 @@ public class Block : MonoBehaviour
             columnController.OnSlideDeltaZ -= HandleSlideDeltaZ;
     }
 
+    private float lastDeltaZ = 0;
     void HandleSlideDeltaZ(float deltaZ)
     {
+        lastDeltaZ = deltaZ;
+    }
+    private void Update()
+    {
+        if (Time.time % 2 == updateTimerId)
+            return;
         // If there’s movement, stretch based on deltaZ
-        if (Mathf.Abs(deltaZ) > 0.01f)
+        if (Mathf.Abs(lastDeltaZ) > 0.01f)
         {
-            float stretchZ = Mathf.Clamp(deltaZ * zStretchMultiplier, -0.3f, 0.3f);
-            float squashX = -Mathf.Abs(stretchZ) * xSquashMultiplier;
-
-            targetScale = originalScale + new Vector3(squashX, 0f, stretchZ);
+            float stretchZ = Mathf.Clamp(lastDeltaZ * zStretchMultiplier, -0.3f, 0.3f);
         }
         else
         {
@@ -77,7 +83,7 @@ public class Block : MonoBehaviour
         transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * smoothSpeed);
 
         // Reset lastDeltaZ after applying
-        deltaZ = 0f;
+        lastDeltaZ = 0f;
     }
     /// <summary>
     /// Set up the block with material, info, and break callback.
@@ -85,7 +91,7 @@ public class Block : MonoBehaviour
     /// <param name="colorMaterial">Material to assign</param>
     /// <param name="assignedInfo">Block info</param>
     /// <param name="onBlockBreak">Callback when block breaks</param>
-    public void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY, Action<FeedingBlockInfo> onBlockBreak, bool isBreakable = false)
+    public void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY, Func<FeedingBlockInfo, bool> onBlockBreak, bool isBreakable = false)
     {
         meshRenderer.sharedMaterial = colorMaterial;
         _assignedinfo = assignedInfo;
@@ -108,17 +114,6 @@ public class Block : MonoBehaviour
         ResetBlock();
         BlockPool.Instance.ReturnBlock(this);
     }
-    public void GoBackToPool(float delay)
-    {
-        StartCoroutine(DelayedReset(delay));
-    }
-
-    private IEnumerator DelayedReset(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        ResetBlock();
-        BlockPool.Instance.ReturnBlock(this);
-    }
     public void Recover()
     {
         DOTween.Kill(gameObject);
@@ -131,19 +126,14 @@ public class Block : MonoBehaviour
         Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
         AudioManager.Instance.PlaySFX(blockbreakClip);
         DOTween.Kill(gameObject);
-        _onBlockBreakRef?.Invoke(_assignedinfo);
-        TrayDataController.onBlockBroken?.Invoke();
-        GetComponent<Collider>().enabled = false;
-        transform.DOScale(0, 0.25f).SetEase(Ease.OutQuart);
+        if ((bool)(_onBlockBreakRef?.Invoke(_assignedinfo)))
+        {
+            TrayDataController.onBlockBroken?.Invoke(this);
+            GetComponent<Collider>().enabled = false;
+            transform.parent = null;
+            transform.DOScale(0, 0.4f).SetEase(Ease.InQuad).OnComplete(() => GoBackToPool());
+        }
     }
-
-    public void BreakQuitely()
-    {
-        DOTween.Kill(gameObject);
-        GetComponent<Collider>().enabled = false;
-        GoBackToPool();
-    }
-
     private bool isAnimatingPush = false;
     private Vector3 initialPosition;
     public void PushAwayBlock(Vector3 pushVector)

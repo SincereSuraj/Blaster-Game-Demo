@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Unity.Android.Gradle;
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 /// <summary>
 /// Manages a column of blocks.
@@ -42,6 +43,7 @@ public class BlockFeederColumn : MonoBehaviour
     public void InitialFill()
     {
         ClearExistingBlocks();
+        nextStartingPos = slidingColumnParent.localPosition;
         float startY = bottomBlockPosY;
         int stackCounter = 0;
 
@@ -111,7 +113,7 @@ public class BlockFeederColumn : MonoBehaviour
         block.transform.SetParent(slidingColumnParent, false);
 
         float posZ = currentFillIndex * blockGapZ;
-        block.transform.localPosition = new Vector3(0f, posY, posZ);
+        block.transform.localPosition = new Vector3(0f, 0f, posZ);
         block.transform.localRotation = Quaternion.identity;
         return block;
     }
@@ -122,17 +124,12 @@ public class BlockFeederColumn : MonoBehaviour
     /// If the row is empty, moves to next row.
     /// </summary>
     /// <param name="brokenStackInfo">The block info that was broken.</param>
-    private void OnBlockBreak(FeedingBlockInfo brokenStackInfo)
+    private bool OnBlockBreak(FeedingBlockInfo brokenStackInfo)
     {
         if (targetingStack.Top != brokenStackInfo)  //errorhandling
         {
-            brokenStackInfo.block.Recover();
-            targetingStack.Top.block.BreakQuitely();
             Debug.LogWarning("Block break sequence mismatch!");
-        }
-        else// normal case
-        {
-            brokenStackInfo.block.GoBackToPool(0.25f);
+            return false;
         }
 
         targetingStack.blocks.Pop();
@@ -149,9 +146,8 @@ public class BlockFeederColumn : MonoBehaviour
             }
 
             // Animate sliding column down
-            nextStartPosition -= new Vector3(0f, 0f, blockGapZ);
-            slideTargets.Enqueue(nextStartPosition);
-            //Sliding Coroutine
+            nextStartingPos.z -= blockGapZ;
+            slideTargets.Enqueue(nextStartingPos);
             if (slideRoutine == null)
                 StartCoroutine(IESlideColumn());
         }
@@ -164,9 +160,10 @@ public class BlockFeederColumn : MonoBehaviour
                 Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
             }
         }
+        return true;
     }
 
-    private Vector3 nextStartPosition = Vector3.zero;
+    private Vector3 nextStartingPos = Vector3.zero;
     private Queue<Vector3> slideTargets = new Queue<Vector3>();
     private Coroutine slideRoutine;
     public event Action<float> OnSlideDeltaZ; // invoked every frame during slide
@@ -179,8 +176,8 @@ public class BlockFeederColumn : MonoBehaviour
 
         while (slideTargets.Count > 0)
         {
-            Vector3 target = slideTargets.Dequeue();
             Vector3 start = slidingColumnParent.localPosition;
+            Vector3 target = slideTargets.Dequeue();
 
             float totalDist = Vector3.Distance(start, target);
             float duration = totalDist / slideSpeed;
@@ -193,6 +190,7 @@ public class BlockFeederColumn : MonoBehaviour
                 t = EaseOutCubic(t);
 
                 Vector3 newPos = Vector3.Lerp(start, target, t);
+
                 float deltaZ = newPos.z - previousPos.z;
 
                 OnSlideDeltaZ?.Invoke(deltaZ);
@@ -266,7 +264,6 @@ public class BlockFeederColumn : MonoBehaviour
 
             float posY = startY + (stackCounter * blockVerticalSpacing);
             float posZ = newRowIndex * blockGapZ;
-
             blockGO.transform.localPosition = new Vector3(0f, 0f, posZ);
             blockGO.transform.localRotation = Quaternion.identity;
 

@@ -1010,6 +1010,7 @@ MonoBehaviour:
   dontDestroyOnLoad: 1
   tutorialdataController: {fileID: 11400000, guid: e87eec29f5e7b2d4bbfd6f63149ba2df, type: 2}
   newFeatureListController: {fileID: 11400000, guid: 6db6fa2b4b7914243bea31c3975b22da, type: 2}
+  MaxLevel: 20
 --- !u!4 &1218060977
 Transform:
   m_ObjectHideFlags: 0

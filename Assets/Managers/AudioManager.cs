@@ -13,6 +13,9 @@ public class AudioManager : Singleton<AudioManager>
     private void StartBgSound(string sceneName)
     {
         PlayBackgroundMusic();
+        MuteSfxSource(GameManager.Instance.SfxMute < 0.5f);
+        MuteBgSource(GameManager.Instance.BgMute < 0.5f);
+        EnableHaptics(GameManager.Instance.HapticsEnabled < 0.5f);
     }
     public void PlaySFX(AudioClip clip)
     {
@@ -26,16 +29,16 @@ public class AudioManager : Singleton<AudioManager>
     public void MuteBgSource(bool newState)
     {
         backgroundMusic.mute = newState;
-        GameManager.Instance.BgMute = newState?0:1;
+        GameManager.Instance.BgMute = newState ? 0 : 1;
     }
     public void MuteSfxSource(bool newState)
     {
         sfxSource.mute = newState;
-        GameManager.Instance.SfxMute = newState?0:1;
+        GameManager.Instance.SfxMute = newState ? 0 : 1;
     }
     public void EnableHaptics(bool newState)
     {
         Most_HapticFeedback.HapticsEnabled = newState;
-        GameManager.Instance.HapticsEnabled = newState?0:1;
+        GameManager.Instance.HapticsEnabled = newState ? 0 : 1;
     }
 }
