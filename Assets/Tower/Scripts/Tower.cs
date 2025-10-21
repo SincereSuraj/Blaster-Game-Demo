@@ -406,7 +406,7 @@ public class Tower : MonoBehaviour
         }
         //Special case for fail safe.
         // some times the tower is just stuck in active state even if there is target.
-        if (brokenBlock.BlockColor.Equals(targetBlockColor))
+        if (brokenBlock.BlockColor.Equals(targetBlockColor) && currentState.Equals(TowerState.Active))
         {
             if (!isWaving)
             {
