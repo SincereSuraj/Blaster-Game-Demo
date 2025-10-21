@@ -137,8 +137,8 @@ Material:
     - _RampScale: 1
     - _RampSmooth: 0.2
     - _RampSmoothAdd: 0.75
-    - _RampSmoothing: 0.805
-    - _RampThreshold: 0.789
+    - _RampSmoothing: 0.583
+    - _RampThreshold: 0.659
     - _RampType: 0
     - _ReceiveShadowsOff: 1
     - _ReflectionMapType: 0

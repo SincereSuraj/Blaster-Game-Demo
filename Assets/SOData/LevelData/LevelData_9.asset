@@ -711,37 +711,53 @@ MonoBehaviour:
   - towers:
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 1
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 1
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 1
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 1
   - towers:
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 1
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
   totalTowerCount: 16

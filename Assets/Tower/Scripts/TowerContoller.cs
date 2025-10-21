@@ -38,7 +38,7 @@ public class TowerContoller : Singleton<TowerContoller>
         nextTowerGenId = 0;
 
         shooterGrid.SetupGridForCount(shooterGridX, shooterGridX);
-        gridZ = inlineGrid.SetupGridForCount(inlineGridX, levelData.totalTowerCount);
+        gridZ = Mathf.Min(inlineGrid.SetupGridForCount(inlineGridX, levelData.totalTowerCount), 3);
         InitialFill();
     }
     private void InitialFill()
@@ -256,7 +256,7 @@ public class TowerInfo
 {
     public BlockColor towerColor;
     public int ballCount;
-
+    public bool isSurpriseColor;        //Edit in inspector
     public TowerInfo()
     {
         towerColor = BlockColor.Unassigned;

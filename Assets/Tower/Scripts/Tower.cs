@@ -16,6 +16,7 @@ public class Tower : MonoBehaviour
     [SerializeField] private Transform shootPoint;
     [SerializeField] private TowerClickMessageForward clickBox;
     [SerializeField] private ParticleSystem shootSmoke;
+    [SerializeField] private GameObject surpriseColorCoverUp;
 
     [Header("Audio Clip")]
     [SerializeField] private AudioClip tapOnSelection;
@@ -29,6 +30,7 @@ public class Tower : MonoBehaviour
     public Vector3 shootingPosition { get; private set; }
     public int ballCount { get; private set; }
 
+    private bool isSurpriseColor = false;
     private TowerState currentState = TowerState.InLine;
     private Animator _animator;
     private int columnIndex, posIndex = 0;
@@ -78,6 +80,13 @@ public class Tower : MonoBehaviour
         towerId = id;
         currentMaterialPair = assignedMat;
         currentState = initState;
+        willResetAfterMerge = false;
+
+        isSurpriseColor = towerInfo.isSurpriseColor;
+        targetBlockColor = towerInfo.towerColor;
+        ballCount = towerInfo.ballCount;
+        ballCountText.text = ballCount.ToString();
+
         if (currentState.Equals(TowerState.Ready))
         {
             meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
@@ -87,6 +96,8 @@ public class Tower : MonoBehaviour
         {
             meshRenderer.sharedMaterial = assignedMat.material;
         }
+
+        surpriseColorCoverUp.SetActive(isSurpriseColor);
 
         this.columnIndex = columnIndex;
         this.posIndex = posIndex;
@@ -192,6 +203,7 @@ public class Tower : MonoBehaviour
             //check if can be selected or start shooting
             if (newPosIndex == 1 && currentState.Equals(TowerState.InLine))
             {
+                if (isSurpriseColor) surpriseColorCoverUp.SetActive(false);
                 currentState = TowerState.Ready;
                 meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
                 StartCoroutine(IESuttleWave());

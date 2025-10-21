@@ -50,7 +50,7 @@ public class BlockFeederColumn : MonoBehaviour
         {// Just to make 1st block breakable
             float posY = startY + (stackCounter * blockVerticalSpacing);
             Block block = CreateNewBlock(posY);
-            var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
+            var feederInfo = new FeedingBlockInfo(columnData[currentFillIndex].color, block);
             block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockBreak, currentFillIndex == 0 && stackCounter >= columnData[currentFillIndex].blockCount - 1);
             blockStacks[currentFillIndex].blocks.Push(feederInfo);
 
@@ -76,7 +76,7 @@ public class BlockFeederColumn : MonoBehaviour
             // Get block from pool
             float posY = startY + (stackCounter * blockVerticalSpacing);
             var block = CreateNewBlock(posY);
-            var feederInfo = new FeedingBlockInfo(currentFillIndex, columnData[currentFillIndex].color, block);
+            var feederInfo = new FeedingBlockInfo(columnData[currentFillIndex].color, block);
             block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockBreak);
             blockStacks[currentFillIndex].blocks.Push(feederInfo);
 
@@ -272,7 +272,7 @@ public class BlockFeederColumn : MonoBehaviour
             blockGO.transform.localPosition = new Vector3(0f, 0f, posZ);
             blockGO.transform.localRotation = Quaternion.identity;
 
-            var feederInfo = new FeedingBlockInfo(newRowIndex, columnData[newRowIndex].color, blockGO);
+            var feederInfo = new FeedingBlockInfo(columnData[newRowIndex].color, blockGO);
             blockGO.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[newRowIndex].color), feederInfo, posY, OnBlockBreak);
 
             newVertStack.blocks.Push(feederInfo);
@@ -328,7 +328,7 @@ public class FeedingBlockInfo
 
     public FeedingBlockInfo() { color = BlockColor.Unassigned; block = null; }
 
-    public FeedingBlockInfo(int index, BlockColor color, Block block)
+    public FeedingBlockInfo(BlockColor color, Block block)
     {
         this.color = color;
         this.block = block;

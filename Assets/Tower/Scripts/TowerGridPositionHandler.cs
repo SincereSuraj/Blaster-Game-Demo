@@ -54,7 +54,7 @@ public class TowerGridPositionHandler : MonoBehaviour
         if (index < 0 || index > activePlatform.Count - 1)
         {
             //Index out of range in GetWorldPosition
-            return Vector3.down;
+            return new Vector3(0, 0, -10);
         }
         else
         {
