@@ -36,7 +36,6 @@ namespace HappyLemonGames.Blast
             {
                 var block = Instantiate(blockPrefab);
                 preLoadedBlocks.Add(block);
-                block.updateTimerId = preLoadedBlocks.Count % 2;
                 return block;
             }
             else

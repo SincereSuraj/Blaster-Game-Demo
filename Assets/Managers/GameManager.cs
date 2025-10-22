@@ -21,9 +21,9 @@ namespace HappyLemonGames.Blast
         private int coins;
         private int newFeatureIndex;
         private float newFeatureProgress;
-        private int sfxMute = 1;
-        private int bgMuted = 1;
-        private int hapticsEnabled = 1;
+        private bool sfxMute = false;
+        private bool bgMuted = false;
+        private bool hapticsEnabled = true;
         private int cacheCoin = 0;
 
         public int CurreLevel
@@ -66,33 +66,33 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        public int SfxMute
+        public bool SfxMute
         {
             get { return sfxMute; }
             set
             {
                 sfxMute = value;
-                PlayerPrefs.SetInt(SFX_MUTE_KEY, sfxMute);
+                PlayerPrefs.SetInt(SFX_MUTE_KEY, sfxMute ? 0 : 1);
             }
         }
 
-        public int BgMute
+        public bool BgMute
         {
             get { return bgMuted; }
             set
             {
                 bgMuted = value;
-                PlayerPrefs.SetInt(BACKGROUP_MUSIC_MUTE_KEY, bgMuted);
+                PlayerPrefs.SetInt(BACKGROUP_MUSIC_MUTE_KEY, bgMuted ? 0 : 1);
             }
         }
 
-        public int HapticsEnabled
+        public bool HapticsEnabled
         {
             get { return hapticsEnabled; }
             set
             {
                 hapticsEnabled = value;
-                PlayerPrefs.SetInt(HAPTICS_ENABLED_KEY, hapticsEnabled);
+                PlayerPrefs.SetInt(HAPTICS_ENABLED_KEY, hapticsEnabled ? 0 : 1);
             }
         }
 
@@ -103,9 +103,9 @@ namespace HappyLemonGames.Blast
             coins = PlayerPrefs.GetInt(COIN_KEY, 0);
             newFeatureIndex = PlayerPrefs.GetInt(NEW_FEATURE_INDEX_KEY, 0);
             newFeatureProgress = PlayerPrefs.GetFloat(NEW_FEATURE_PROGRESS_KEY, 0);
-            sfxMute = PlayerPrefs.GetInt(SFX_MUTE_KEY, 1);
-            bgMuted = PlayerPrefs.GetInt(BACKGROUP_MUSIC_MUTE_KEY, 1);
-            hapticsEnabled = PlayerPrefs.GetInt(HAPTICS_ENABLED_KEY, 1);
+            sfxMute = PlayerPrefs.GetInt(SFX_MUTE_KEY, 0) == 1;
+            bgMuted = PlayerPrefs.GetInt(BACKGROUP_MUSIC_MUTE_KEY, 0) == 1;
+            hapticsEnabled = PlayerPrefs.GetInt(HAPTICS_ENABLED_KEY, 1) == 1;
 
             GameSceneManager.Instance.LoadGameSceneAsync();
         }

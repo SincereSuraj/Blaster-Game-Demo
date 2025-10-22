@@ -1,5 +1,6 @@
 using GIE;
 using System.Collections;
+using System.Runtime.InteropServices;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -69,9 +70,9 @@ namespace HappyLemonGames.Blast
             TrayDataController.onGameWon += GameWon;
             TowerContoller.onGameLost += GameLost;
 
-            sfxToggle.onValueChanged.AddListener(SfxToggle);
-            bgToggle.onValueChanged.AddListener(BgToggle);
-            hapticsToggle.onValueChanged.AddListener(HapticsToggle);
+            sfxToggle.handleRect.GetComponent<Button>().onClick.AddListener(SfxToggle);
+            bgToggle.handleRect.GetComponent<Button>().onClick.AddListener(BgToggle);
+            hapticsToggle.handleRect.GetComponent<Button>().onClick.AddListener(HapticsToggle);
         }
 
         // Sets up UI elements when game scene loads
@@ -248,7 +249,7 @@ namespace HappyLemonGames.Blast
             newFeatureImageFill.sprite = featureInfo.featureSprite;
             float increament = featureInfo.progressPerLevel * 0.01f;
             float currentFeatureProgress = GameManager.Instance.NewFeatureProgress;
-            
+
             newFeatureImageFill.fillAmount = currentFeatureProgress;
             newFeaturePercentage.text = $"{currentFeatureProgress * 100:0}%";
 
@@ -301,19 +302,25 @@ namespace HappyLemonGames.Blast
         }
 
         // Settings Panel Audio/Haptics Controls
-        private void SfxToggle(float value)
+        private void SfxToggle()
         {
-            AudioManager.Instance.MuteSfxSource(sfxToggle.value < 0.5f);
+            bool newState = !GameManager.Instance.SfxMute;
+            sfxToggle.value = newState ? 0 : 1;
+            AudioManager.Instance.MuteSfxSource(newState);
         }
 
-        private void BgToggle(float value)
+        private void BgToggle()
         {
-            AudioManager.Instance.MuteBgSource(sfxToggle.value < 0.5f);
+            bool newState = !GameManager.Instance.BgMute;
+            bgToggle.value = newState ? 0 : 1;
+            AudioManager.Instance.MuteBgSource(newState);
         }
 
-        private void HapticsToggle(float value)
+        private void HapticsToggle()
         {
-            AudioManager.Instance.EnableHaptics(sfxToggle.value < 0.5f);
+            bool newState = !GameManager.Instance.HapticsEnabled;
+            hapticsToggle.value = newState ? 1 : 0;
+            AudioManager.Instance.EnableHaptics(newState);
         }
     }
 }

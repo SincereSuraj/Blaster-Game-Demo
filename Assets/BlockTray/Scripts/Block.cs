@@ -29,11 +29,10 @@ namespace HappyLemonGames.Blast
         private Vector3 originalScale;
         private Vector3 targetScale;
         private float jiggleVelocity;
-        public int updateTimerId;
 
         private bool isAnimatingPush = false;
         private Vector3 initialPosition;
-
+        private bool isBreaking;
         public bool IsBreakable => isBreakable;
         public BlockColor BlockColor => _assignedinfo?.color ?? BlockColor.Unassigned;
 
@@ -46,7 +45,6 @@ namespace HappyLemonGames.Blast
 
             originalScale = transform.localScale;
             targetScale = originalScale;
-            updateTimerId = transform.GetSiblingIndex() % 2;
         }
 
         void OnDestroy()
@@ -63,23 +61,24 @@ namespace HappyLemonGames.Blast
         // Updates block scale for jiggle animation effects
         private void Update()
         {
-            if (Time.frameCount % 2 == updateTimerId) return;
-
-            if (Mathf.Abs(lastDeltaZ) > 0.01f)
+            if (!isBreaking)
             {
-                float stretchZ = Mathf.Clamp(lastDeltaZ * zStretchMultiplier, -0.3f, 0.3f);
-            }
-            else
-            {
-                float springForce = (originalScale.z - targetScale.z) * settleSpeed;
-                jiggleVelocity += springForce * Time.deltaTime;
-                jiggleVelocity *= 0.9f;
-                targetScale.z += jiggleVelocity;
-                targetScale.x = originalScale.x - (targetScale.z - originalScale.z) * xSquashMultiplier;
-            }
+                if (Mathf.Abs(lastDeltaZ) > 0.01f)
+                {
+                    float stretchZ = Mathf.Clamp(lastDeltaZ * zStretchMultiplier, -0.3f, 0.3f);
+                }
+                else
+                {
+                    float springForce = (originalScale.z - targetScale.z) * settleSpeed;
+                    jiggleVelocity += springForce * Time.deltaTime;
+                    jiggleVelocity *= 0.9f;
+                    targetScale.z += jiggleVelocity;
+                    targetScale.x = originalScale.x - (targetScale.z - originalScale.z) * xSquashMultiplier;
+                }
 
-            transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * smoothSpeed);
-            lastDeltaZ = 0f;
+                transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * smoothSpeed);
+                lastDeltaZ = 0f;
+            }
         }
 
         // Configures block with material, data, and break callback
@@ -91,6 +90,7 @@ namespace HappyLemonGames.Blast
             _onBlockBreakRef = onBlockBreak;
             this.isBreakable = isBreakable;
             boxCollider.enabled = true;
+            isBreaking = false;
             this.stackPosY = stackPosY;
             transform.localScale = Vector3.one;
             initialPosition = transform.localPosition;
@@ -111,9 +111,10 @@ namespace HappyLemonGames.Blast
         }
         private IEnumerator IEScaleAnimateAndReturn()
         {
+            isBreaking = true;
             GetComponent<Collider>().enabled = false;
-            transform.parent = null;
-            transform.DOScale(0, 0.25f).SetEase(Ease.OutSine);
+            transform.SetParent(null);
+            transform.DOScale(0, 0.25f).SetEase(Ease.OutCirc);
             yield return new WaitForSeconds(0.25f);
             GoBackToPool();
         }

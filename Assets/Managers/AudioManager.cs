@@ -19,9 +19,9 @@ namespace HappyLemonGames.Blast
         private void StartBgSound(string sceneName)
         {
             PlayBackgroundMusic();
-            MuteSfxSource(GameManager.Instance.SfxMute < 0.5f);
-            MuteBgSource(GameManager.Instance.BgMute < 0.5f);
-            EnableHaptics(GameManager.Instance.HapticsEnabled < 0.5f);
+            MuteSfxSource(GameManager.Instance.SfxMute);
+            MuteBgSource(GameManager.Instance.BgMute);
+            EnableHaptics(GameManager.Instance.HapticsEnabled);
         }
 
         // Plays single sound effect clip
@@ -41,21 +41,21 @@ namespace HappyLemonGames.Blast
         public void MuteBgSource(bool newState)
         {
             backgroundMusic.mute = newState;
-            GameManager.Instance.BgMute = newState ? 0 : 1;
+            GameManager.Instance.BgMute = newState;
         }
 
         // Toggles sound effects mute state
         public void MuteSfxSource(bool newState)
         {
             sfxSource.mute = newState;
-            GameManager.Instance.SfxMute = newState ? 0 : 1;
+            GameManager.Instance.SfxMute = newState;
         }
 
         // Enables or disables haptic feedback
         public void EnableHaptics(bool newState)
         {
             Most_HapticFeedback.HapticsEnabled = newState;
-            GameManager.Instance.HapticsEnabled = newState ? 0 : 1;
+            GameManager.Instance.HapticsEnabled = newState;
         }
     }
 }
