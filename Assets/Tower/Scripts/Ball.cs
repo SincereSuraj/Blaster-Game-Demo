@@ -1,66 +1,76 @@
 using UnityEngine;
 
-public class Ball : MonoBehaviour
+namespace HappyLemonGames.Blast
 {
-    public float speed = 3;
-    [SerializeField] private Rigidbody rb;
-    private Transform target;
-    private GameObject targetGameObject;
-    private Block targetBlock;
-    private BlockColor towerColor;
-    public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor color)
+    // Handles ball projectile behavior, targeting, and collision detection
+    public class Ball : MonoBehaviour
     {
-        if (targetBlock == null)
-            return;
+        public float speed = 3;
+        [SerializeField] private Rigidbody rb;
+        private Transform target;
+        private GameObject targetGameObject;
+        private Block targetBlock;
+        private BlockColor towerColor;
 
-        this.targetBlock = targetBlock;
-        targetGameObject = targetBlock.gameObject;
-        towerColor = color;
-        target = targetBlock.transform;
-        transform.position = shootPos;
-        gameObject.SetActive(true);
-    }
-    private void Update()
-    {
-        if (target != null && targetGameObject.activeSelf)
+        // Shoots ball towards specified target block with color matching
+        public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor color)
         {
-            Vector3 direction = (target.position - transform.position);
-            if (direction.magnitude < 0.2f)
+            if (targetBlock == null)
+                return;
+
+            this.targetBlock = targetBlock;
+            targetGameObject = targetBlock.gameObject;
+            towerColor = color;
+            target = targetBlock.transform;
+            transform.position = shootPos;
+            gameObject.SetActive(true);
+        }
+
+        // Updates ball movement and handles target reaching
+        private void Update()
+        {
+            if (target != null && targetGameObject.activeSelf)
             {
-                //Assume Collision
-                targetBlock.BreakBlock(towerColor);
+                Vector3 direction = (target.position - transform.position);
+                if (direction.magnitude < 0.2f)
+                {
+                    targetBlock.BreakBlock(towerColor);
+                    ResetAndPool();
+                }
+                else if (direction.magnitude > 1)
+                    direction.Normalize();
+
+                transform.Translate(speed * direction * Time.deltaTime, Space.World);
+            }
+            else
+            {
                 ResetAndPool();
             }
-            else if (direction.magnitude > 1)
-                direction.Normalize();
-
-            transform.Translate(speed * direction * Time.deltaTime, Space.World);
         }
-        else
-        {
-            ResetAndPool();
-        }
-    }
 
-    private void OnTriggerEnter(Collider other)
-    {
-        if (other.CompareTag("Block"))
+        // Handles collision with non-target blocks for push effects
+        private void OnTriggerEnter(Collider other)
         {
-            Block hitBlock = other.GetComponent<Block>();
-            if (hitBlock != targetBlock)
+            if (other.CompareTag("Block"))
             {
-                Vector3 pushVector = hitBlock.transform.position - transform.position;
-                pushVector *= 0.15f;
-                hitBlock.PushAwayBlock(pushVector);
+                Block hitBlock = other.GetComponent<Block>();
+                if (hitBlock != targetBlock)
+                {
+                    Vector3 pushVector = hitBlock.transform.position - transform.position;
+                    pushVector *= 0.15f;
+                    hitBlock.PushAwayBlock(pushVector);
+                }
             }
         }
-    }
-    private void ResetAndPool()
-    {
-        transform.position = new Vector3(0, 0, -50);
-        target = null;
-        targetGameObject = null;
-        BallPool.Instance.ReturnBall(this);
-        gameObject.SetActive(false);
+
+        // Resets ball state and returns it to object pool
+        private void ResetAndPool()
+        {
+            transform.position = new Vector3(0, 0, -50);
+            target = null;
+            targetGameObject = null;
+            BallPool.Instance.ReturnBall(this);
+            gameObject.SetActive(false);
+        }
     }
 }

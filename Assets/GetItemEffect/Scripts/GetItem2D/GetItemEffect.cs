@@ -16,11 +16,6 @@ namespace GIE
     {
         public static GetItemEffect mInstance;
 
-        GetItemEffect()
-        {
-            mInstance = this;
-        }
-
         void OnDestroy()
         {
             mInstance = null;
@@ -38,7 +33,7 @@ namespace GIE
 
         void Start()
         {
-            
+            mInstance = this;
             for (int i = 0; i < mGetItem.Count; i++)
             {
                 mGetItem[i].mItemTemplate.gameObject.SetActive(false);

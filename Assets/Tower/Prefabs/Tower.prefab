@@ -236,11 +236,11 @@ MonoBehaviour:
   shootSmoke: {fileID: 712575968335572736}
   surpriseColorCoverUp: {fileID: 2985538704133466634}
   tapOnSelection: {fileID: 8300000, guid: 393b5f1d3fef85446a67f2fc6cc28f32, type: 3}
-  moveSpeed: 6
+  moveSpeed: 7
   rotationRate: 10
-  shootRate: 5
-  merge3Yoffset: 0.9
+  shootRate: 6.2
   waveSpeed: 0.1
+  merge3Yoffset: 0.9
   recoil: 0.05
 --- !u!1 &2985538704133466634
 GameObject:

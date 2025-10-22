@@ -2,16 +2,23 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class TowerClickMessageForward : MonoBehaviour, IPointerDownHandler
+namespace HappyLemonGames.Blast
 {
-    public Action<PointerEventData> onTowerClick;
-    public void OnPointerDown(PointerEventData eventData)
+    // Forwards click events from UI or 3D objects to tower selection system
+    public class TowerClickMessageForward : MonoBehaviour, IPointerDownHandler
     {
-        onTowerClick?.Invoke(eventData);
-    }
-    public void OnPointerDown3D()
-    {
-        onTowerClick?.Invoke(null);
-    }
+        public Action<PointerEventData> onTowerClick;
 
+        // Handles UI pointer click events for tower selection
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            onTowerClick?.Invoke(eventData);
+        }
+
+        // Handles 3D object click events for tower selection
+        public void OnPointerDown3D()
+        {
+            onTowerClick?.Invoke(null);
+        }
+    }
 }

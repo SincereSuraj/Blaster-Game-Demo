@@ -2,49 +2,54 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TrayDataController : Singleton<TrayDataController>
+namespace HappyLemonGames.Blast
 {
-    [Header("References")]
-    [SerializeField] private LevelDataCollection levelDataCollection;
-    [SerializeField] private List<BlockFeederColumn> feederColumns = new();
-    [SerializeField] private GameObject winConfetti;
-    [SerializeField] private Transform confettiPosition;
-
-
-    private int currentLevel = 1;
-    private List<ColumnData> columns = new();
-    private int numberOfBlocksLeft = 0;
-    private int totalNumberofBlocks = 0;
-    public int TotalNumberOfBlocks { get { return totalNumberofBlocks; } }
-    public static Action<Block> onBlockBroken;
-    public static Action<int> onGameWon;        // pass in winCoin
-    private void Start()
+    // Manages game level data, win conditions, and column coordination
+    public class TrayDataController : Singleton<TrayDataController>
     {
-        currentLevel = GameManager.Instance.CurreLevel;
-        columns = levelDataCollection.levels[currentLevel].columns;
-        for (int i = 0; i < feederColumns.Count; i++)
+        [Header("References")]
+        [SerializeField] private LevelDataCollection levelDataCollection;
+        [SerializeField] private List<BlockFeederColumn> feederColumns = new();
+        [SerializeField] private GameObject winConfetti;
+        [SerializeField] private Transform confettiPosition;
+
+        private int currentLevel = 1;
+        private List<ColumnData> columns = new();
+        private int numberOfBlocksLeft = 0;
+        private int totalNumberofBlocks = 0;
+
+        public int TotalNumberOfBlocks => totalNumberofBlocks;
+        public static Action<Block> onBlockBroken;
+        public static Action<int> onGameWon;
+
+        // Initializes level data and sets up columns
+        private void Start()
         {
-            feederColumns[i].SetLevelLayoutInfo(columns[i]);
+            currentLevel = GameManager.Instance.CurreLevel;
+            columns = levelDataCollection.levels[currentLevel].columns;
+            for (int i = 0; i < feederColumns.Count; i++)
+                feederColumns[i].SetLevelLayoutInfo(columns[i]);
+
+            totalNumberofBlocks = levelDataCollection.levels[currentLevel].totalBlockCount;
+            numberOfBlocksLeft = totalNumberofBlocks;
+            onBlockBroken += DecreamentLiveBlockCount;
         }
-        totalNumberofBlocks = levelDataCollection.levels[currentLevel].totalBlockCount;
-        numberOfBlocksLeft = totalNumberofBlocks;
 
-        onBlockBroken += DecreamentLiveBlockCount;
-    }
-
-    private void DecreamentLiveBlockCount(Block _)
-    {
-        numberOfBlocksLeft--;
-        if (numberOfBlocksLeft <= 0)
+        // Tracks remaining blocks and triggers win condition
+        private void DecreamentLiveBlockCount(Block _)
         {
-            //WinState
-            Debug.Log("Game Won");
-            Instantiate(winConfetti, confettiPosition.position, Quaternion.identity);
-            onGameWon?.Invoke(currentLevel * 10);
+            numberOfBlocksLeft--;
+            if (numberOfBlocksLeft <= 0)
+            {
+                Debug.Log("Game Won");
+                Instantiate(winConfetti, confettiPosition.position, Quaternion.identity);
+                onGameWon?.Invoke(currentLevel * 10);
+            }
         }
-    }
-    private void OnDestroy()
-    {
-        onBlockBroken -= DecreamentLiveBlockCount;
+
+        private void OnDestroy()
+        {
+            onBlockBroken -= DecreamentLiveBlockCount;
+        }
     }
 }

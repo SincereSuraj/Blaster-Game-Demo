@@ -1,68 +1,73 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TowerGridPositionHandler : MonoBehaviour
+namespace HappyLemonGames.Blast
 {
-    [Header("Grid Setup")]
-    [SerializeField] protected float spacingX = 2f;
-    [SerializeField] private float spacingZ = 2f;
-
-    [Header("Preview")]
-    [SerializeField] private List<Transform> basePlatforms = new List<Transform>();
-
-
-    protected List<Transform> activePlatform = new List<Transform>();
-    protected int gridX = 1;
-    private float startX = 0f;
-    public virtual int SetupGridForCount(int gridX, int elementCount)
+    // Handles grid-based positioning for tower placement and platform management
+    public class TowerGridPositionHandler : MonoBehaviour
     {
+        [Header("Grid Setup")]
+        [SerializeField] protected float spacingX = 2f;
+        [SerializeField] private float spacingZ = 2f;
 
-        this.gridX = gridX;
+        [Header("Preview")]
+        [SerializeField] private List<Transform> basePlatforms = new List<Transform>();
 
-        float totalWidth = gridX * spacingX;
-        startX = spacingX / 2f - totalWidth / 2f;
+        protected List<Transform> activePlatform = new List<Transform>();
+        protected int gridX = 1;
+        private float startX = 0f;
 
-        int i = 0;
-        int count = Mathf.Min(elementCount, basePlatforms.Count);
-        for (; i < count; i++)
+        // Sets up grid layout based on specified dimensions and element count
+        public virtual int SetupGridForCount(int gridX, int elementCount)
         {
-            basePlatforms[i].transform.position = CalculatePositionForPlatforms(i);
-            basePlatforms[i].gameObject.SetActive(true);
-            activePlatform.Add(basePlatforms[i]);
-        }
-        for (; i < basePlatforms.Count; i++)
-        {
-            basePlatforms[i].gameObject.SetActive(false);
-        }
-        int gridZ = Mathf.CeilToInt((float)elementCount / gridX);
-        return gridZ;
-    }
-    private Vector3 CalculatePositionForPlatforms(int index)
-    {
-        int row = index / gridX;
-        int column = index % gridX;
+            this.gridX = gridX;
 
-        Vector3 localPos = new Vector3(startX + column * spacingX, 0f, -row * spacingZ);
-        return transform.TransformPoint(localPos);
-    }
+            float totalWidth = gridX * spacingX;
+            startX = spacingX / 2f - totalWidth / 2f;
 
-    /// <summary>
-    /// Returns world position for each grid cell (centered).
-    /// </summary>
-    public virtual Vector3 GetWorldPosition(int index)
-    {
-        if (index < 0 || index > activePlatform.Count - 1)
-        {
-            //Index out of range in GetWorldPosition
-            return new Vector3(0, 0, -10);
+            int i = 0;
+            int count = Mathf.Min(elementCount, basePlatforms.Count);
+            for (; i < count; i++)
+            {
+                basePlatforms[i].transform.position = CalculatePositionForPlatforms(i);
+                basePlatforms[i].gameObject.SetActive(true);
+                activePlatform.Add(basePlatforms[i]);
+            }
+            for (; i < basePlatforms.Count; i++)
+            {
+                basePlatforms[i].gameObject.SetActive(false);
+            }
+            int gridZ = Mathf.CeilToInt((float)elementCount / gridX);
+            return gridZ;
         }
-        else
+
+        // Calculates world position for platform based on grid index
+        private Vector3 CalculatePositionForPlatforms(int index)
         {
-            return activePlatform[index].position;
+            int row = index / gridX;
+            int column = index % gridX;
+
+            Vector3 localPos = new Vector3(startX + column * spacingX, 0f, -row * spacingZ);
+            return transform.TransformPoint(localPos);
         }
-    }
-    public virtual void FreePlatformAtPosition(Vector3 position)
-    {
-        // Optional override in derived classes.
+
+        // Returns world position for specified grid index
+        public virtual Vector3 GetWorldPosition(int index)
+        {
+            if (index < 0 || index > activePlatform.Count - 1)
+            {
+                return new Vector3(0, 0, -10);
+            }
+            else
+            {
+                return activePlatform[index].position;
+            }
+        }
+
+        // Frees platform position for reuse (override in derived classes)
+        public virtual void FreePlatformAtPosition(Vector3 position)
+        {
+            // Optional override in derived classes
+        }
     }
 }
