@@ -32,13 +32,13 @@ namespace HappyLemonGames.Blast
         public BlockColor targetBlockColor { get; private set; }
         public Vector3 shootingPosition { get; private set; }
         public int ballCount { get; private set; }
+        public int ballCountForUI { get; private set; } = 0;
 
         private bool isSurpriseColor = false;
         private TowerState currentState = TowerState.InLine;
         private Animator _animator;
         private int columnIndex, posIndex = 0;
         private BlockColorMaterialPair currentMaterialPair;
-        private int ballCountForUI = 0;
         private Block targetBlock;
         private Coroutine shootPoll = null;
         private bool willResetAfterMerge = false;
@@ -121,7 +121,7 @@ namespace HappyLemonGames.Blast
         }
 
         // Merges three towers with visual animation and state updates
-        public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount, List<Block> shotBlocks = null)
+        public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount,int newBallCountForUI, List<Block> shotBlocks = null)
         {
             currentState = TowerState.InLine;
             if (shootPoll != null)
@@ -136,11 +136,11 @@ namespace HappyLemonGames.Blast
             if (!resetAfterMerge)
                 this.shotBlocks.AddRange(shotBlocks);
 
-            StartCoroutine(IEMergeBlocks(mergePosition, newBallCount));
+            StartCoroutine(IEMergeBlocks(mergePosition, newBallCount, newBallCountForUI));
         }
 
         // Handles merge animation and state transition
-        private IEnumerator IEMergeBlocks(Vector3 mergePosition, int newBallCount)
+        private IEnumerator IEMergeBlocks(Vector3 mergePosition, int newBallCount, int newBallCoutForUI)
         {
             mergePosition.y += merge3Yoffset;
             transform.DOMoveY(transform.position.y + merge3Yoffset, 0.3f);
@@ -158,7 +158,7 @@ namespace HappyLemonGames.Blast
                 yield return new WaitForSeconds(0.15f);
                 currentState = TowerState.Active;
                 ballCount = newBallCount;
-                ballCountForUI = ballCount;
+                ballCountForUI = newBallCount;
                 ballCountText.text = ballCountForUI.ToString();
 
                 if (shootPoll == null)

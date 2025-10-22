@@ -1,3 +1,4 @@
+using NUnit;
 using UnityEngine;
 
 namespace HappyLemonGames.Blast
@@ -108,6 +109,7 @@ namespace HappyLemonGames.Blast
             hapticsEnabled = PlayerPrefs.GetInt(HAPTICS_ENABLED_KEY, 1) == 1;
 
             GameSceneManager.Instance.LoadGameSceneAsync();
+            Application.targetFrameRate = 60;
         }
 
         // Saves cached coins when application quits
