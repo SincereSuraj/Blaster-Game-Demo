@@ -240,15 +240,15 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
+    - color: 2
+      blockCount: 1
     - color: 0
-      blockCount: 1
-    - color: 2
-      blockCount: 1
-    - color: 2
-      blockCount: 1
-    - color: 2
-      blockCount: 1
-    - color: 2
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -1444,7 +1444,6 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
-  totalBlockCount: 400
   shooterLinePosCount: 5
   inlineGridX: 4
   towerSequence:
@@ -1514,3 +1513,4 @@ MonoBehaviour:
       ballCount: 20
       isSurpriseColor: 0
   totalTowerCount: 20
+  totalBlockCount: 400

@@ -121,7 +121,7 @@ namespace HappyLemonGames.Blast
         }
 
         // Merges three towers with visual animation and state updates
-        public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount,int newBallCountForUI, List<Block> shotBlocks = null)
+        public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount, int newBallCountForUI, List<Block> shotBlocks = null)
         {
             currentState = TowerState.InLine;
             if (shootPoll != null)
@@ -298,8 +298,25 @@ namespace HappyLemonGames.Blast
                     }
                     else
                     {
-                        yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
-                        lastTargetPoition.x *= -1;
+                        int retries = 0;
+                        while (!FindTarget() && retries < 4)
+                        {
+                            yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
+                            lastTargetPoition.x *= -1;
+                            retries++;
+                        }
+
+                        if (retries >= 4)
+                        {
+                            // No valid target found after multiple rotations, break out of the inner loop
+                            break;
+                        }
+
+                        // If target found during retries, shoot immediately
+                        if (FindTarget())
+                        {
+                            yield return IEShootBall(cooldownTime);
+                        }
                     }
                 }
                 if (ballCount > 0)
