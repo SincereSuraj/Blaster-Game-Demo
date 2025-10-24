@@ -9,6 +9,7 @@ namespace HappyLemonGames.Blast
         [Header("Pool Config")]
         [SerializeField] private List<Block> preLoadedBlocks;
         [SerializeField] private Block blockPrefab;
+        [SerializeField] private Block piggyBlockPrefab;
 
         private Queue<Block> blockPool = new Queue<Block>();
 
@@ -42,6 +43,13 @@ namespace HappyLemonGames.Blast
             {
                 return blockPool.Dequeue();
             }
+        }
+        //instantiates new piggy block of special case
+        public Block GetPiggyBlock()
+        {
+            var block = Instantiate(piggyBlockPrefab);
+            preLoadedBlocks.Add(block);
+            return block;
         }
 
         // Returns block to pool for future reuse

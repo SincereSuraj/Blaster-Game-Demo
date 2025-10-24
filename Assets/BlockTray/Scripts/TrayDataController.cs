@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Assertions.Must;
 
 namespace HappyLemonGames.Blast
 {
@@ -17,8 +18,10 @@ namespace HappyLemonGames.Blast
         private List<ColumnData> columns = new();
         private int numberOfBlocksLeft = 0;
         private int totalNumberofBlocks = 0;
-
+        private int numberOfPiggyBlocks = 0;
         public int TotalNumberOfBlocks => totalNumberofBlocks;
+        public int NumberOfPiggyBlocks => numberOfPiggyBlocks;
+
         public static Action<Block> onBlockBroken;
         public static Action<int> onGameWon;
 
@@ -31,6 +34,7 @@ namespace HappyLemonGames.Blast
                 feederColumns[i].SetLevelLayoutInfo(columns[i]);
 
             totalNumberofBlocks = levelDataCollection.levels[currentLevel].totalBlockCount;
+            numberOfPiggyBlocks = levelDataCollection.levels[currentLevel].piggyBlockCount;
             numberOfBlocksLeft = totalNumberofBlocks;
             onBlockBroken += DecreamentLiveBlockCount;
         }

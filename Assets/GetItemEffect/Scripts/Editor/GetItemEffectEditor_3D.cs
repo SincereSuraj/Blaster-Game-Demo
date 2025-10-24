@@ -40,11 +40,6 @@ public class GetItemEffectEditor_3D : Editor
         showProperties_jump = EditorGUILayout.Foldout(showProperties_jump, "Jump");
         if (showProperties_jump)
         {
-            getItem.mJumpRadius_X = EditorGUILayout.Vector2Field("mJumpRadius_X", getItem.mJumpRadius_X);
-            getItem.mJumpRadius_Y = EditorGUILayout.Vector2Field("mJumpRadius_Y", getItem.mJumpRadius_Y);
-            getItem.mJumpRadius_Z = EditorGUILayout.Vector2Field("mJumpRadius_Z", getItem.mJumpRadius_Z);
-            getItem.mJumpForce = EditorGUILayout.Vector2Field("mJumpForce", getItem.mJumpForce);
-            getItem.mJumpToFlyDuration = EditorGUILayout.FloatField("mJumpToFlyDuration", getItem.mJumpToFlyDuration);
             getItem.mJumpFlySpeed = EditorGUILayout.FloatField("mJumpFlySpeed", getItem.mJumpFlySpeed);
         }
 

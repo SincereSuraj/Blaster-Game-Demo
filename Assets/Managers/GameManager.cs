@@ -73,7 +73,7 @@ namespace HappyLemonGames.Blast
             set
             {
                 sfxMute = value;
-                PlayerPrefs.SetInt(SFX_MUTE_KEY, sfxMute ? 0 : 1);
+                PlayerPrefs.SetInt(SFX_MUTE_KEY, sfxMute ? 1 : 0);
             }
         }
 
@@ -83,7 +83,7 @@ namespace HappyLemonGames.Blast
             set
             {
                 bgMuted = value;
-                PlayerPrefs.SetInt(BACKGROUP_MUSIC_MUTE_KEY, bgMuted ? 0 : 1);
+                PlayerPrefs.SetInt(BACKGROUP_MUSIC_MUTE_KEY, bgMuted ? 1 : 0);
             }
         }
 
@@ -93,7 +93,7 @@ namespace HappyLemonGames.Blast
             set
             {
                 hapticsEnabled = value;
-                PlayerPrefs.SetInt(HAPTICS_ENABLED_KEY, hapticsEnabled ? 0 : 1);
+                PlayerPrefs.SetInt(HAPTICS_ENABLED_KEY, hapticsEnabled ? 1 : 0);
             }
         }
 

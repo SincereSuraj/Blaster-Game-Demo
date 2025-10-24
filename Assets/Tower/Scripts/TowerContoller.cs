@@ -61,7 +61,8 @@ namespace HappyLemonGames.Blast
                 {BlockColor.Yellow,new() },
                 {BlockColor.Purple,new() },
                 {BlockColor.Pink,new() },
-                {BlockColor.Orange,new() }
+                {BlockColor.Orange,new() },
+                {BlockColor.Pig,new() },
             };
 
             for (int iterateRow = 0; iterateRow < gridZ; iterateRow++)

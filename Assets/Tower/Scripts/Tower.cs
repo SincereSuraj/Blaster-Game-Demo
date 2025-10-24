@@ -40,6 +40,7 @@ namespace HappyLemonGames.Blast
         private int columnIndex, posIndex = 0;
         private BlockColorMaterialPair currentMaterialPair;
         private Block targetBlock;
+        private bool isTargetPiggyBlock = false;
         private Coroutine shootPoll = null;
         private bool willResetAfterMerge = false;
         private bool isWaving = false;
@@ -61,7 +62,8 @@ namespace HappyLemonGames.Blast
             {BlockColor.Yellow,new() },
             {BlockColor.Purple,new() },
             {BlockColor.Pink,new() },
-            {BlockColor.Orange,new() }
+            {BlockColor.Orange,new() },
+            {BlockColor.Pig,new() },
         };
 
         // Adds block to targeting system for specific color
@@ -283,7 +285,8 @@ namespace HappyLemonGames.Blast
             FindTarget();
             while (ballCount > 0)
             {
-                while (targetPoints[targetBlockColor].Count > 0 && ballCount > 0)
+                while ((targetPoints[targetBlockColor].Count > 0 || targetPoints[targetBlockColor].Count <= 0)
+                    && ballCount > 0)
                 {
                     if (shotBlocks.Count > 0)
                         AnalyzeShotBlocks();
@@ -339,18 +342,53 @@ namespace HappyLemonGames.Blast
             if (willResetAfterMerge)
                 return false;
 
-            if (targetPoints[targetBlockColor].Count <= 0)
+            if (targetPoints[targetBlockColor].Count <= 0 && targetPoints[BlockColor.Pig].Count <= 0)
             {
                 targetBlock = null;
                 currentState = TowerState.Polling;
             }
             else
             {
-                var targetBlockSortedList = targetPoints[targetBlockColor].Where(block => block.IsBreakable && block != null && block.gameObject.activeSelf)
-                    .OrderBy(block =>
+                List<Block> targetBlockSortedList = new List<Block>();
+                bool canRemoveElementRightAway = false;
+                isTargetPiggyBlock = false;
+                if (targetPoints[BlockColor.Pig].Count > 0)
+                {
+                    targetBlock = null;
+                    int i = 0;
+                    while (i < targetPoints[BlockColor.Pig].Count)
                     {
-                        return Vector3.SqrMagnitude(block.transform.position - lastTargetPoition);
-                    }).Take(1).ToList();
+                        var block = targetPoints[BlockColor.Pig][i];
+                        if (block == null)
+                        {
+                            targetPoints[BlockColor.Pig].RemoveAt(i);
+                            continue;
+                        }
+                        else if (block.IsBreakable && block.gameObject.activeSelf)
+                        {
+                            targetBlockSortedList.Add(block);
+                            isTargetPiggyBlock = true;
+                            canRemoveElementRightAway = false;
+                            break;
+                        }
+                        i++;
+                    }
+                    if (i >= targetPoints[BlockColor.Pig].Count)
+                    {
+                        isTargetPiggyBlock = false;
+                    }
+
+                }
+                else if (!isTargetPiggyBlock)
+                {
+                    targetBlockSortedList = targetPoints[targetBlockColor].Where(block => block.IsBreakable && block != null && block.gameObject.activeSelf)
+                        .OrderBy(block =>
+                        {
+                            return Vector3.SqrMagnitude(block.transform.position - lastTargetPoition);
+                        }).Take(1).ToList();
+                    isTargetPiggyBlock = false;
+                    canRemoveElementRightAway = true;
+                }
 
                 if (targetBlock != null)
                 {
@@ -360,8 +398,11 @@ namespace HappyLemonGames.Blast
                 else if (targetBlockSortedList.Count > 0)
                 {
                     targetBlock = targetBlockSortedList[0];
-                    targetPoints[targetBlockColor].Remove(targetBlock);
-                    if (!targetBlock.BlockColor.Equals(targetBlockColor))
+
+                    if (canRemoveElementRightAway)
+                        targetPoints[targetBlockColor].Remove(targetBlock);
+
+                    if (!(targetBlock.BlockColor.Equals(targetBlockColor) || targetBlock.BlockColor.Equals(BlockColor.Pig)))
                     {
                         targetBlock = null;
                         FindTarget();
@@ -399,7 +440,7 @@ namespace HappyLemonGames.Blast
             transform.localPosition += -recoil * transform.forward;
             transform.DOMove(shootingPosition, cooldownTime * 0.25f);
 
-            if (!shotBlocks.Contains(targetBlock))
+            if (!(shotBlocks.Contains(targetBlock) || isTargetPiggyBlock))
             {
                 ballCountForUI--;
                 ballCountForUI = Mathf.Clamp(ballCountForUI, 0, 200);

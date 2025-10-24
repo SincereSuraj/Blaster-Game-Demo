@@ -20,10 +20,10 @@ namespace HappyLemonGames.Blast
         public int inlineGridX = 1;
         public List<TowerRow> towerSequence = new List<TowerRow>();
         [HideInInspector] public int totalTowerCount = 0;
-        public Dictionary<BlockColor, int> towerBallCount = new Dictionary<BlockColor, int>();
-
-        private const int FixedColumnCount = 10;
+        [HideInInspector] public int piggyBlockCount = 0;
         [HideInInspector] public int totalBlockCount = 0;
+        public Dictionary<BlockColor, int> towerBallCount = new Dictionary<BlockColor, int>();
+        private const int FixedColumnCount = 10;
 
         // Gets block count for specific color
         public int GetBlockCountByColor(BlockColor color)

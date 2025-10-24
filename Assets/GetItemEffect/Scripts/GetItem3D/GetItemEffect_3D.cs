@@ -1,19 +1,12 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace GIE
 {
-
     public class GetItemEffect_3D : MonoBehaviour
     {
         public static GetItemEffect_3D mInstance;
-
-        GetItemEffect_3D()
-        {
-            mInstance = this;
-        }
 
         void OnDestroy()
         {
@@ -32,7 +25,7 @@ namespace GIE
 
         void Start()
         {
-
+            mInstance = this;
             for (int i = 0; i < mGetItem.Count; i++)
             {
                 mGetItem[i].mItemTemplate.gameObject.SetActive(false);
@@ -69,22 +62,17 @@ namespace GIE
                 }
             }
         }
-
-        public Vector3 mJumpRadius_X = new Vector2(-1f, 1f);
-        public Vector3 mJumpRadius_Y = new Vector2(2f, 3f);
-        public Vector3 mJumpRadius_Z = new Vector2(0f, 2f);
-        public Vector2 mJumpForce = new Vector2(150f, 200f);
-        public float mJumpToFlyDuration = 3f;
-        public float mJumpFlySpeed = 10f;
-
         public List<Item_3D> mGetItem = new List<Item_3D>();
+
+        public float mJumpFlySpeed = 3f;
+
     }
     [Serializable]
     public class Item_3D
     {
         public string mItemName = "";
         public GetItem_3D mItemTemplate;
-        public RectTransform mItemToWhere;
+        public Transform mItemToWhere;
         public int mCacheNumber = 20;
         public List<GetItem_3D> mItems;
     }

@@ -475,7 +475,10 @@ public class LevelLayoutEditorWindow : EditorWindow
                 count += stack.blockCount;
             }
         }
-        levelData.totalBlockCount = count;
+        int piggyBlockCount = (levelData.blocksCount.ContainsKey(BlockColor.Pig)) ? levelData.blocksCount[BlockColor.Pig] : 0;
+        levelData.piggyBlockCount = piggyBlockCount;
+
+        levelData.totalBlockCount = count - piggyBlockCount;
     }
     private void CountTowers()
     {

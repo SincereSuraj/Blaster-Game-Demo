@@ -16,7 +16,7 @@ namespace HappyLemonGames.Blast
 
         private FeedingBlockInfo _assignedinfo;
         private Func<FeedingBlockInfo, bool> _onBlockBreakRef;
-        private bool isBreakable = false;
+        protected bool isBreakable = false;
         private float stackPosY = 0;
         private BlockFeederColumn columnController;
 
@@ -59,7 +59,7 @@ namespace HappyLemonGames.Blast
         void HandleSlideDeltaZ(float deltaZ) => lastDeltaZ = deltaZ;
 
         // Updates block scale for jiggle animation effects
-        private void Update()
+        protected virtual void Update()
         {
             if (!isBreaking)
             {
@@ -82,7 +82,7 @@ namespace HappyLemonGames.Blast
         }
 
         // Configures block with material, data, and break callback
-        public void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY,
+        public virtual void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY,
             Func<FeedingBlockInfo, bool> onBlockBreak, bool isBreakable = false)
         {
             meshRenderer.sharedMaterial = colorMaterial;
@@ -98,7 +98,7 @@ namespace HappyLemonGames.Blast
         }
 
         // Breaks block with visual/audio effects if color matches
-        public void BreakBlock(BlockColor color)
+        public virtual void BreakBlock(BlockColor color)
         {
             if (_onBlockBreakRef?.Invoke(_assignedinfo) == true && color.Equals(BlockColor))
             {
@@ -109,7 +109,7 @@ namespace HappyLemonGames.Blast
                 StartCoroutine(IEScaleAnimateAndReturn());
             }
         }
-        private IEnumerator IEScaleAnimateAndReturn()
+        protected virtual IEnumerator IEScaleAnimateAndReturn()
         {
             isBreaking = true;
             GetComponent<Collider>().enabled = false;
@@ -132,7 +132,7 @@ namespace HappyLemonGames.Blast
         }
 
         // Temporarily marks block as non-breakable (fail-safe)
-        public void MarkTarget()
+        public virtual void MarkTarget()
         {
             if (isBreakable)
             {
@@ -156,14 +156,14 @@ namespace HappyLemonGames.Blast
         }
 
         // Returns block to pool for reuse
-        public void GoBackToPool()
+        public virtual void GoBackToPool()
         {
             ResetBlock();
             BlockPool.Instance.ReturnBlock(this);
         }
 
         // Resets block to default state for pooling
-        public void ResetBlock()
+        private void ResetBlock()
         {
             _assignedinfo = null;
             _onBlockBreakRef = null;

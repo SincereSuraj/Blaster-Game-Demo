@@ -1,6 +1,5 @@
 using GIE;
 using System.Collections;
-using System.Runtime.InteropServices;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,6 +26,9 @@ namespace HappyLemonGames.Blast
         [Header("Main Panel UI")]
         [SerializeField] private TMP_Text levelText;
         [SerializeField] private Slider levelProgress;
+        [SerializeField] private GameObject piggyMarkerGroup;
+        [SerializeField] private TMP_Text piggyBlockText;
+        [SerializeField] private GameObject piggyClearedTick;
 
         [Header("Coin Bar")]
         [SerializeField] private Transform coinIcon;
@@ -57,6 +59,7 @@ namespace HappyLemonGames.Blast
         private int currentLevel;
         private int totalNumberOfBlocks = 0;
         private int numberofBlocksBroken = 0;
+        private int numberOfPiggyBlocks = 0;
         private int coins;
 
         // Initializes UI components and subscribes to game events
@@ -73,6 +76,9 @@ namespace HappyLemonGames.Blast
             sfxToggle.handleRect.GetComponent<Button>().onClick.AddListener(SfxToggle);
             bgToggle.handleRect.GetComponent<Button>().onClick.AddListener(BgToggle);
             hapticsToggle.handleRect.GetComponent<Button>().onClick.AddListener(HapticsToggle);
+            
+            coins = GameManager.Instance.Coins;
+            coinValue.text = coins.ToString();
         }
 
         // Sets up UI elements when game scene loads
@@ -87,9 +93,14 @@ namespace HappyLemonGames.Blast
             levelProgress.minValue = 0;
             levelProgress.value = 0;
 
+            numberOfPiggyBlocks = TrayDataController.Instance.NumberOfPiggyBlocks;
+            if (numberOfPiggyBlocks > 0)
+            {
+                piggyMarkerGroup.SetActive(true);
+                piggyBlockText.text = numberOfPiggyBlocks.ToString();
+            }
+
             CheckTutorial();
-            coins = GameManager.Instance.Coins;
-            coinValue.text = coins.ToString();
         }
 
         // Checks and displays tutorial panel for new players
@@ -169,6 +180,7 @@ namespace HappyLemonGames.Blast
             activePanel = PanelType.SettingPanel;
             settingPanel.SetActive(true);
             AudioManager.Instance.PlaySFX(popupOpen);
+            SetSwitch();
         }
 
         public void CloseSettings()
@@ -204,8 +216,26 @@ namespace HappyLemonGames.Blast
         }
 
         // Updates level progress bar when blocks are broken
-        private void LevelProgress(Block _)
+        private void LevelProgress(Block brokenBlock)
         {
+            if (brokenBlock.BlockColor.Equals(BlockColor.Pig))
+            {
+                GetItemEffect_3D.mInstance.GetItem("coins", 1, brokenBlock.transform.position, null, () => AddOneCoin());
+                numberOfPiggyBlocks--;
+                if (numberOfPiggyBlocks <= 0)
+                {
+                    piggyBlockText.gameObject.SetActive(false);
+                    piggyClearedTick.SetActive(true);
+                }
+                else
+                {
+                    piggyBlockText.text = numberOfPiggyBlocks.ToString();
+                }
+
+                return;
+            }
+
+            //Default case
             numberofBlocksBroken++;
             levelProgress.value = numberofBlocksBroken;
         }
@@ -293,7 +323,7 @@ namespace HappyLemonGames.Blast
             {
                 maxFill = 1f;
                 newFeatureLabel.text = "Feature Unlocked";
-                newFeatureImageFill.transform.localScale = new Vector3(1.2f, 1.2f, 1.2f);
+                newFeatureImage.transform.localScale = new Vector3(1.2f, 1.2f, 1.2f);
             }
 
             currentValue = maxFill;
@@ -302,6 +332,13 @@ namespace HappyLemonGames.Blast
         }
 
         // Settings Panel Audio/Haptics Controls
+        private void SetSwitch()
+        {
+            sfxToggle.value = GameManager.Instance.SfxMute ? 0 : 1;
+            bgToggle.value = GameManager.Instance.BgMute ? 0 : 1;
+            hapticsToggle.value = GameManager.Instance.HapticsEnabled ? 1 : 0;
+        }
+
         private void SfxToggle()
         {
             bool newState = !GameManager.Instance.SfxMute;

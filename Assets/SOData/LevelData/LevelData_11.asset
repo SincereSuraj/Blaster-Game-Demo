@@ -69,6 +69,10 @@ MonoBehaviour:
       blockCount: 1
     - color: 4
       blockCount: 1
+    - color: 3
+      blockCount: 1
+    - color: 1
+      blockCount: 1
     - color: 0
       blockCount: 1
   - columnID: Col_1
@@ -90,7 +94,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 4
       blockCount: 1
-    - color: 4
+    - color: 8
       blockCount: 1
     - color: 4
       blockCount: 1
@@ -103,6 +107,10 @@ MonoBehaviour:
     - color: 1
       blockCount: 1
     - color: 1
+      blockCount: 1
+    - color: 4
+      blockCount: 1
+    - color: 4
       blockCount: 1
     - color: 4
       blockCount: 1
@@ -157,13 +165,17 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
-    - color: 1
+    - color: 8
       blockCount: 1
     - color: 1
       blockCount: 1
     - color: 3
       blockCount: 1
     - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -188,7 +200,7 @@ MonoBehaviour:
   - columnID: Col_3
     columnIndex: 3
     vertStacks:
-    - color: 1
+    - color: 8
       blockCount: 1
     - color: 1
       blockCount: 1
@@ -223,6 +235,10 @@ MonoBehaviour:
     - color: 3
       blockCount: 1
     - color: 1
+      blockCount: 1
+    - color: 1
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -299,6 +315,10 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_5
     columnIndex: 5
     vertStacks:
@@ -356,10 +376,14 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
+    - color: 0
+      blockCount: 1
+    - color: 0
+      blockCount: 1
   - columnID: Col_6
     columnIndex: 6
     vertStacks:
-    - color: 1
+    - color: 8
       blockCount: 1
     - color: 1
       blockCount: 1
@@ -394,6 +418,10 @@ MonoBehaviour:
     - color: 3
       blockCount: 1
     - color: 1
+      blockCount: 1
+    - color: 0
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -442,7 +470,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 3
       blockCount: 1
-    - color: 3
+    - color: 8
       blockCount: 1
     - color: 3
       blockCount: 1
@@ -457,6 +485,10 @@ MonoBehaviour:
     - color: 2
       blockCount: 1
     - color: 2
+      blockCount: 1
+    - color: 0
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -489,7 +521,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 4
       blockCount: 1
-    - color: 4
+    - color: 8
       blockCount: 1
     - color: 4
       blockCount: 1
@@ -514,6 +546,10 @@ MonoBehaviour:
     - color: 2
       blockCount: 1
     - color: 2
+      blockCount: 1
+    - color: 0
+      blockCount: 1
+    - color: 0
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -584,7 +620,10 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
-  totalBlockCount: 200
+    - color: 0
+      blockCount: 1
+    - color: 0
+      blockCount: 1
   shooterLinePosCount: 5
   inlineGridX: 5
   towerSequence:
@@ -621,3 +660,5 @@ MonoBehaviour:
       ballCount: 20
       isSurpriseColor: 0
   totalTowerCount: 10
+  piggyBlockCount: 6
+  totalBlockCount: 206
