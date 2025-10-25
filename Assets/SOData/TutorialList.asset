@@ -21,3 +21,5 @@ MonoBehaviour:
     messagePrefab: {fileID: 5166882391867378624, guid: 81a794749139dcd4bbd18b23ce634403, type: 3}
   - level: 8
     messagePrefab: {fileID: 3595800398654250177, guid: 5a00199293cc24b4687a4eb43ca422a9, type: 3}
+  - level: 11
+    messagePrefab: {fileID: 7300345941356273525, guid: 70f09deee8730b14b876480a03a9aa14, type: 3}

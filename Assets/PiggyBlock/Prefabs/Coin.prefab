@@ -48,7 +48,7 @@ MonoBehaviour:
   mTransform: {fileID: 6236667956338496227}
   mIsInUse: 0
   mAxe: {x: 0, y: 1, z: 0}
-  mSpeed: 3
+  mSpeed: 10
 --- !u!1 &4663265030610369328
 GameObject:
   m_ObjectHideFlags: 0

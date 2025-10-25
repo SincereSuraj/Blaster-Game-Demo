@@ -104,7 +104,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 2
       blockCount: 1
-    - color: 4
+    - color: 8
       blockCount: 1
     - color: 4
       blockCount: 1
@@ -114,7 +114,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
-    - color: 4
+    - color: 8
       blockCount: 1
     - color: 4
       blockCount: 1
@@ -286,9 +286,9 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
-    - color: 0
+    - color: 4
       blockCount: 1
-    - color: 0
+    - color: 4
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -361,9 +361,9 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
-    - color: 0
+    - color: 4
       blockCount: 1
-    - color: 0
+    - color: 4
       blockCount: 1
     - color: 0
       blockCount: 1
@@ -629,7 +629,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
-    - color: 4
+    - color: 8
       blockCount: 1
     - color: 4
       blockCount: 1
@@ -639,7 +639,7 @@ MonoBehaviour:
       blockCount: 1
     - color: 1
       blockCount: 1
-    - color: 4
+    - color: 8
       blockCount: 1
     - color: 4
       blockCount: 1
@@ -764,7 +764,6 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
-  totalBlockCount: 240
   shooterLinePosCount: 5
   inlineGridX: 3
   towerSequence:
@@ -809,3 +808,5 @@ MonoBehaviour:
       ballCount: 20
       isSurpriseColor: 0
   totalTowerCount: 12
+  piggyBlockCount: 4
+  totalBlockCount: 240
