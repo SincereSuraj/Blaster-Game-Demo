@@ -19,6 +19,8 @@ namespace HappyLemonGames.Blast
         public int shooterLinePosCount = 1;
         public int inlineGridX = 1;
         public List<TowerRow> towerSequence = new List<TowerRow>();
+        [SerializeField]public List<TowerPair> towersConnect = new();
+
         [HideInInspector] public int totalTowerCount = 0;
         [HideInInspector] public int piggyBlockCount = 0;
         [HideInInspector] public int totalBlockCount = 0;
@@ -64,6 +66,13 @@ namespace HappyLemonGames.Blast
             return max;
         }
     }
+    [Serializable]
+    public class TowerPair
+    {
+        public Vector2 tower1Pos;   //x is row, y is column
+        public Vector2 tower2Pos;   //x is row, y is column
+    }
+
 
     // Represents a row of towers in level layout
     [Serializable]

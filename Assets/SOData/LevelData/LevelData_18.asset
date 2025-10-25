@@ -1304,63 +1304,98 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
-  totalBlockCount: 480
   shooterLinePosCount: 5
   inlineGridX: 5
   towerSequence:
   - towers:
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 4
       ballCount: 20
+      isSurpriseColor: 0
   - towers:
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 1
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 0
       ballCount: 20
+      isSurpriseColor: 0
     - towerColor: 2
       ballCount: 20
+      isSurpriseColor: 0
+  towersConnect:
+  - tower1Pos: {x: 0, y: 1}
+    tower2Pos: {x: 1, y: 1}
+  - tower1Pos: {x: 1, y: 3}
+    tower2Pos: {x: 1, y: 4}
+  - tower1Pos: {x: 2, y: 0}
+    tower2Pos: {x: 2, y: 1}
+  - tower1Pos: {x: 3, y: 4}
+    tower2Pos: {x: 4, y: 4}
   totalTowerCount: 24
+  piggyBlockCount: 0
+  totalBlockCount: 480

@@ -1,20 +1,23 @@
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages shooter platform positions and availability for tower placement
     public class ShooterLinePostionHandler : TowerGridPositionHandler
     {
         Dictionary<Vector3, bool> ShooterPlatformAvailability;
+        private List<Vector3> platformPositionsInOrder; // Store positions in grid order
 
         // Sets up grid positions and initializes platform availability
         public override int SetupGridForCount(int gridX, int elementCount)
         {
             base.SetupGridForCount(gridX, elementCount);
             ShooterPlatformAvailability = activePlatform.ToDictionary(platform => platform.position, platform => true);
+
+            // Store positions in the order they appear in the grid
+            platformPositionsInOrder = activePlatform.Select(platform => platform.position).ToList();
+
             return 1;
         }
 
@@ -31,6 +34,31 @@ namespace HappyLemonGames.Blast
                 ShooterPlatformAvailability[availablePlatform] = false;
                 return availablePlatform;
             }
+        }
+        public override bool HasSpotForTowerPair()
+        {
+            return ShooterPlatformAvailability.Where(kv => kv.Value).Count() >= 2;
+        }
+
+        // Get consecutive positions
+        public override List<Vector3> GetConsecutivePositionsForPair()
+        {
+            var consecutivePairs = new List<Vector3>();
+
+            for (int i = 0; i < platformPositionsInOrder.Count - 1; i++)
+            {
+                Vector3 currentPos = platformPositionsInOrder[i];
+                Vector3 nextPos = platformPositionsInOrder[i + 1];
+
+                if (ShooterPlatformAvailability[currentPos] && ShooterPlatformAvailability[nextPos])
+                {
+                    consecutivePairs.Add(currentPos);
+                    consecutivePairs.Add(nextPos);
+                    break; // Return first available consecutive pair
+                }
+            }
+
+            return consecutivePairs;
         }
 
         // Frees platform position when shooter is removed

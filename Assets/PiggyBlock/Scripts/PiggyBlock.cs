@@ -20,6 +20,10 @@ namespace HappyLemonGames.Blast
                 //break Animation
                 base.BreakBlock(BlockColor.Pig);
             }
+            else
+            {
+                AudioManager.Instance.PlaySFX(blockbreakClip);
+            }
         }
         protected override IEnumerator IEScaleAnimateAndReturn()
         {

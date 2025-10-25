@@ -1344,7 +1344,6 @@ MonoBehaviour:
       blockCount: 1
     - color: 0
       blockCount: 1
-  totalBlockCount: 480
   shooterLinePosCount: 5
   inlineGridX: 3
   towerSequence:
@@ -1428,4 +1427,17 @@ MonoBehaviour:
     - towerColor: 4
       ballCount: 20
       isSurpriseColor: 0
+  towersConnect:
+  - tower1Pos: {x: 0, y: 0}
+    tower2Pos: {x: 0, y: 1}
+  - tower1Pos: {x: 2, y: 1}
+    tower2Pos: {x: 2, y: 2}
+  - tower1Pos: {x: 2, y: 0}
+    tower2Pos: {x: 3, y: 0}
+  - tower1Pos: {x: 6, y: 0}
+    tower2Pos: {x: 7, y: 0}
+  - tower1Pos: {x: 6, y: 2}
+    tower2Pos: {x: 7, y: 2}
   totalTowerCount: 24
+  piggyBlockCount: 0
+  totalBlockCount: 480

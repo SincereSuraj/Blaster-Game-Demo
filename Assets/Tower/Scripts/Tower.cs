@@ -31,13 +31,17 @@ namespace HappyLemonGames.Blast
         public int towerId { get; private set; }
         public BlockColor targetBlockColor { get; private set; }
         public Vector3 shootingPosition { get; private set; }
+        public Vector2Int indexData { get; private set; } = Vector2Int.zero;
         public int ballCount { get; private set; }
         public int ballCountForUI { get; private set; } = 0;
+        public bool isLinkedToAnotherTower { get; private set; }
+        public TowerState currentState { get; private set; } = TowerState.InLine;
 
+
+        private int columnIndex = 0;
+        private int posIndex = 0;
         private bool isSurpriseColor = false;
-        private TowerState currentState = TowerState.InLine;
         private Animator _animator;
-        private int columnIndex, posIndex = 0;
         private BlockColorMaterialPair currentMaterialPair;
         private Block targetBlock;
         private bool isTargetPiggyBlock = false;
@@ -49,7 +53,8 @@ namespace HappyLemonGames.Blast
         public float waveSpeed = 0.1f;
         public float merge3Yoffset = 0.9f;
         public float recoil = 0.05f;
-        public bool addedIntoShooterLine = false;
+        private bool isColumnLocked;
+        private Tower partnerTower;
 
         public List<Block> shotBlocks { get; private set; } = new();
 
@@ -115,10 +120,13 @@ namespace HappyLemonGames.Blast
                 meshRenderer.sharedMaterial = assignedMat.material;
             }
 
+            isWaitingForPartner = false;
+            isLinkedToAnotherTower = false;
+            canRunAwayWithPartner = false;
             surpriseColorCoverUp.SetActive(isSurpriseColor);
+            indexData = new Vector2Int(posIndex - 1, columnIndex);
             this.columnIndex = columnIndex;
             this.posIndex = posIndex;
-            addedIntoShooterLine = false;
             shotBlocks = new();
         }
 
@@ -168,8 +176,22 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        public void RePositionTo(Vector3 position)
+        {
+            StartCoroutine(IERePositionSeq(position));
+        }
+        private IEnumerator IERePositionSeq(Vector3 newPosition)
+        {
+            shootingPosition = newPosition;
+            _animator.SetBool("walking", true);
+            float tweenTime = Vector3.Distance(transform.position, newPosition) / moveSpeed;
+            transform.DOMove(newPosition, tweenTime).SetEase(Ease.Linear);
+            yield return new WaitForSeconds(tweenTime);
+            _animator.SetBool("walking", false);
+        }
+
         // Moves tower to new position with animation
-        public IEnumerator IEMove(int newPosIndex, Vector3 position, Action<int> onComplete)
+        private IEnumerator IEMove(int newPosIndex, Vector3 position, Action<int> onComplete)
         {
             _animator.SetBool("walking", true);
             float tweenTime = Vector3.Distance(transform.position, position) / moveSpeed;
@@ -185,7 +207,10 @@ namespace HappyLemonGames.Blast
 
             yield return new WaitForSeconds(tweenTime);
             if (newPosIndex == 0)
+            {
                 meshRenderer.sharedMaterial = currentMaterialPair.material;
+                UpdateLinkMaterial();
+            }
 
             transform.LookAt(transform.position + Vector3.forward);
 
@@ -226,24 +251,21 @@ namespace HappyLemonGames.Blast
                     if (isSurpriseColor) surpriseColorCoverUp.SetActive(false);
                     currentState = TowerState.Ready;
                     meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
+                    UpdateLinkMaterial();
+
                     StartCoroutine(IESuttleWave());
                 }
-                else if (newPosIndex == 0 && currentState.Equals(TowerState.Selected) && !addedIntoShooterLine)
+                else if (newPosIndex == 0 && currentState.Equals(TowerState.Selected))
                 {
                     currentState = TowerState.Active;
-                    if (!addedIntoShooterLine)
-                        TowerContoller.Instance.AddShootLineTowerState(towerId, this);
-                    else
-                        TowerContoller.Instance.UpdateShootLineTowerState(towerId, this);
-                    addedIntoShooterLine = true;
-
+                    TowerContoller.Instance.AddShootLineTowerState(this);
+                    UpdateLinkMaterial();
                     if (shootPoll == null)
                         shootPoll = StartCoroutine(IEShootingPoll());
                 }
             };
             StartCoroutine(IEMove(newPosIndex, position, afterMovementAction));
         }
-
 
         // Creates waving animation for ready state towers
         private IEnumerator IESuttleWave()
@@ -285,7 +307,7 @@ namespace HappyLemonGames.Blast
             FindTarget();
             while (ballCount > 0)
             {
-                while ((targetPoints[targetBlockColor].Count > 0 || targetPoints[targetBlockColor].Count <= 0)
+                while ((targetPoints[targetBlockColor].Count > 0 || targetPoints[BlockColor.Pig].Count > 0)
                     && ballCount > 0)
                 {
                     if (shotBlocks.Count > 0)
@@ -326,14 +348,33 @@ namespace HappyLemonGames.Blast
                 {
                     targetBlock = null;
                     currentState = TowerState.Polling;
-                    TowerContoller.Instance.UpdateShootLineTowerState(towerId, this);
+                    TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
                     yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
                     lastTargetPoition.x *= -1;
                     yield return cooldown;
                 }
             }
+
             shootPoll = null;
-            RunAwayAndPool();
+            if (isLinkedToAnotherTower)
+            {
+                canRunAwayWithPartner = true;
+                if (partnerTower.canRunAwayWithPartner)
+                {
+                    RunAwayAndPool();
+                    partnerTower.RunAwayWithPartner();
+                }
+                else
+                {
+                    targetBlock = null;
+                    currentState = TowerState.Polling;
+                    yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
+                }
+            }
+            else
+            {
+                RunAwayAndPool();
+            }
         }
 
         // Finds valid target block for shooting
@@ -419,7 +460,7 @@ namespace HappyLemonGames.Blast
                     currentState = TowerState.Polling;
                 }
             }
-            TowerContoller.Instance.UpdateShootLineTowerState(towerId, this);
+            TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
             return currentState == TowerState.Active;
         }
 
@@ -495,6 +536,79 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        private bool isWaitingForPartner = false;
+        private Vector3 linkedPartnerWaitingPos = Vector3.zero;
+        private Transform link;
+        public int linkSubdivisionCount = 5;
+        public bool isPartnerSelected = false;
+        public bool canRunAwayWithPartner { get; private set; } = false;
+
+        public void WaitForPartnerTower(Vector3 partnerWaitingPosition, bool isColumnLocked)
+        {
+            isWaitingForPartner = true;
+            isLinkedToAnotherTower = true;
+            linkedPartnerWaitingPos = partnerWaitingPosition;
+            this.isColumnLocked = isColumnLocked;
+
+            link = LinkPool.Instance.GetNewLine();
+            UpdateLinkMaterial();
+        }
+        public void LinkTower(Tower partnerTower, bool isColumnLocked)
+        {
+            this.partnerTower = partnerTower;
+            if (!isWaitingForPartner)
+            {
+                isLinkedToAnotherTower = true;
+                this.isColumnLocked = isColumnLocked;
+                link = LinkPool.Instance.GetNewLine();
+                UpdateLinkMaterial();
+            }
+            else
+                isWaitingForPartner = false;
+        }
+        private void UpdateLinkMaterial()
+        {
+            if (!isLinkedToAnotherTower)
+                return;
+            if (currentState.Equals(TowerState.Ready))
+            {
+                link.GetComponent<MeshRenderer>().sharedMaterial = currentMaterialPair.outlineMaterial;
+            }
+            else
+            {
+                link.GetComponent<MeshRenderer>().sharedMaterial = currentMaterialPair.material;
+            }
+        }
+        public void AlignLinkBetweenPoints(Vector3 startPoint, Vector3 endPoint, float thickness = 1f)
+        {
+            startPoint.y = 0.8f;
+            endPoint.y = 0.8f;
+            // Position
+            Vector3 direction = endPoint - startPoint;
+            link.position = startPoint;
+
+            // Rotation
+            link.rotation = Quaternion.FromToRotation(Vector3.up, direction);
+
+            // Scale (Unity default cylinder height = 2 units)
+            float length = direction.magnitude;
+            link.localScale = new Vector3(thickness, length, thickness);
+        }
+        public void SelectedWithPartner()
+        {
+            currentState = TowerState.Selected;
+        }
+
+        private void Update()
+        {
+            if (isLinkedToAnotherTower)
+            {
+                if (isWaitingForPartner)
+                    AlignLinkBetweenPoints(transform.position, linkedPartnerWaitingPos);
+                else
+                    AlignLinkBetweenPoints(transform.position, partnerTower.transform.position);
+            }
+        }
         // Handles tower cleanup when game is won
         private void RunAwayIfActive(int _)
         {
@@ -509,11 +623,25 @@ namespace HappyLemonGames.Blast
                 RunAwayAndPool();
             }
         }
-
+        public void RunAwayWithPartner()
+        {
+            TowerContoller.Instance.FreeupShooterLine(this);
+            Action<int> onCompleteAction = (int newPosIndex) =>
+            {
+                TowerContoller.Instance.ReturnTowerToPool(this);
+                ResetTower();
+            };
+            Vector3 leftRunAwayPos = TowerContoller.Instance.atLeft.position;
+            float distanceToleft = Vector3.Distance(partnerTower.transform.position, leftRunAwayPos);
+            Vector3 rightRunAwayPos = TowerContoller.Instance.atRight.position;
+            float distanceToRight = Vector3.Distance(partnerTower.transform.position, rightRunAwayPos);
+            Vector3 selectedRunAwayPos = distanceToRight < distanceToleft ? rightRunAwayPos : leftRunAwayPos;
+            StartCoroutine(IEMove(-1, selectedRunAwayPos, onCompleteAction));
+        }
         // Moves tower off-screen and returns to pool
         private void RunAwayAndPool()
         {
-            TowerContoller.Instance.FreeupShooterLine(towerId, this);
+            TowerContoller.Instance.FreeupShooterLine(this);
             Action<int> onCompleteAction = (int newPosIndex) =>
             {
                 TowerContoller.Instance.ReturnTowerToPool(this);
@@ -530,7 +658,11 @@ namespace HappyLemonGames.Blast
         // Resets tower to default state for pooling
         private void ResetTower()
         {
+            if (isLinkedToAnotherTower)
+                LinkPool.Instance.ReturnLink(link);
+
             currentMaterialPair = null;
+            shootPoll = null;
             currentState = TowerState.InLine;
             columnIndex = 0;
             posIndex = 0;
@@ -538,26 +670,36 @@ namespace HappyLemonGames.Blast
             ballCount = 0;
             ballCountForUI = 0;
             willResetAfterMerge = false;
+            isWaitingForPartner = false;
+            isLinkedToAnotherTower = false;
             transform.position = new Vector3(0, 0, -20);
             gameObject.SetActive(false);
         }
 
         // Handles tower click input for selection
-        public void OnClick(PointerEventData eventData)
+        private void OnClick(PointerEventData eventData)
         {
             if (currentState.Equals(TowerState.Ready))
             {
                 AudioManager.Instance.PlaySFX(tapOnSelection);
-                if (TowerContoller.Instance.TowerSelected(columnIndex, posIndex))
+                if (isLinkedToAnotherTower)
+                {
+                    if (TowerContoller.Instance.LinkedTowerSelected(isColumnLocked, columnIndex, posIndex))
+                    {
+                        currentState = TowerState.Selected;
+                        return;
+                    }
+                }
+                else if (TowerContoller.Instance.TowerSelected(columnIndex, posIndex))
                 {
                     currentState = TowerState.Selected;
+                    return;
                 }
-                else
-                {
-                    Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
-                    transform.DOScale(1.1f, 0.4f).OnComplete(() => transform.DOScale(1, 0.2f));
-                    currentState = TowerState.Ready;
-                }
+
+                //False case common for both
+                Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
+                transform.DOScale(1.1f, 0.4f).OnComplete(() => transform.DOScale(1, 0.2f));
+                currentState = TowerState.Ready;
             }
         }
     }

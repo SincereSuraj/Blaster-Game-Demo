@@ -807,6 +807,11 @@ MonoBehaviour:
     - towerColor: 4
       ballCount: 20
       isSurpriseColor: 0
+  towersConnect:
+  - tower1Pos: {x: 0, y: 2}
+    tower2Pos: {x: 1, y: 2}
+  - tower1Pos: {x: 1, y: 0}
+    tower2Pos: {x: 1, y: 1}
   totalTowerCount: 12
   piggyBlockCount: 4
   totalBlockCount: 240

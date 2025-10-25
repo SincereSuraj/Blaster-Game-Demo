@@ -63,6 +63,34 @@ namespace HappyLemonGames.Blast
                 return activePlatform[index].position;
             }
         }
+        public Vector3 GetLastPosAtColumn(int column)
+        {
+            if (column < 0 || column >= gridX || activePlatform.Count == 0)
+            {
+                return new Vector3(0, 0, -10);
+            }
+
+            // Calculate the index of the last platform in the column
+            int totalRows = Mathf.CeilToInt((float)activePlatform.Count / gridX);
+            int lastIndexInColumn = (totalRows - 1) * gridX + column;
+
+            // If the calculated index is beyond active platforms, find the previous one
+            if (lastIndexInColumn >= activePlatform.Count)
+            {
+                lastIndexInColumn -= gridX;
+            }
+
+            return activePlatform[lastIndexInColumn].position;
+        }
+        public virtual bool HasSpotForTowerPair()
+        {
+            // Directly use GetConsecutivePositionsForPair() to check
+            return false;
+        }
+        public virtual List<Vector3> GetConsecutivePositionsForPair()
+        {
+            return new List<Vector3>();
+        }
 
         // Frees platform position for reuse (override in derived classes)
         public virtual void FreePlatformAtPosition(Vector3 position)
