@@ -33,6 +33,7 @@ namespace HappyLemonGames.Blast
         private bool isAnimatingPush = false;
         private Vector3 initialPosition;
         private bool isBreaking;
+
         public bool IsBreakable => isBreakable;
         public BlockColor BlockColor => _assignedinfo?.color ?? BlockColor.Unassigned;
 
@@ -109,6 +110,8 @@ namespace HappyLemonGames.Blast
                 StartCoroutine(IEScaleAnimateAndReturn());
             }
         }
+
+        // Handles scale animation and pool return during break sequence
         protected virtual IEnumerator IEScaleAnimateAndReturn()
         {
             isBreaking = true;
@@ -141,6 +144,7 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        // Restores breakable state after temporary mark
         private IEnumerator RevokeTarget()
         {
             yield return new WaitForSeconds(0.5f);

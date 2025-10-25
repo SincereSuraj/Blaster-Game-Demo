@@ -41,7 +41,7 @@ namespace HappyLemonGames.Blast
             activeTowers = new Dictionary<int, Tower>();
             loadTowerPointer = new Dictionary<int, int>();
             shootLineTowerState = new List<Tower>();
-            currentLevel = GameManager.Instance.CurreLevel;
+            currentLevel = GameManager.Instance.CurrentLevel;
             levelData = levelDataCollection.levels[currentLevel];
             shooterGridX = levelData.shooterLinePosCount;
             inlineGridX = levelData.inlineGridX;
@@ -143,6 +143,7 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        //Operate on linked Tower Selection Mechanics
         public bool LinkedTowerSelected(bool columnLocked, int column, int emptiedIndex)
         {
             if (!shooterGrid.HasSpotForTowerPair())
@@ -186,6 +187,7 @@ namespace HappyLemonGames.Blast
             return true;
         }
 
+        //Reposition shooting linr to fit linked towers
         private bool RepositionCommand(bool columnLocked, int column, int emptiedIndex)
         {
             Vector3 newPos = shooterGrid.GetWorldPosition(0);   //filler key: doesnot work for shooter grid

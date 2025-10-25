@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
+    // Special block type that requires multiple hits to break with scaling visual feedback
     public class PiggyBlock : Block
     {
         [SerializeField] private int maxHitPoint = 20;
@@ -11,13 +12,13 @@ namespace HappyLemonGames.Blast
         private int currentHitPoint = 0;
         private int actualHitcount = 0;
 
+        // Handles piggy block break logic with hit counting and visual scaling
         public override void BreakBlock(BlockColor color)
         {
             actualHitcount++;
             transform.localScale += Vector3.one * scaleFactor;
             if (actualHitcount >= maxHitPoint)
             {
-                //break Animation
                 base.BreakBlock(BlockColor.Pig);
             }
             else
@@ -25,11 +26,15 @@ namespace HappyLemonGames.Blast
                 AudioManager.Instance.PlaySFX(blockbreakClip);
             }
         }
+
+        // Overrides scale animation to use direct pool return
         protected override IEnumerator IEScaleAnimateAndReturn()
         {
             GoBackToPool();
             yield break;
         }
+
+        // Updates block behavior only when hit points change
         protected override void Update()
         {
             if (actualHitcount == currentHitPoint && actualHitcount < maxHitPoint)
@@ -37,13 +42,16 @@ namespace HappyLemonGames.Blast
                 base.Update();
             }
         }
+
+        // Tracks hit points without disabling breakability for multi-hit mechanics
         public override void MarkTarget()
         {
             currentHitPoint++;
-            //donot set isbreakable to false on mark.
             if (currentHitPoint >= maxHitPoint)
                 base.MarkTarget();
         }
+
+        // Destroys piggy block instead of returning to pool for special handling
         public override void GoBackToPool()
         {
             Destroy(gameObject);

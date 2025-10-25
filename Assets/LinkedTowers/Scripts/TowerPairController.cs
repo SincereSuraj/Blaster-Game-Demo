@@ -46,7 +46,7 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Alternative method if you have the tower object but know its position
+        // Get the paired Tower by passing in row and column
         public Tower GetPairedTower(int row, int column)
         {
             Vector2 indexData = new Vector2(row, column);
@@ -61,6 +61,7 @@ namespace HappyLemonGames.Blast
             }
             return null;
         }
+        // Get the index of partner from one of the linked tower
         public Vector2 GetPartnerIndexData(int row, int column) 
         {
             Vector2 indexData = new Vector2(row, column);

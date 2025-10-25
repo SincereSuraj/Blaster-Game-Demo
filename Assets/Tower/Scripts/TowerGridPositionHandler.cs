@@ -82,13 +82,16 @@ namespace HappyLemonGames.Blast
 
             return activePlatform[lastIndexInColumn].position;
         }
+        //Checks if there are 2 spaces
         public virtual bool HasSpotForTowerPair()
         {
-            // Directly use GetConsecutivePositionsForPair() to check
+        // Optional override in derived classes
             return false;
         }
+        //returns 2 consecutivePositions or empty
         public virtual List<Vector3> GetConsecutivePositionsForPair()
         {
+            // Optional override in derived classes
             return new List<Vector3>();
         }
 

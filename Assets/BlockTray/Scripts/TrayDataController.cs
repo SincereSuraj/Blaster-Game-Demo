@@ -28,7 +28,7 @@ namespace HappyLemonGames.Blast
         // Initializes level data and sets up columns
         private void Start()
         {
-            currentLevel = GameManager.Instance.CurreLevel;
+            currentLevel = GameManager.Instance.CurrentLevel;
             columns = levelDataCollection.levels[currentLevel].columns;
             for (int i = 0; i < feederColumns.Count; i++)
                 feederColumns[i].SetLevelLayoutInfo(columns[i]);

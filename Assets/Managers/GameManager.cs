@@ -27,7 +27,7 @@ namespace HappyLemonGames.Blast
         private bool hapticsEnabled = true;
         private int cacheCoin = 0;
 
-        public int CurreLevel
+        public int CurrentLevel
         {
             get { return currentLevel; }
             private set
@@ -132,8 +132,8 @@ namespace HappyLemonGames.Blast
         // Saves level completion data and updates feature progress
         private void SaveLevelCompleteData()
         {
-            CurreLevel++;
-            Mathf.Clamp(currentLevel, 0, MaxLevel);
+            CurrentLevel++;
+            CurrentLevel = Mathf.Clamp(currentLevel, 0, MaxLevel);
             NewFeatureProgress += newFeatureListController.GetFeatureOfIndex(NewFeatureIndex).progressPerLevel * 0.01f;
             if (NewFeatureProgress > 0.98f)
             {

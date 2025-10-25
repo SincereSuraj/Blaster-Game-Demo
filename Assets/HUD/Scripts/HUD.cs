@@ -84,7 +84,7 @@ namespace HappyLemonGames.Blast
         // Sets up UI elements when game scene loads
         public void SceneStart(string sceneName)
         {
-            currentLevel = GameManager.Instance.CurreLevel;
+            currentLevel = GameManager.Instance.CurrentLevel;
             totalNumberOfBlocks = TrayDataController.Instance.TotalNumberOfBlocks;
             numberofBlocksBroken = 0;
 
