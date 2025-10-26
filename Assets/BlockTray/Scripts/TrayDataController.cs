@@ -33,8 +33,8 @@ namespace HappyLemonGames.Blast
             for (int i = 0; i < feederColumns.Count; i++)
                 feederColumns[i].SetLevelLayoutInfo(columns[i]);
 
-            totalNumberofBlocks = levelDataCollection.levels[currentLevel].totalBlockCount;
             numberOfPiggyBlocks = levelDataCollection.levels[currentLevel].piggyBlockCount;
+            totalNumberofBlocks = levelDataCollection.levels[currentLevel].totalBlockCount + numberOfPiggyBlocks;
             numberOfBlocksLeft = totalNumberofBlocks;
             onBlockBroken += DecreamentLiveBlockCount;
         }
