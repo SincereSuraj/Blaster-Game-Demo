@@ -231,8 +231,6 @@ namespace HappyLemonGames.Blast
                 {
                     piggyBlockText.text = numberOfPiggyBlocks.ToString();
                 }
-
-                return;
             }
 
             //Default case

@@ -304,7 +304,6 @@ MonoBehaviour:
       blockCount: 2
     - color: 0
       blockCount: 1
-  totalBlockCount: 240
   shooterLinePosCount: 5
   inlineGridX: 3
   towerSequence:
@@ -348,4 +347,7 @@ MonoBehaviour:
     - towerColor: 3
       ballCount: 20
       isSurpriseColor: 0
+  towersConnect: []
   totalTowerCount: 12
+  piggyBlockCount: 0
+  totalBlockCount: 240

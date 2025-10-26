@@ -659,6 +659,7 @@ MonoBehaviour:
     - towerColor: 1
       ballCount: 20
       isSurpriseColor: 0
+  towersConnect: []
   totalTowerCount: 10
   piggyBlockCount: 6
-  totalBlockCount: 206
+  totalBlockCount: 200

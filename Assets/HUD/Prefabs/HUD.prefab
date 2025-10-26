@@ -12603,8 +12603,12 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3954800845752993977, guid: 2b69392793240b44aa0231b79687fb64, type: 3}
-      propertyPath: m_Value
-      value: 0
+      propertyPath: m_MaxValue
+      value: 124
+      objectReference: {fileID: 0}
+    - target: {fileID: 3954800845752993977, guid: 2b69392793240b44aa0231b79687fb64, type: 3}
+      propertyPath: m_WholeNumbers
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3986073632308937094, guid: 2b69392793240b44aa0231b79687fb64, type: 3}
       propertyPath: m_AnchorMax.x
