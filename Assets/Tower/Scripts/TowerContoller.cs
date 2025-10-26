@@ -151,29 +151,27 @@ namespace HappyLemonGames.Blast
 
             int key = column + ((emptiedIndex - 1) * inlineGridX);
             Tower towerToMove = activeTowers[key];
-            Tower partnerTower = _towerPairController.GetPairedTower(towerToMove.indexData.x, towerToMove.indexData.y);
+            Tower partnerTower = _towerPairController.GetPairedTower(towerToMove.indexData);
             if (columnLocked)
             {
                 if (!partnerTower.currentState.Equals(TowerState.Ready))
                     return false;
             }
-
             var positions = shooterGrid.GetConsecutivePositionsForPair();
             if (positions.Count >= 2)
             {
                 float tempTowerSelectTimeReset = newTowerSelectedTime;
                 TowerSelected(column, emptiedIndex);
                 newTowerSelectedTime = tempTowerSelectTimeReset;
-                Vector2 partnerIndexData = _towerPairController.GetPartnerIndexData(towerToMove.indexData.x, towerToMove.indexData.y);
                 if (columnLocked)
                 {
                     partnerTower.SelectedWithPartner();
-                    TowerSelected((int)partnerIndexData.y, (int)partnerIndexData.x);
+                    TowerSelected(partnerTower.columnIndex, partnerTower.posIndex);
                 }
                 else
                 {
                     //waiting unitil selectable
-                    StartCoroutine(IEWaitForPartnerTowerToBeReady(partnerTower, partnerIndexData));
+                    StartCoroutine(IEWaitForPartnerTowerToBeReady(partnerTower));
                 }
             }
             else
@@ -210,12 +208,13 @@ namespace HappyLemonGames.Blast
             return false;
         }
 
-        private IEnumerator IEWaitForPartnerTowerToBeReady(Tower tower, Vector2 indexData)
+        private IEnumerator IEWaitForPartnerTowerToBeReady(Tower tower)
         {
-            yield return new WaitForSeconds(0.1f);
+            yield return null;
             yield return new WaitUntil(() => tower.currentState.Equals(TowerState.Ready));
             tower.SelectedWithPartner();
-            TowerSelected((int)indexData.y, (int)indexData.x);
+            TowerSelected(tower.columnIndex, tower.posIndex);
+
         }
 
         // Handles tower selection and movement to shooter line
@@ -223,7 +222,6 @@ namespace HappyLemonGames.Blast
         {
             if (Time.time - newTowerSelectedTime < 0.2f)
                 return false;
-
 
             newTowerSelectedTime = Time.time;
             int key = column + ((emptiedIndex - 1) * inlineGridX);

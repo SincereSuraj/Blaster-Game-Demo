@@ -39,6 +39,8 @@ namespace HappyLemonGames.Blast
         public BlockColor targetBlockColor { get; private set; }
         public Vector3 shootingPosition { get; private set; }
         public Vector2Int indexData { get; private set; } = Vector2Int.zero;
+        public int posIndex { get; private set; } = 0;
+        public int columnIndex { get; private set; } = 0;
         public int ballCount { get; private set; }
         public int ballCountForUI { get; private set; } = 0;
         public bool isLinkedToAnotherTower { get; private set; }
@@ -48,8 +50,6 @@ namespace HappyLemonGames.Blast
         public List<Block> shotBlocks { get; private set; } = new();
 
         // ===== PRIVATE VARIABLES =====
-        private int columnIndex = 0;
-        private int posIndex = 0;
         private bool isSurpriseColor = false;
         private Animator _animator;
         private BlockColorMaterialPair currentMaterialPair;
@@ -157,8 +157,6 @@ namespace HappyLemonGames.Blast
             Action<int> afterMovementAction = (newPosIndex) =>
             {
                 posIndex = newPosIndex;
-                _animator.SetBool("walking", false);
-
                 if (newPosIndex == 1 && currentState.Equals(TowerState.InLine))
                 {
                     if (isSurpriseColor) surpriseColorCoverUp.SetActive(false);
@@ -198,14 +196,14 @@ namespace HappyLemonGames.Blast
 
             StartCoroutine(LookAtOverTime(transform, position, 0.3f));
             transform.DOMove(position, tweenTime).SetEase(Ease.Linear);
-
             if (newPosIndex >= 0 && posIndex > newPosIndex)
             {
-                yield return new WaitForSeconds(0.05f);
+                yield return new WaitForSeconds(0.01f);
                 TowerContoller.Instance.WaitingSlotLeft(columnIndex, posIndex);
             }
 
             yield return new WaitForSeconds(tweenTime);
+            _animator.SetBool("walking", false);
             if (newPosIndex == 0)
             {
                 meshRenderer.sharedMaterial = currentMaterialPair.material;
@@ -538,7 +536,7 @@ namespace HappyLemonGames.Blast
         // Clean up tower when game is won
         private void RunAwayIfActive(int _)
         {
-            if (ballCount > 0)
+            if (gameObject.activeSelf)
             {
                 if (shootPoll != null)
                 {
@@ -546,7 +544,8 @@ namespace HappyLemonGames.Blast
                     shootPoll = null;
                 }
                 ballCountText.text = 0.ToString();
-                RunAwayAndPool();
+
+                HandleShootingCompletion();
             }
         }
 

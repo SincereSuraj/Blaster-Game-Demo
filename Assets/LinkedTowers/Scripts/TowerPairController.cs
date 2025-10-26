@@ -7,7 +7,7 @@ namespace HappyLemonGames.Blast
     {
         [SerializeField] private TowerGridPositionHandler inLineGrid;
 
-        private Dictionary<Vector2, Vector2> pairingData = new Dictionary<Vector2, Vector2>();    //pointer to pair index
+        private Dictionary<Vector2Int, Vector2Int> pairingData = new Dictionary<Vector2Int, Vector2Int>();    //pointer to pair index
         private Dictionary<Vector2, Tower> pairedTowerDict = new();
         private Dictionary<Vector2, Tower> pairWaitingTowerDict = new();
 
@@ -23,7 +23,7 @@ namespace HappyLemonGames.Blast
         {
             if (pairingData.Count > 0)
             {
-                Vector2 indexData = new Vector2(row, column);
+                Vector2Int indexData = new Vector2Int(row, column);
                 if (pairingData.ContainsKey(indexData))
                 {
                     Vector2 partnerIndexData = pairingData[indexData];
@@ -47,25 +47,17 @@ namespace HappyLemonGames.Blast
         }
 
         // Get the paired Tower by passing in row and column
-        public Tower GetPairedTower(int row, int column)
+        public Tower GetPairedTower(Vector2Int indexData)
         {
-            Vector2 indexData = new Vector2(row, column);
-
             if (pairingData.ContainsKey(indexData))
             {
-                Vector2 partnerIndex = pairingData[indexData];
+                Vector2Int partnerIndex = pairingData[indexData];
                 if (pairedTowerDict.TryGetValue(partnerIndex, out Tower partnerTower))
                 {
                     return partnerTower;
                 }
             }
             return null;
-        }
-        // Get the index of partner from one of the linked tower
-        public Vector2 GetPartnerIndexData(int row, int column) 
-        {
-            Vector2 indexData = new Vector2(row, column);
-            return pairingData[indexData];
         }
     }
 }

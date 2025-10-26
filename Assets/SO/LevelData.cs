@@ -69,8 +69,8 @@ namespace HappyLemonGames.Blast
     [Serializable]
     public class TowerPair
     {
-        public Vector2 tower1Pos;   //x is row, y is column
-        public Vector2 tower2Pos;   //x is row, y is column
+        public Vector2Int tower1Pos;   //x is row, y is column
+        public Vector2Int tower2Pos;   //x is row, y is column
     }
 
 
