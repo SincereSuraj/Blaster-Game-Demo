@@ -12,7 +12,6 @@ namespace HappyLemonGames.Blast
         [SerializeField] private MeshRenderer meshRenderer;
         [SerializeField] private Collider boxCollider;
         [SerializeField] protected AudioClip blockbreakClip;
-        public Transform shootTarget;
 
         private FeedingBlockInfo _assignedinfo;
         private Func<FeedingBlockInfo, bool> _onBlockBreakRef;

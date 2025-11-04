@@ -12,9 +12,12 @@ namespace HappyLemonGames.Blast
         [Header("References")]
         [SerializeField] private LevelDataCollection levelDataCollection;
         [SerializeField] private ColorMaterialReference colorMaterialRef;
-        [SerializeField] private TowerPool towerPool;
-        [SerializeField] private TowerGridPositionHandler shooterGrid, inlineGrid;
         [SerializeField] private TowerPairController _towerPairController;
+        [SerializeField] private TowerPool towerPool;
+
+        [Header("Tower Grids")]
+        [SerializeField] private TowerGridPositionHandler shooterGrid;
+        [SerializeField] private TowerGridPositionHandler inlineGrid;
 
         [Header("Tower Run Away Target")]
         public Transform atLeft;
