@@ -456,8 +456,9 @@ namespace HappyLemonGames.Blast
             while (!currentState.Equals(TowerState.InLine))
             {
                 deltaTime = Time.deltaTime;
-                transform.Translate(Vector3.forward * deltaTime * waveSpeed * direction);
-                transform.localScale += new Vector3(deltaTime * direction * 0.08f, 0, -direction * deltaTime * 0.15f);
+                //transform.Translate(Vector3.forward * deltaTime * waveSpeed * direction);
+                //transform.localScale += new Vector3(deltaTime * direction * 0.08f, 0, -direction * deltaTime * 0.15f);
+                transform.localScale += new Vector3(0, direction * deltaTime * 0.2f, 0);
                 timeModifier += deltaTime;
                 yield return null;
 

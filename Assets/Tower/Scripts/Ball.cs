@@ -37,7 +37,7 @@ namespace HappyLemonGames.Blast
                     targetBlock.BreakBlock(towerColor);
                     ResetAndPool();
                 }
-                else if (direction.magnitude > 1)
+                else if (direction.magnitude > 0.5f)
                     direction.Normalize();
 
                 transform.Translate(speed * direction * Time.deltaTime, Space.World);
