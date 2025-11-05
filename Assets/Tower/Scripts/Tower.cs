@@ -142,7 +142,10 @@ namespace HappyLemonGames.Blast
             isWaitingForPartner = false;
             isLinkedToAnotherTower = false;
             canRunAwayWithPartner = false;
+
             surpriseColorCoverUp.SetActive(isSurpriseColor);
+            ballCountText.gameObject.SetActive(!isSurpriseColor);
+
             indexData = new Vector2Int(posIndex - 1, columnIndex);
             this.columnIndex = columnIndex;
             this.posIndex = posIndex;
@@ -166,7 +169,11 @@ namespace HappyLemonGames.Blast
                 posIndex = newPosIndex;
                 if (newPosIndex == 1 && currentState.Equals(TowerState.InLine))
                 {
-                    if (isSurpriseColor) surpriseColorCoverUp.SetActive(false);
+                    if (isSurpriseColor)
+                    {
+                        surpriseColorCoverUp.SetActive(false);
+                        ballCountText.gameObject.SetActive(true);
+                    }
                     currentState = TowerState.Ready;
                     meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
                     ballCountText.color = Color.white;
