@@ -60,6 +60,7 @@ namespace HappyLemonGames.Blast
         Purple,
         Pink,
         Orange,
+        Skyblue,
         Pig
     }
 }
