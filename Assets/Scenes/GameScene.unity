@@ -5450,6 +5450,7 @@ GameObject:
   - component: {fileID: 1002583112}
   - component: {fileID: 1002583111}
   - component: {fileID: 1002583114}
+  - component: {fileID: 1002583115}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -5547,6 +5548,18 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   m_MaxRayIntersections: 0
+--- !u!114 &1002583115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002583110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56f518907617e454aa0dae6be0b75ed9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShake
 --- !u!1 &1007643251
 GameObject:
   m_ObjectHideFlags: 0

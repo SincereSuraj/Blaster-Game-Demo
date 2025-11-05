@@ -21,6 +21,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] private TowerClickMessageForward clickBox;
         [SerializeField] private ParticleSystem shootSmoke;
         [SerializeField] private GameObject surpriseColorCoverUp;
+        [SerializeField] private MeshRenderer blinkerSurface;
 
         [Header("Audio Clip")]
         [SerializeField] private AudioClip tapOnSelection;
@@ -54,6 +55,7 @@ namespace HappyLemonGames.Blast
         private Animator _animator;
         private BlockColorMaterialPair currentMaterialPair;
         private Block targetBlock;
+        private Material whiteColorMat;
         private bool isTargetPiggyBlock = false;
         private Coroutine shootPoll = null;
         private bool willResetAfterMerge = false;
@@ -86,10 +88,13 @@ namespace HappyLemonGames.Blast
             clickBox.onTowerClick += OnClick;
             TrayDataController.onBlockBroken += VerifyBlockBreak;
             TrayDataController.onGameWon += RunAwayIfActive;
+            whiteColorMat = Instantiate(blinkerSurface.sharedMaterial);
+            blinkerSurface.sharedMaterial = whiteColorMat;
         }
 
         private void OnDestroy()
         {
+            Destroy(whiteColorMat);
             TrayDataController.onBlockBroken -= VerifyBlockBreak;
             TrayDataController.onGameWon -= RunAwayIfActive;
         }
@@ -121,10 +126,12 @@ namespace HappyLemonGames.Blast
             ballCount = towerInfo.ballCount;
             ballCountForUI = ballCount;
             ballCountText.text = ballCountForUI.ToString();
+            ballCountText.color = new Color(1, 1, 1, 0.5f);
 
             if (currentState.Equals(TowerState.Ready))
             {
                 meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
+                ballCountText.color = Color.white;
                 StartCoroutine(IESuttleWave());
             }
             else
@@ -162,6 +169,7 @@ namespace HappyLemonGames.Blast
                     if (isSurpriseColor) surpriseColorCoverUp.SetActive(false);
                     currentState = TowerState.Ready;
                     meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
+                    ballCountText.color = Color.white;
                     UpdateLinkMaterial();
                     StartCoroutine(IESuttleWave());
                 }
@@ -277,13 +285,17 @@ namespace HappyLemonGames.Blast
                 {
                     targetBlock = null;
                     currentState = TowerState.Polling;
-                    TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
-                    yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
-                    lastTargetPoition.x *= -1;
-                    yield return cooldown;
                 }
+                else
+                {
+                    // later move this white flash to the point where the ball is shot.
+                    StartCoroutine(FadeWhiteMaterial(0.6f));
+                }
+                //TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
+                yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
+                lastTargetPoition.x *= -1;
+                yield return cooldown;
             }
-
             shootPoll = null;
             HandleShootingCompletion();
         }
@@ -565,27 +577,36 @@ namespace HappyLemonGames.Blast
             Vector3 rightRunAwayPos = TowerContoller.Instance.atRight.position;
             float distanceToRight = Vector3.Distance(partnerTower.transform.position, rightRunAwayPos);
             Vector3 selectedRunAwayPos = distanceToRight < distanceToleft ? rightRunAwayPos : leftRunAwayPos;
-            StartCoroutine(IEMove(-1, selectedRunAwayPos, onCompleteAction));
+            StartCoroutine(IERunAway(selectedRunAwayPos));
         }
 
         // Move tower off-screen and return to object pool
         private void RunAwayAndPool()
         {
             TowerContoller.Instance.FreeupShooterLine(this);
-            Action<int> onCompleteAction = (int newPosIndex) =>
-            {
-                TowerContoller.Instance.ReturnTowerToPool(this);
-                ResetTower();
-            };
 
             Vector3 leftRunAwayPos = TowerContoller.Instance.atLeft.position;
             float distanceToleft = Vector3.Distance(transform.position, leftRunAwayPos);
             Vector3 rightRunAwayPos = TowerContoller.Instance.atRight.position;
             float distanceToRight = Vector3.Distance(transform.position, rightRunAwayPos);
             Vector3 selectedRunAwayPos = distanceToRight < distanceToleft ? rightRunAwayPos : leftRunAwayPos;
-            StartCoroutine(IEMove(-1, selectedRunAwayPos, onCompleteAction));
+            StartCoroutine(IERunAway(selectedRunAwayPos));
         }
+        // Handles the RunAway Animation via Coroutine
+        private IEnumerator IERunAway(Vector3 position)
+        {
+            _animator.SetBool("walking", true);
+            float tweenTime = Vector3.Distance(transform.position, position) / moveSpeed;
 
+            StartCoroutine(LookAtOverTime(transform, position, 0.3f));
+            transform.DOMove(position, tweenTime).SetEase(Ease.Linear);
+
+            yield return new WaitForSeconds(tweenTime);
+
+            _animator.SetBool("walking", false);
+            TowerContoller.Instance.ReturnTowerToPool(this);
+            ResetTower();
+        }
         // Reset tower to default state for object pooling
         private void ResetTower()
         {
@@ -640,6 +661,46 @@ namespace HappyLemonGames.Blast
         {
             if (!targetPoints.ContainsKey(color)) targetPoints.Add(color, new List<Block>());
             if (!targetPoints[color].Contains(block)) targetPoints[color].Add(block);
+        }
+
+        //Blink the Tower Bright
+        private IEnumerator FadeWhiteMaterial(float fadeTime)
+        {
+            if (whiteColorMat == null)
+                yield break;
+
+            blinkerSurface.gameObject.SetActive(true);
+            Color color = whiteColorMat.color;
+
+            // Start fully transparent
+            color.a = 0f;
+            whiteColorMat.color = color;
+            float fastDuration = 0.2f * fadeTime;
+            float t = 0f;
+            while (t < fastDuration)
+            {
+                t += Time.deltaTime;
+                color.a = Mathf.Lerp(0f, 1f, t / fastDuration);
+                whiteColorMat.color = color;
+                yield return null;
+            }
+
+            // Slowly fade out over 1 second
+            float slowDuration = 0.8f * fadeTime;
+            t = 0f;
+            color.a = 1f;
+            whiteColorMat.color = color;
+            while (t < slowDuration)
+            {
+                t += Time.deltaTime;
+                color.a = Mathf.Lerp(1f, 0f, t / slowDuration);
+                whiteColorMat.color = color;
+                yield return null;
+            }
+
+            // Ensure it's fully transparent at the end
+            color.a = 0f;
+            whiteColorMat.color = color;
         }
 
         // Clean up shot blocks list by removing destroyed or invalid blocks
