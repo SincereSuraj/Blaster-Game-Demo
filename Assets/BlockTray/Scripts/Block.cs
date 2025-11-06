@@ -106,9 +106,14 @@ namespace HappyLemonGames.Blast
             if (isBreakable)
             {
                 isBreakable = false;
-                _onBlockMarkRef?.Invoke(stackPosY);
+                StartCoroutine(IEMarkedCallback());
                 //if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
             }
+        }
+        private IEnumerator IEMarkedCallback()
+        {
+            yield return new WaitForSeconds(0.02f); // this time should be less than the firing cooldown
+            _onBlockMarkRef?.Invoke(stackPosY);
         }
         // Breaks block with visual/audio effects if color matches
         public virtual void BreakBlock(BlockColor color)
@@ -157,7 +162,7 @@ namespace HappyLemonGames.Blast
         {
             if (other.CompareTag("Roof"))
             {
-                transform.localPosition = new Vector3(transform.localPosition.x,0,transform.localPosition.z);
+                transform.localPosition = new Vector3(transform.localPosition.x, 0, transform.localPosition.z);
             }
         }
         private void OnTriggerExit(Collider other)
@@ -182,6 +187,8 @@ namespace HappyLemonGames.Blast
             _onBlockBreakRef = null;
             meshRenderer.sharedMaterial = null;
             transform.localPosition = new Vector3(0, -20, 300);
+            DOTween.Kill(gameObject);
+            DOTween.ClearCachedTweens();
             gameObject.SetActive(false);
         }
 

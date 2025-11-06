@@ -32,12 +32,12 @@ namespace HappyLemonGames.Blast
             if (target != null && targetGameObject.activeSelf)
             {
                 Vector3 direction = (target.position - transform.position);
-                if (direction.magnitude < 0.2f)
+                if (direction.magnitude < 0.15f)
                 {
                     targetBlock.BreakBlock(towerColor);
                     ResetAndPool();
                 }
-                else if (direction.magnitude > 0.5f)
+                else if (direction.magnitude > 0.4f)
                     direction.Normalize();
 
                 transform.Translate(speed * direction * Time.deltaTime, Space.World);
@@ -67,6 +67,8 @@ namespace HappyLemonGames.Blast
         private void ResetAndPool()
         {
             transform.position = new Vector3(0, 0, -50);
+            towerColor = BlockColor.Unassigned;
+            targetBlock = null;
             target = null;
             targetGameObject = null;
             BallPool.Instance.ReturnBall(this);

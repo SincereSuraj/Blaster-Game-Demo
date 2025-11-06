@@ -11,6 +11,8 @@ namespace HappyLemonGames.Blast
     {
         [Header("Layout Settings")]
         [SerializeField] private int rowCount = 10;
+        [SerializeField] private float idleToSlidingDelay = 0.2f;
+        [SerializeField] private float slideSpeed = 8f;
 
         [Header("Block Arrangement")]
         [SerializeField] private float bottomBlockPosY = -0.1f;
@@ -30,7 +32,6 @@ namespace HappyLemonGames.Blast
         private Queue<Vector3> slideTargets = new Queue<Vector3>();
         private Coroutine slideRoutine;
         public event Action<float> OnSlideDeltaZ;
-        [SerializeField] float slideSpeed = 8f;
 
         private VertStack targetingStack => blockStacks.ContainsKey(currentBreakIndex) ? blockStacks[currentBreakIndex] : null;
 
@@ -119,13 +120,12 @@ namespace HappyLemonGames.Blast
             return true;
         }
 
-
         // Handles block break column sliding
         private bool OnBlockBreak(FeedingBlockInfo brokenStackInfo)
         {
             if (targetingStack.Top != brokenStackInfo)
             {
-                Debug.LogWarning("Block break sequence mismatch!");
+                Debug.LogWarning("Block break sequence mismatch!",brokenStackInfo.block.gameObject);
                 return false;
             }
             targetingStack.Remove();
@@ -149,7 +149,7 @@ namespace HappyLemonGames.Blast
                 nextStartingPos.z -= blockGapZ;
                 slideTargets.Enqueue(nextStartingPos);
                 if (slideRoutine == null)
-                    StartCoroutine(IESlideColumn());
+                    slideRoutine = StartCoroutine(IESlideColumn());
             }
             return true;
         }
@@ -157,7 +157,7 @@ namespace HappyLemonGames.Blast
         // Animates column sliding movement with easing
         IEnumerator IESlideColumn()
         {
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(idleToSlidingDelay);
             Vector3 previousPos = slidingColumnParent.localPosition;
 
             while (slideTargets.Count > 0)

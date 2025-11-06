@@ -31,7 +31,7 @@ namespace HappyLemonGames.Blast
         public float shootRate = 3f;
         public float waveSpeed = 0.1f;
         public float merge3Yoffset = 0.9f;
-        public float recoil = 0.05f;
+        [Tooltip("Has divisor: 10000")]public float recoil = 5f;
         public int linkSubdivisionCount = 5;
 
         // ===== PUBLIC PROPERTIES =====
@@ -249,11 +249,11 @@ namespace HappyLemonGames.Blast
         // ===== SHOOTING SYSTEM =====
 
         // Main shooting loop - finds targets and shoots until out of balls
+
         private IEnumerator IEShootingPoll()
         {
             lastTargetPoition = transform.position;
-            float cooldownTime = 1 / shootRate;
-            var cooldown = new WaitForSeconds(cooldownTime);
+            float cooldownTime = 1f / shootRate;
             var cooldownOnAnalyze = new WaitForSeconds(cooldownTime / 5);
             FindTarget();
 
@@ -264,8 +264,9 @@ namespace HappyLemonGames.Blast
                     if (shotBlocks.Count > 0)
                         AnalyzeShotBlocks();
 
-                    if (shotBlocks.Count >= ballCount)
+                    if (shotBlocks.Count > 0 && shotBlocks.Count >= ballCount)
                     {
+                        // When shot blocks are full, analyze slowly
                         yield return cooldownOnAnalyze;
                     }
                     else if (FindTarget())
@@ -274,16 +275,7 @@ namespace HappyLemonGames.Blast
                     }
                     else
                     {
-                        int retries = 0;
-                        while (!FindTarget() && retries < 4)
-                        {
-                            yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
-                            lastTargetPoition.x *= -1;
-                            retries++;
-                        }
-
-                        if (retries >= 4) break;
-                        if (FindTarget()) yield return IEShootBall(cooldownTime);
+                        yield return null;
                     }
                 }
 
@@ -294,17 +286,77 @@ namespace HappyLemonGames.Blast
                 }
                 else
                 {
-                    // later move this white flash to the point where the ball is shot.
+                    // Flash effect when all balls are used
                     StartCoroutine(FadeWhiteMaterial(0.4f));
                 }
-                //TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
+
+                // Reset to default facing direction between cycles
                 yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
                 lastTargetPoition.x *= -1;
-                yield return cooldown;
             }
+
             shootPoll = null;
             HandleShootingCompletion();
         }
+
+
+
+        //private IEnumerator IEShootingPoll()
+        //{
+        //    lastTargetPoition = transform.position;
+        //    float cooldownTime = 1 / shootRate;
+        //    var cooldown = new WaitForSeconds(cooldownTime);
+        //    var cooldownOnAnalyze = new WaitForSeconds(cooldownTime / 5);
+        //    FindTarget();
+
+        //    while (ballCount > 0)
+        //    {
+        //        while ((targetPoints[targetBlockColor].Count > 0 || targetPoints[BlockColor.Pig].Count > 0) && ballCount > 0)
+        //        {
+        //            if (shotBlocks.Count > 0)
+        //                AnalyzeShotBlocks();
+
+        //            if (shotBlocks.Count >= ballCount)
+        //            {
+        //                yield return cooldownOnAnalyze;
+        //            }
+        //            else if (FindTarget())
+        //            {
+        //                yield return IEShootBall(cooldownTime);
+        //            }
+        //            else
+        //            {
+        //                int retries = 0;
+        //                while (!FindTarget() && retries < 4)
+        //                {
+        //                    yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
+        //                    lastTargetPoition.x *= -1;
+        //                    retries++;
+        //                }
+
+        //                if (retries >= 4) break;
+        //                if (FindTarget()) yield return IEShootBall(cooldownTime);
+        //            }
+        //        }
+
+        //        if (ballCount > 0)
+        //        {
+        //            targetBlock = null;
+        //            currentState = TowerState.Polling;
+        //        }
+        //        else
+        //        {
+        //            // later move this white flash to the point where the ball is shot.
+        //            StartCoroutine(FadeWhiteMaterial(0.4f));
+        //        }
+        //        //TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
+        //        yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
+        //        lastTargetPoition.x *= -1;
+        //        yield return cooldown;
+        //    }
+        //    shootPoll = null;
+        //    HandleShootingCompletion();
+        //}
 
         // Find valid target block for shooting, prioritizing piggy blocks
         private bool FindTarget()
@@ -402,10 +454,9 @@ namespace HappyLemonGames.Blast
 
             Ball newBall = BallPool.Instance.GetBall();
             newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor);
-
             shootSmoke.Emit(1);
             transform.Rotate(new Vector3(-5, 0, 0));
-            transform.localPosition += -recoil * transform.forward;
+            transform.localPosition += - recoil * transform.forward * 0.0001f;
             transform.DOMove(shootingPosition, cooldownTime * 0.25f);
 
             if (!(shotBlocks.Contains(targetBlock) || isTargetPiggyBlock))
