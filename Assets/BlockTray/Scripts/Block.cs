@@ -14,6 +14,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] protected AudioClip blockbreakClip;
 
         private FeedingBlockInfo _assignedinfo;
+        private Func<float, bool> _onBlockMarkRef;
         private Func<FeedingBlockInfo, bool> _onBlockBreakRef;
         protected bool isBreakable = false;
         private float stackPosY = 0;
@@ -83,10 +84,11 @@ namespace HappyLemonGames.Blast
 
         // Configures block with material, data, and break callback
         public virtual void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY,
-            Func<FeedingBlockInfo, bool> onBlockBreak, bool isBreakable = false)
+            Func<float, bool> onBlockMark, Func<FeedingBlockInfo, bool> onBlockBreak, bool isBreakable = false)
         {
             meshRenderer.sharedMaterial = colorMaterial;
             _assignedinfo = assignedInfo;
+            _onBlockMarkRef = onBlockMark;
             _onBlockBreakRef = onBlockBreak;
             this.isBreakable = isBreakable;
             boxCollider.enabled = true;
@@ -104,7 +106,8 @@ namespace HappyLemonGames.Blast
             if (isBreakable)
             {
                 isBreakable = false;
-                if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
+                _onBlockMarkRef?.Invoke(stackPosY);
+                //if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
             }
         }
         // Breaks block with visual/audio effects if color matches

@@ -321,7 +321,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 690684320}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1 &39442452
 GameObject:
   m_ObjectHideFlags: 0
@@ -373,7 +373,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 2063156362}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &41053074
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2963,7 +2963,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1120102636}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &504533540
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5024,7 +5024,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1796494917}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &883481687
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6223,7 +6223,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 952895853}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &1081806797
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6421,7 +6421,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1017859429}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &1109075715
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7135,7 +7135,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1185663171}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &1243886910
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10987,7 +10987,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1349618434}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &1812496294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11266,7 +11266,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 439353221}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &1838895149
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12952,7 +12952,7 @@ MonoBehaviour:
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 209720278}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 5
+  slideSpeed: 3.5
 --- !u!1001 &2088136495
 PrefabInstance:
   m_ObjectHideFlags: 0
