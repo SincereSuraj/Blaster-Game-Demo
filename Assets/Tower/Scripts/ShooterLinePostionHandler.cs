@@ -12,10 +12,24 @@ namespace HappyLemonGames.Blast
         // Sets up grid positions and initializes platform availability
         public override int SetupGridForCount(int gridX, int elementCount)
         {
-            base.SetupGridForCount(gridX, elementCount);
-            ShooterPlatformAvailability = activePlatform.ToDictionary(platform => platform.position, platform => true);
+            this.gridX = gridX;
 
-            // Store positions in the order they appear in the grid
+            float totalWidth = gridX * spacingX;
+            startX = spacingX / 2f - totalWidth / 2f;
+
+            int i = 0;
+            int count = Mathf.Min(elementCount, basePlatforms.Count);
+            for (; i < count; i++)
+            {
+                basePlatforms[i].gameObject.SetActive(true);
+                activePlatform.Add(basePlatforms[i]);
+            }
+            for (; i < basePlatforms.Count; i++)
+            {
+                basePlatforms[i].gameObject.SetActive(false);
+            }
+
+            ShooterPlatformAvailability = activePlatform.OrderBy(grid => grid.position.x).ToDictionary(platform => platform.position, platform => true);
             platformPositionsInOrder = activePlatform.Select(platform => platform.position).ToList();
 
             return 1;

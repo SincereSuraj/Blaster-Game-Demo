@@ -126,7 +126,7 @@ namespace HappyLemonGames.Blast
             ballCount = towerInfo.ballCount;
             ballCountForUI = ballCount;
             ballCountText.text = ballCountForUI.ToString();
-            ballCountText.color = new Color(1, 1, 1, 0.5f);
+            ballCountText.color = new Color(1, 1, 1, 0.2f);
 
             if (currentState.Equals(TowerState.Ready))
             {
@@ -649,6 +649,8 @@ namespace HappyLemonGames.Blast
                 else
                     selectionSuccess = TowerContoller.Instance.TowerSelected(columnIndex, posIndex);
 
+                transform.DOScale(new Vector3(1.3f,0.8f,1), 0.1f).OnComplete(() => transform.DOScale(Vector3.one, 0.1f));
+
                 if (selectionSuccess)
                 {
                     currentState = TowerState.Selected;
@@ -657,7 +659,6 @@ namespace HappyLemonGames.Blast
 
                 // Selection failed - provide feedback
                 Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
-                transform.DOScale(1.1f, 0.4f).OnComplete(() => transform.DOScale(1, 0.2f));
                 currentState = TowerState.Ready;
             }
         }

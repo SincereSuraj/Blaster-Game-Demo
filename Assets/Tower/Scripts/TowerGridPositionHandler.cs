@@ -8,14 +8,14 @@ namespace HappyLemonGames.Blast
     {
         [Header("Grid Setup")]
         [SerializeField] protected float spacingX = 2f;
-        [SerializeField] private float spacingZ = 2f;
 
         [Header("Preview")]
-        [SerializeField] private List<Transform> basePlatforms = new List<Transform>();
+        [SerializeField] protected List<Transform> basePlatforms = new List<Transform>();
 
+        private float[] spacingZ = { 0, 1.14f, 0.88f, 0.88f };
         protected List<Transform> activePlatform = new List<Transform>();
         protected int gridX = 1;
-        private float startX = 0f;
+        protected float startX = 0f;
 
         // Sets up grid layout based on specified dimensions and element count
         public virtual int SetupGridForCount(int gridX, int elementCount)
@@ -42,12 +42,18 @@ namespace HappyLemonGames.Blast
         }
 
         // Calculates world position for platform based on grid index
-        private Vector3 CalculatePositionForPlatforms(int index)
+        protected Vector3 CalculatePositionForPlatforms(int index)
         {
             int row = index / gridX;
             int column = index % gridX;
 
-            Vector3 localPos = new Vector3(startX + column * spacingX, 0f, -row * spacingZ);
+            float rowSpace = 0;
+            for (int i = 0; i <= row; i++)
+            {
+                rowSpace += spacingZ[i];
+            }
+
+            Vector3 localPos = new Vector3(startX + column * spacingX, 0f, -rowSpace);
             return transform.TransformPoint(localPos);
         }
 
@@ -85,7 +91,7 @@ namespace HappyLemonGames.Blast
         //Checks if there are 2 spaces
         public virtual bool HasSpotForTowerPair()
         {
-        // Optional override in derived classes
+            // Optional override in derived classes
             return false;
         }
         //returns 2 consecutivePositions or empty

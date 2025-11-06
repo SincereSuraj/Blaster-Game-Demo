@@ -507,7 +507,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TowerGridPositionHandler
   spacingX: 0.85
-  spacingZ: 1.6
   basePlatforms:
   - {fileID: 25699056}
   - {fileID: 1521019737}
@@ -1346,9 +1345,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShootingSpot (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 1303796098874879388, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 0.85
       objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5577,7 +5580,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1007643252
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5610,14 +5613,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.5882353}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.44705883}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c24b4f8e92bef4a4dbe4f3b282db4e23, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cfc56025efc200648947b86adbd92070, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -7658,9 +7661,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShootingSpot (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 1303796098874879388, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -1.7
       objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.y
@@ -7927,6 +7934,10 @@ PrefabInstance:
     - target: {fileID: 1303796098874879388, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_Name
       value: ShootingSpot (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1303796098874879388, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8707,9 +8718,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShootingSpot (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 1303796098874879388, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0.85
       objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.y
@@ -9010,7 +9025,7 @@ Transform:
   m_GameObject: {fileID: 1519258891}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.12}
+  m_LocalPosition: {x: 0, y: 0, z: -0.185}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -9034,7 +9049,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShooterLinePostionHandler
   spacingX: 0.85
-  spacingZ: 1
   basePlatforms:
   - {fileID: 1455154252}
   - {fileID: 149241219}
@@ -13607,9 +13621,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: ShootingSpot (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 1303796098874879388, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 1.7
       objectReference: {fileID: 0}
     - target: {fileID: 9077509538411032735, guid: 55a0838c12c5f2249bec2d68dbdefcde, type: 3}
       propertyPath: m_LocalPosition.y
