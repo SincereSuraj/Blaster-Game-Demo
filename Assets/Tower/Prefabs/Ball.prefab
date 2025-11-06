@@ -311,11 +311,11 @@ TrailRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Time: 0.06
+  m_Time: 0.05
   m_PreviewTimeScale: 1
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 0.26
+    widthMultiplier: 0.28
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -342,9 +342,9 @@ TrailRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 1, b: 1, a: 0.7294118}
-      key1: {r: 1, g: 1, b: 1, a: 0.7294118}
-      key2: {r: 0, g: 0, b: 0, a: 0}
+      key0: {r: 1, g: 1, b: 1, a: 0.90588236}
+      key1: {r: 1, g: 1, b: 1, a: 0.8923876}
+      key2: {r: 0, g: 0, b: 0, a: 0.5647059}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
       key5: {r: 0, g: 0, b: 0, a: 0}
@@ -359,9 +359,9 @@ TrailRenderer:
       ctime6: 0
       ctime7: 0
       atime0: 0
-      atime1: 31295
-      atime2: 59092
-      atime3: 0
+      atime1: 29822
+      atime2: 44733
+      atime3: 59092
       atime4: 0
       atime5: 0
       atime6: 0
@@ -369,7 +369,7 @@ TrailRenderer:
       m_Mode: 0
       m_ColorSpace: 0
       m_NumColorKeys: 2
-      m_NumAlphaKeys: 3
+      m_NumAlphaKeys: 4
     numCornerVertices: 0
     numCapVertices: 0
     alignment: 0
@@ -394,5 +394,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5d403a5baa9d8946a72351e070500c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ball
-  speed: 8
+  speed: 9.5
   rb: {fileID: 8544062729006454154}

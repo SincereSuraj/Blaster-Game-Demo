@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace HappyLemonGames.Blast
@@ -10,6 +11,8 @@ namespace HappyLemonGames.Blast
     {
         [Header("Layout Settings")]
         [SerializeField] private int rowCount = 10;
+        [SerializeField] private float idleToSlidingDelay = 0.2f;
+        [SerializeField] private float slideSpeed = 8f;
 
         [Header("Block Arrangement")]
         [SerializeField] private float bottomBlockPosY = -0.1f;
@@ -29,7 +32,6 @@ namespace HappyLemonGames.Blast
         private Queue<Vector3> slideTargets = new Queue<Vector3>();
         private Coroutine slideRoutine;
         public event Action<float> OnSlideDeltaZ;
-        [SerializeField] float slideSpeed = 8f;
 
         private VertStack targetingStack => blockStacks.ContainsKey(currentBreakIndex) ? blockStacks[currentBreakIndex] : null;
 
@@ -46,7 +48,8 @@ namespace HappyLemonGames.Blast
             ClearExistingBlocks();
             nextStartingPos = slidingColumnParent.localPosition;
             float startY = bottomBlockPosY;
-            int stackCounter = 0;
+            int stackCounter = columnData[currentFillIndex].blockCount - 1;
+
 
             blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
 
@@ -57,15 +60,15 @@ namespace HappyLemonGames.Blast
                 Block block = CreateNewBlock(posY, columnData[currentFillIndex].color);
                 var feederInfo = new FeedingBlockInfo(columnData[currentFillIndex].color, block);
                 bool makeBreakable = currentFillIndex == 0 && stackCounter >= columnData[currentFillIndex].blockCount - 1;
-                block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockBreak, makeBreakable);
-                blockStacks[currentFillIndex].blocks.Push(feederInfo);
+                block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockMark, OnBlockBreak, makeBreakable);
+                blockStacks[currentFillIndex].Add(feederInfo);
 
-                if (stackCounter < columnData[currentFillIndex].blockCount - 1)
-                    stackCounter++;
+                if (stackCounter > 0)
+                    stackCounter--;
                 else
                 {
-                    stackCounter = 0;
                     currentFillIndex++;
+                    stackCounter = columnData[currentFillIndex].blockCount - 1;
                     if (!blockStacks.ContainsKey(currentFillIndex))
                         blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
                 }
@@ -78,23 +81,24 @@ namespace HappyLemonGames.Blast
                 float posY = startY + (stackCounter * blockVerticalSpacing);
                 var block = CreateNewBlock(posY, columnData[currentFillIndex].color);
                 var feederInfo = new FeedingBlockInfo(columnData[currentFillIndex].color, block);
-                block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockBreak);
-                blockStacks[currentFillIndex].blocks.Push(feederInfo);
+                block.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[currentFillIndex].color), feederInfo, posY, OnBlockMark, OnBlockBreak);
+                blockStacks[currentFillIndex].Add(feederInfo);
 
-                if (stackCounter < columnData[currentFillIndex].blockCount - 1)
-                    stackCounter++;
+                if (stackCounter > 0)
+                    stackCounter--;
                 else
                 {
-                    stackCounter = 0;
                     currentFillIndex++;
+                    stackCounter = columnData[currentFillIndex].blockCount - 1;
                     if (!blockStacks.ContainsKey(currentFillIndex))
                         blockStacks.Add(currentFillIndex, new VertStack(currentFillIndex));
                 }
             }
 
-            AddNewRowAtTop();
-            AddNewRowAtTop();
-            StartCoroutine(IEPollTargetForTowers());
+            if (currentFillIndex < columnData.Count - 1) AddNewRowAtTop();
+            if (currentFillIndex < columnData.Count - 1) AddNewRowAtTop();
+
+            //StartCoroutine(IEPollTargetForTowers());
         }
 
         // Creates and positions new block in column
@@ -107,37 +111,45 @@ namespace HappyLemonGames.Blast
             block.transform.localRotation = Quaternion.identity;
             return block;
         }
+        //Handle Block mark and make next block breakable
+        private bool OnBlockMark(float posY)
+        {
+            int stackCounter = Mathf.RoundToInt((posY - bottomBlockPosY) / blockVerticalSpacing);
+            int stackIndex = targetingStack.Count - stackCounter;       // 1 to convert count into index, 1 to decrease index and get next : cancel out
+            targetingStack.GetFromIndex(stackIndex)?.block.CanBreakNow();
+            return true;
+        }
 
-        // Handles block break validation and column progression
+        // Handles block break column sliding
         private bool OnBlockBreak(FeedingBlockInfo brokenStackInfo)
         {
             if (targetingStack.Top != brokenStackInfo)
             {
-                Debug.LogWarning("Block break sequence mismatch!");
+                Debug.LogWarning("Block break sequence mismatch!",brokenStackInfo.block.gameObject);
                 return false;
             }
+            targetingStack.Remove();
 
-            targetingStack.blocks.Pop();
-
-            if (targetingStack.blocks.Count <= 0)
+            if (targetingStack.Count <= 0)
             {
                 blockStacks.Remove(currentBreakIndex++);
                 if (currentFillIndex < columnData.Count - 1)
                     AddNewRowAtTop();
 
+
+                if (targetingStack?.Count > 0)
+                {
+                    targetingStack.Top?.block.CanBreakNow();
+                    foreach (var feedingData in targetingStack.GetList())
+                    {
+                        Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
+                    }
+                }
+
                 nextStartingPos.z -= blockGapZ;
                 slideTargets.Enqueue(nextStartingPos);
                 if (slideRoutine == null)
-                    StartCoroutine(IESlideColumn());
-            }
-
-            if (targetingStack?.blocks.Count > 0)
-            {
-                targetingStack.Top.block.CanBreakNow();
-                foreach (var feedingData in targetingStack.blocks)
-                {
-                    Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
-                }
+                    slideRoutine = StartCoroutine(IESlideColumn());
             }
             return true;
         }
@@ -145,7 +157,7 @@ namespace HappyLemonGames.Blast
         // Animates column sliding movement with easing
         IEnumerator IESlideColumn()
         {
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(idleToSlidingDelay);
             Vector3 previousPos = slidingColumnParent.localPosition;
 
             while (slideTargets.Count > 0)
@@ -188,7 +200,7 @@ namespace HappyLemonGames.Blast
             {
                 if (targetingStack != null)
                 {
-                    foreach (var feedingData in targetingStack.blocks)
+                    foreach (var feedingData in targetingStack.GetList())
                         Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
                 }
                 yield return pollingTimer;
@@ -199,8 +211,8 @@ namespace HappyLemonGames.Blast
         private void AddNewRowAtTop()
         {
             float startY = bottomBlockPosY;
-            int stackCounter = 0;
             int newRowIndex = currentFillIndex++;
+            int stackCounter = columnData[newRowIndex].blockCount - 1;
 
             if (columnData[newRowIndex].color.Equals(BlockColor.Unassigned)) return;
 
@@ -209,7 +221,7 @@ namespace HappyLemonGames.Blast
 
             var newVertStack = blockStacks[newRowIndex];
 
-            while (stackCounter < columnData[newRowIndex].blockCount)
+            while (stackCounter >= 0)
             {
                 var blockGO = columnData[newRowIndex].color.Equals(BlockColor.Pig) ? BlockPool.Instance.GetPiggyBlock() : BlockPool.Instance.GetBlock();
                 blockGO.transform.SetParent(slidingColumnParent, false);
@@ -219,9 +231,9 @@ namespace HappyLemonGames.Blast
                 blockGO.transform.localPosition = new Vector3(0f, 0f, posZ);
 
                 var feederInfo = new FeedingBlockInfo(columnData[newRowIndex].color, blockGO);
-                blockGO.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[newRowIndex].color), feederInfo, posY, OnBlockBreak);
-                newVertStack.blocks.Push(feederInfo);
-                stackCounter++;
+                blockGO.SetBlockConfig(colorMaterialRef.GetMaterial(columnData[newRowIndex].color), feederInfo, posY, OnBlockMark, OnBlockBreak);
+                newVertStack.Add(feederInfo);
+                stackCounter--;
             }
         }
 
@@ -231,8 +243,8 @@ namespace HappyLemonGames.Blast
             foreach (var kvp in blockStacks)
             {
                 var rowStack = kvp.Value;
-                while (rowStack.blocks.Count > 0)
-                    rowStack.blocks.Pop().block?.GoBackToPool();
+                while (rowStack.Count > 0)
+                    rowStack.Remove().block?.GoBackToPool();
             }
             blockStacks.Clear();
             currentFillIndex = 0;
@@ -244,10 +256,15 @@ namespace HappyLemonGames.Blast
     public class VertStack
     {
         public int rowIndex;
-        public Stack<FeedingBlockInfo> blocks = new Stack<FeedingBlockInfo>();
-        public FeedingBlockInfo Top => blocks.Count > 0 ? blocks.Peek() : null;
-
+        private Queue<FeedingBlockInfo> blocks = new Queue<FeedingBlockInfo>();
         public VertStack(int index) => rowIndex = index;
+        public FeedingBlockInfo Top => Count > 0 ? blocks.Peek() : null;
+        public int Count => blocks.Count;
+
+        public void Add(FeedingBlockInfo block) => blocks.Enqueue(block);
+        public FeedingBlockInfo Remove() => blocks.Dequeue();
+        public FeedingBlockInfo GetFromIndex(int index) => Count > index ? blocks.ElementAt(index) : null;
+        public List<FeedingBlockInfo> GetList() => blocks.ToList();
     }
 
     // Stores block color and reference data

@@ -14,6 +14,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] protected AudioClip blockbreakClip;
 
         private FeedingBlockInfo _assignedinfo;
+        private Func<float, bool> _onBlockMarkRef;
         private Func<FeedingBlockInfo, bool> _onBlockBreakRef;
         protected bool isBreakable = false;
         private float stackPosY = 0;
@@ -83,10 +84,11 @@ namespace HappyLemonGames.Blast
 
         // Configures block with material, data, and break callback
         public virtual void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY,
-            Func<FeedingBlockInfo, bool> onBlockBreak, bool isBreakable = false)
+            Func<float, bool> onBlockMark, Func<FeedingBlockInfo, bool> onBlockBreak, bool isBreakable = false)
         {
             meshRenderer.sharedMaterial = colorMaterial;
             _assignedinfo = assignedInfo;
+            _onBlockMarkRef = onBlockMark;
             _onBlockBreakRef = onBlockBreak;
             this.isBreakable = isBreakable;
             boxCollider.enabled = true;
@@ -97,6 +99,22 @@ namespace HappyLemonGames.Blast
             gameObject.SetActive(true);
         }
 
+
+        // Temporarily marks block as non-breakable (fail-safe)
+        public virtual void MarkTarget()
+        {
+            if (isBreakable)
+            {
+                isBreakable = false;
+                StartCoroutine(IEMarkedCallback());
+                //if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
+            }
+        }
+        private IEnumerator IEMarkedCallback()
+        {
+            yield return new WaitForSeconds(0.02f); // this time should be less than the firing cooldown
+            _onBlockMarkRef?.Invoke(stackPosY);
+        }
         // Breaks block with visual/audio effects if color matches
         public virtual void BreakBlock(BlockColor color)
         {
@@ -133,16 +151,6 @@ namespace HappyLemonGames.Blast
                 .OnComplete(() => isAnimatingPush = false));
         }
 
-        // Temporarily marks block as non-breakable (fail-safe)
-        public virtual void MarkTarget()
-        {
-            if (isBreakable)
-            {
-                isBreakable = false;
-                if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
-            }
-        }
-
         // Restores breakable state after temporary mark
         private IEnumerator RevokeTarget()
         {
@@ -150,6 +158,13 @@ namespace HappyLemonGames.Blast
             isBreakable = true;
         }
 
+        private void OnTriggerEnter(Collider other)
+        {
+            if (other.CompareTag("Roof"))
+            {
+                transform.localPosition = new Vector3(transform.localPosition.x, 0, transform.localPosition.z);
+            }
+        }
         private void OnTriggerExit(Collider other)
         {
             if (other.CompareTag("Roof"))
@@ -172,6 +187,8 @@ namespace HappyLemonGames.Blast
             _onBlockBreakRef = null;
             meshRenderer.sharedMaterial = null;
             transform.localPosition = new Vector3(0, -20, 300);
+            DOTween.Kill(gameObject);
+            DOTween.ClearCachedTweens();
             gameObject.SetActive(false);
         }
 

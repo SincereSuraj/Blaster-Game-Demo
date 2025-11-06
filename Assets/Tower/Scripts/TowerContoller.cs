@@ -391,6 +391,7 @@ namespace HappyLemonGames.Blast
         Ready,      // At front of line, ready for selection
         Selected,   // Chosen by player, moving toward the attack platform
         Active,     // Placed and will shoot if targets are visible
+        Shooting,   // Has marked a block and will Shoot after looking at target
         Polling     // Searching for targets
     }
 }
