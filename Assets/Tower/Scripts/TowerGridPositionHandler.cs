@@ -48,7 +48,8 @@ namespace HappyLemonGames.Blast
             int column = index % gridX;
 
             float rowSpace = 0;
-            for (int i = 0; i <= row; i++)
+            int count = Mathf.Min(row, spacingZ.Length-1);
+            for (int i = 0; i <= count; i++)
             {
                 rowSpace += spacingZ[i];
             }

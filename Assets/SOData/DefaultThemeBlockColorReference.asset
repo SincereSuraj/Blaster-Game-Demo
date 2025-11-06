@@ -15,31 +15,31 @@ MonoBehaviour:
   colors:
   - color: 2
     material: {fileID: 2100000, guid: 3f009c26ee9f91b4eac678798a40d525, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: c806d4aeadf757d4d97a5160cafcab28, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: 3f009c26ee9f91b4eac678798a40d525, type: 2}
   - color: 3
     material: {fileID: 2100000, guid: b54b93cf7936324459922b49af36c2d9, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: a1de68e23787df84f8c829d0a55007c0, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: b54b93cf7936324459922b49af36c2d9, type: 2}
   - color: 7
     material: {fileID: 2100000, guid: 0bab9af34fa00f64faa6b0e0e4cc252e, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: 1724f55707ca4f24494f2c75a7c16458, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: 0bab9af34fa00f64faa6b0e0e4cc252e, type: 2}
   - color: 6
     material: {fileID: 2100000, guid: 2983452db8ea1e94990494d0630650f2, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: db11a157efdba9b43bac2d9dbe445756, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: 2983452db8ea1e94990494d0630650f2, type: 2}
   - color: 5
     material: {fileID: 2100000, guid: 0243ed7f9c621b84d9f4faf7cb483b01, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: aacf21ff6f4847242ac54c3bf586a276, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: 0243ed7f9c621b84d9f4faf7cb483b01, type: 2}
   - color: 1
     material: {fileID: 2100000, guid: c9cfb5804819ea5458159dcdc2d6c342, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: 1df56f7b3a0159f4c860323d4997bce3, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: c9cfb5804819ea5458159dcdc2d6c342, type: 2}
   - color: 8
     material: {fileID: 2100000, guid: 02741abc9ed38b5479ba3a52cdc4d03d, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: 1440a97f1756ed840813148ec0ee1dbe, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: 02741abc9ed38b5479ba3a52cdc4d03d, type: 2}
   - color: 0
     material: {fileID: 2100000, guid: a26fc9ae0be943142b3b4f5821e0e0d2, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: 74954fcf19412da47a031ff369dd6593, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: a26fc9ae0be943142b3b4f5821e0e0d2, type: 2}
   - color: 4
     material: {fileID: 2100000, guid: c9949da7438d98046b9fd293d5147fdb, type: 2}
-    outlineMaterial: {fileID: 2100000, guid: 471f24cfae6efbb428d2c970d85544db, type: 2}
+    outlineMaterial: {fileID: 2100000, guid: c9949da7438d98046b9fd293d5147fdb, type: 2}
   - color: 9
     material: {fileID: 2100000, guid: 9d7fd2573e01f774b92fb8a4ff5280a7, type: 2}
     outlineMaterial: {fileID: 2100000, guid: 9d7fd2573e01f774b92fb8a4ff5280a7, type: 2}

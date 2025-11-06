@@ -296,7 +296,7 @@ namespace HappyLemonGames.Blast
                 else
                 {
                     // later move this white flash to the point where the ball is shot.
-                    StartCoroutine(FadeWhiteMaterial(0.6f));
+                    StartCoroutine(FadeWhiteMaterial(0.4f));
                 }
                 //TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
                 yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
