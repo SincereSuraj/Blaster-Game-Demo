@@ -28,7 +28,6 @@ namespace HappyLemonGames.Blast
 
         [Header("Stats")]
         public float moveSpeed = 5f;
-        public float rotationRate = 30f;
         public float shootRate = 3f;
         public float waveSpeed = 0.1f;
         public float merge3Yoffset = 0.9f;
@@ -359,13 +358,17 @@ namespace HappyLemonGames.Blast
                 if (targetBlock != null)
                 {
                     lastTargetPoition = targetBlock.transform.position;
+                    lastTargetPoition.y = 0;
                     currentState = TowerState.Active;
                 }
                 else if (targetBlockSortedList.Count > 0)
                 {
                     targetBlock = targetBlockSortedList[0];
-                    if (canRemoveElementRightAway) targetPoints[targetBlockColor].Remove(targetBlock);
+                    if (canRemoveElementRightAway)
+                    {
 
+                        targetPoints[targetBlockColor].Remove(targetBlock);
+                    }
                     if (!(targetBlock.BlockColor.Equals(targetBlockColor) || targetBlock.BlockColor.Equals(BlockColor.Pig)))
                     {
                         targetBlock = null;
@@ -390,6 +393,7 @@ namespace HappyLemonGames.Blast
         // Shoot a ball at target with visual effects and recoil
         private IEnumerator IEShootBall(float cooldownTime)
         {
+            currentState = TowerState.Shooting;
             targetBlock.MarkTarget();
             Vector3 lookAtPos = targetBlock.transform.position;
             lookAtPos.y = transform.position.y;
@@ -411,6 +415,7 @@ namespace HappyLemonGames.Blast
                 ballCountText.text = ballCountForUI.ToString();
                 shotBlocks.Add(targetBlock);
             }
+            currentState = TowerState.Active;
 
             targetBlock = null;
             yield return new WaitForSeconds(cooldownTime * 0.45f);
@@ -420,6 +425,16 @@ namespace HappyLemonGames.Blast
         // Merge three towers with animation and state updates
         public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount, int newBallCountForUI, List<Block> shotBlocks = null)
         {
+            StartCoroutine(IEMergeBlocks(mergePosition, resetAfterMerge, newBallCount, newBallCountForUI));
+        }
+
+        // Animate tower merging process
+        private IEnumerator IEMergeBlocks(Vector3 mergePosition, bool resetAfterMerge, int newBallCount, int newBallCoutForUI)
+        {
+            float mergeRequestedTime = Time.time;
+            yield return new WaitUntil(() => currentState.Equals(TowerState.Active) || currentState.Equals(TowerState.Polling));
+            float elapsedTime = Time.time - mergeRequestedTime;
+
             currentState = TowerState.InLine;
             if (shootPoll != null)
             {
@@ -429,17 +444,12 @@ namespace HappyLemonGames.Blast
             DOTween.Kill(gameObject);
             transform.rotation = Quaternion.identity;
             willResetAfterMerge = resetAfterMerge;
+            if (!resetAfterMerge) shotBlocks.AddRange(shotBlocks);
 
-            if (!resetAfterMerge) this.shotBlocks.AddRange(shotBlocks);
 
-            StartCoroutine(IEMergeBlocks(mergePosition, newBallCount, newBallCountForUI));
-        }
-
-        // Animate tower merging process
-        private IEnumerator IEMergeBlocks(Vector3 mergePosition, int newBallCount, int newBallCoutForUI)
-        {
             mergePosition.y += merge3Yoffset;
-            transform.DOMoveY(transform.position.y + merge3Yoffset, 0.3f);
+            elapsedTime = Mathf.Min(elapsedTime, 0.3f); //just to be safe
+            transform.DOMoveY(transform.position.y + merge3Yoffset, 0.3f - elapsedTime);
             yield return new WaitForSeconds(0.3f);
             transform.DOMove(mergePosition, 0.2f).SetEase(Ease.InCubic);
             yield return new WaitForSeconds(0.2f);
@@ -649,7 +659,7 @@ namespace HappyLemonGames.Blast
                 else
                     selectionSuccess = TowerContoller.Instance.TowerSelected(columnIndex, posIndex);
 
-                transform.DOScale(new Vector3(1.3f,0.8f,1), 0.1f).OnComplete(() => transform.DOScale(Vector3.one, 0.1f));
+                transform.DOScale(new Vector3(1.3f, 0.8f, 1), 0.1f).OnComplete(() => transform.DOScale(Vector3.one, 0.1f));
 
                 if (selectionSuccess)
                 {

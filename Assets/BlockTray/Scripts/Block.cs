@@ -97,6 +97,16 @@ namespace HappyLemonGames.Blast
             gameObject.SetActive(true);
         }
 
+
+        // Temporarily marks block as non-breakable (fail-safe)
+        public virtual void MarkTarget()
+        {
+            if (isBreakable)
+            {
+                isBreakable = false;
+                if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
+            }
+        }
         // Breaks block with visual/audio effects if color matches
         public virtual void BreakBlock(BlockColor color)
         {
@@ -133,16 +143,6 @@ namespace HappyLemonGames.Blast
                 .OnComplete(() => isAnimatingPush = false));
         }
 
-        // Temporarily marks block as non-breakable (fail-safe)
-        public virtual void MarkTarget()
-        {
-            if (isBreakable)
-            {
-                isBreakable = false;
-                if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
-            }
-        }
-
         // Restores breakable state after temporary mark
         private IEnumerator RevokeTarget()
         {
@@ -150,6 +150,13 @@ namespace HappyLemonGames.Blast
             isBreakable = true;
         }
 
+        private void OnTriggerEnter(Collider other)
+        {
+            if (other.CompareTag("Roof"))
+            {
+                transform.localPosition = new Vector3(transform.localPosition.x,0,transform.localPosition.z);
+            }
+        }
         private void OnTriggerExit(Collider other)
         {
             if (other.CompareTag("Roof"))
