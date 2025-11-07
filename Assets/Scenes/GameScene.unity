@@ -316,12 +316,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 690684320}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1 &39442452
 GameObject:
   m_ObjectHideFlags: 0
@@ -368,12 +369,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 2063156362}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &41053074
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2958,12 +2960,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1120102636}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &504533540
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3121,6 +3124,7 @@ GameObject:
   - component: {fileID: 526617068}
   - component: {fileID: 526617069}
   - component: {fileID: 526617070}
+  - component: {fileID: 526617071}
   m_Layer: 0
   m_Name: TowerRegion
   m_TagString: Untagged
@@ -3166,6 +3170,7 @@ MonoBehaviour:
   colorMaterialRef: {fileID: 11400000, guid: 9336ad776d1219b46a5baeffce2a219d, type: 2}
   _towerPairController: {fileID: 526617070}
   towerPool: {fileID: 828709895}
+  surpriseColorScroller: {fileID: 526617071}
   shooterGrid: {fileID: 1519258894}
   inlineGrid: {fileID: 44540337}
   atLeft: {fileID: 908325299}
@@ -3183,6 +3188,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HappyLemonGames.Blast.TowerPairController
   inLineGrid: {fileID: 44540337}
+--- !u!114 &526617071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 526617067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 718188e61c6d7da48aa845f156f32783, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlobalMaterialScroll
+  sharedMaterial: {fileID: 2100000, guid: 57398b3843c9cd44c945bbece485c3bd, type: 2}
+  speed: 0.01
 --- !u!1001 &526997244
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5019,12 +5038,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1796494917}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &883481687
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6218,12 +6238,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 952895853}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &1081806797
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6416,12 +6437,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1017859429}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &1109075715
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7130,12 +7152,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1185663171}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &1243886910
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10982,12 +11005,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 1349618434}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &1812496294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11261,12 +11285,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 439353221}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &1838895149
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -12947,12 +12972,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
+  idleToSlidingDelay: 0.2
+  slideSpeed: 2.6
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
   slidingColumnParent: {fileID: 209720278}
   colorMaterialRef: {fileID: 11400000, guid: 5e73129815761e544ad85f4c81f5156d, type: 2}
-  slideSpeed: 2.8
 --- !u!1001 &2088136495
 PrefabInstance:
   m_ObjectHideFlags: 0

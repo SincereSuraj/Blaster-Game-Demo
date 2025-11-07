@@ -15,12 +15,12 @@ namespace HappyLemonGames.Blast
     {
         // ===== SERIALIZED REFERENCES =====
         [Header("References")]
-        [SerializeField] private MeshRenderer meshRenderer;
+        [SerializeField] private MeshRenderer[] targetMeshRenderers;
         [SerializeField] private TMP_Text ballCountText;
         [SerializeField] private Transform shootPoint;
         [SerializeField] private TowerClickMessageForward clickBox;
         [SerializeField] private ParticleSystem shootSmoke;
-        [SerializeField] private GameObject surpriseColorCoverUp;
+        [SerializeField] private Material surpriseColorMaterial;
         [SerializeField] private MeshRenderer blinkerSurface;
 
         [Header("Audio Clip")]
@@ -129,20 +129,21 @@ namespace HappyLemonGames.Blast
 
             if (currentState.Equals(TowerState.Ready))
             {
-                meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
+                UpdateMeshMaterials(currentMaterialPair.outlineMaterial);
                 ballCountText.color = Color.white;
                 StartCoroutine(IESuttleWave());
             }
             else
             {
-                meshRenderer.sharedMaterial = assignedMat.material;
+                UpdateMeshMaterials(assignedMat.material);
             }
 
             isWaitingForPartner = false;
             isLinkedToAnotherTower = false;
             canRunAwayWithPartner = false;
 
-            surpriseColorCoverUp.SetActive(isSurpriseColor);
+            if (isSurpriseColor)
+                UpdateMeshMaterials(surpriseColorMaterial);
             ballCountText.gameObject.SetActive(!isSurpriseColor);
 
             indexData = new Vector2Int(posIndex - 1, columnIndex);
@@ -169,13 +170,11 @@ namespace HappyLemonGames.Blast
                 if (newPosIndex == 1 && currentState.Equals(TowerState.InLine))
                 {
                     if (isSurpriseColor)
-                    {
-                        surpriseColorCoverUp.SetActive(false);
                         ballCountText.gameObject.SetActive(true);
-                    }
+
                     currentState = TowerState.Ready;
-                    meshRenderer.sharedMaterial = currentMaterialPair.outlineMaterial;
                     ballCountText.color = Color.white;
+                    UpdateMeshMaterials(currentMaterialPair.outlineMaterial);
                     UpdateLinkMaterial();
                     StartCoroutine(IESuttleWave());
                 }
@@ -183,7 +182,6 @@ namespace HappyLemonGames.Blast
                 {
                     currentState = TowerState.Active;
                     TowerContoller.Instance.AddShootLineTowerState(this);
-                    UpdateLinkMaterial();
                     if (shootPoll == null)
                         shootPoll = StartCoroutine(IEShootingPoll());
                 }
@@ -220,7 +218,7 @@ namespace HappyLemonGames.Blast
             _animator.SetBool("walking", false);
             if (newPosIndex == 0)
             {
-                meshRenderer.sharedMaterial = currentMaterialPair.material;
+                UpdateMeshMaterials(currentMaterialPair.material);
                 UpdateLinkMaterial();
             }
 
@@ -298,65 +296,6 @@ namespace HappyLemonGames.Blast
             shootPoll = null;
             HandleShootingCompletion();
         }
-
-
-
-        //private IEnumerator IEShootingPoll()
-        //{
-        //    lastTargetPoition = transform.position;
-        //    float cooldownTime = 1 / shootRate;
-        //    var cooldown = new WaitForSeconds(cooldownTime);
-        //    var cooldownOnAnalyze = new WaitForSeconds(cooldownTime / 5);
-        //    FindTarget();
-
-        //    while (ballCount > 0)
-        //    {
-        //        while ((targetPoints[targetBlockColor].Count > 0 || targetPoints[BlockColor.Pig].Count > 0) && ballCount > 0)
-        //        {
-        //            if (shotBlocks.Count > 0)
-        //                AnalyzeShotBlocks();
-
-        //            if (shotBlocks.Count >= ballCount)
-        //            {
-        //                yield return cooldownOnAnalyze;
-        //            }
-        //            else if (FindTarget())
-        //            {
-        //                yield return IEShootBall(cooldownTime);
-        //            }
-        //            else
-        //            {
-        //                int retries = 0;
-        //                while (!FindTarget() && retries < 4)
-        //                {
-        //                    yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
-        //                    lastTargetPoition.x *= -1;
-        //                    retries++;
-        //                }
-
-        //                if (retries >= 4) break;
-        //                if (FindTarget()) yield return IEShootBall(cooldownTime);
-        //            }
-        //        }
-
-        //        if (ballCount > 0)
-        //        {
-        //            targetBlock = null;
-        //            currentState = TowerState.Polling;
-        //        }
-        //        else
-        //        {
-        //            // later move this white flash to the point where the ball is shot.
-        //            StartCoroutine(FadeWhiteMaterial(0.4f));
-        //        }
-        //        //TowerContoller.Instance.CheckMergeByColor(targetBlockColor);
-        //        yield return StartCoroutine(LookAtOverTime(transform, transform.position + Vector3.forward, cooldownTime));
-        //        lastTargetPoition.x *= -1;
-        //        yield return cooldown;
-        //    }
-        //    shootPoll = null;
-        //    HandleShootingCompletion();
-        //}
 
         // Find valid target block for shooting, prioritizing piggy blocks
         private bool FindTarget()
@@ -455,7 +394,7 @@ namespace HappyLemonGames.Blast
             Ball newBall = BallPool.Instance.GetBall();
             newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor);
             shootSmoke.Emit(1);
-            transform.localPosition += - recoil * transform.forward;
+            transform.localPosition += -recoil * transform.forward;
             transform.DOMove(shootingPosition, cooldownTime * 0.25f);
 
             if (!(shotBlocks.Contains(targetBlock) || isTargetPiggyBlock))
@@ -724,6 +663,16 @@ namespace HappyLemonGames.Blast
         }
 
         // ===== UTILITY METHODS =====
+
+        //Update material to reflect the state of tower
+        private void UpdateMeshMaterials(Material newMaterial)
+        {
+            foreach (var item in targetMeshRenderers)
+            {
+                item.sharedMaterial = newMaterial;
+            }
+        }
+
         // Add block to targeting system for specific color
         public static void AddNewBlockIntoTarget(BlockColor color, Block block)
         {

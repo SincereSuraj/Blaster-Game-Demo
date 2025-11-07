@@ -14,6 +14,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] private ColorMaterialReference colorMaterialRef;
         [SerializeField] private TowerPairController _towerPairController;
         [SerializeField] private TowerPool towerPool;
+        [SerializeField] private GlobalMaterialScroll surpriseColorScroller;
 
         [Header("Tower Grids")]
         [SerializeField] private TowerGridPositionHandler shooterGrid;
@@ -49,7 +50,7 @@ namespace HappyLemonGames.Blast
             shooterGridX = levelData.shooterLinePosCount;
             inlineGridX = levelData.inlineGridX;
             nextTowerGenId = 0;
-
+            DetectSurpriseColor();
             shooterGrid.SetupGridForCount(shooterGridX, shooterGridX);
             gridZ = Mathf.Min(inlineGrid.SetupGridForCount(inlineGridX, levelData.totalTowerCount), 3);
 
@@ -60,6 +61,27 @@ namespace HappyLemonGames.Blast
             }
 
             InitialFill();
+        }
+        // Detect Surprise color presence and remove global material scroll if not found.
+        private void DetectSurpriseColor()
+        {
+            bool hasSurpriseColor = false;
+            foreach (var towerRow in levelData.towerSequence)
+            {
+                foreach (var towerInfo in towerRow.towers)
+                {
+                    if (towerInfo.isSurpriseColor)
+                    {
+                        hasSurpriseColor = true;
+                        break;
+                    }
+                }
+                if (hasSurpriseColor)
+                    break;
+            }
+
+            if (!hasSurpriseColor)
+                Destroy(surpriseColorScroller);
         }
 
         // Fills initial tower layout from level data
