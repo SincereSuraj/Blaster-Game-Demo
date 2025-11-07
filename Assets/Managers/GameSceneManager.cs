@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -14,7 +13,6 @@ namespace HappyLemonGames.Blast
 
         [SerializeField] private GameObject loadingScreenCanvas;
         [SerializeField] private Slider loadingBar;
-        [SerializeField] private TMP_Text loadPercentage;
 
         private AsyncOperation gameSceneLoadOperation;
         public Action<string> onSceneLoadComplete;
@@ -38,13 +36,11 @@ namespace HappyLemonGames.Blast
             while (gameSceneLoadOperation.progress < 0.85f)
             {
                 loadingBar.value = gameSceneLoadOperation.progress;
-                loadPercentage.text = $"{gameSceneLoadOperation.progress * 100:00.00}%";
                 yield return null;
             }
 
             gameSceneLoadOperation.allowSceneActivation = true;
             loadingBar.value = 1;
-            loadPercentage.text = "100%";
             yield return new WaitForSeconds(1f);
 
             onSceneLoadComplete?.Invoke(GAME_SCENE_NAME);

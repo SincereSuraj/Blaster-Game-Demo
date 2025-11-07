@@ -1,5 +1,6 @@
 using GIE;
 using System.Collections;
+using System.Drawing;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -88,7 +89,7 @@ namespace HappyLemonGames.Blast
             totalNumberOfBlocks = TrayDataController.Instance.TotalNumberOfBlocks;
             numberofBlocksBroken = 0;
 
-            levelText.text = $"Level {currentLevel}";
+            levelText.text = $"Level <size=37px><voffset=-3px>{currentLevel}</voffset></size>";
             levelProgress.maxValue = totalNumberOfBlocks;
             levelProgress.minValue = 0;
             levelProgress.value = 0;
