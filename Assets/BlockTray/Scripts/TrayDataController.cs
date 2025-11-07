@@ -47,7 +47,7 @@ namespace HappyLemonGames.Blast
             {
                 Debug.Log("Game Won");
                 Instantiate(winConfetti, confettiPosition.position, Quaternion.identity);
-                onGameWon?.Invoke(currentLevel * 10);
+                onGameWon?.Invoke(10);      //Reward 10 coins in each level complete
             }
         }
 

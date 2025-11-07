@@ -10,6 +10,7 @@ namespace HappyLemonGames.Blast
     public class GameSceneManager : Singleton<GameSceneManager>
     {
         private const string GAME_SCENE_NAME = "GameScene";
+        private const string HARD_LEVEL_GAME_SCENE_NAME = "HardLevelGameScene";
 
         [SerializeField] private GameObject loadingScreenCanvas;
         [SerializeField] private Slider loadingBar;
@@ -24,7 +25,12 @@ namespace HappyLemonGames.Blast
             gameSceneLoadOperation.allowSceneActivation = false;
             StartCoroutine(IELoadingScreen());
         }
-
+        public void LoadHardLevelGameSceneAsync()
+        {
+            gameSceneLoadOperation = SceneManager.LoadSceneAsync(HARD_LEVEL_GAME_SCENE_NAME, LoadSceneMode.Single);
+            gameSceneLoadOperation.allowSceneActivation = false;
+            StartCoroutine(IELoadingScreen());
+        }
         // Manages loading screen display and progress updates
         private IEnumerator IELoadingScreen()
         {

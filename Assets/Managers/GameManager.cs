@@ -108,7 +108,7 @@ namespace HappyLemonGames.Blast
             bgMuted = PlayerPrefs.GetInt(BACKGROUP_MUSIC_MUTE_KEY, 0) == 1;
             hapticsEnabled = PlayerPrefs.GetInt(HAPTICS_ENABLED_KEY, 1) == 1;
 
-            GameSceneManager.Instance.LoadGameSceneAsync();
+            GameSceneSelect();
             Application.targetFrameRate = 60;
         }
 
@@ -122,11 +122,23 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        private void GameSceneSelect()
+        {
+            if (currentLevel % 10 == 9)
+            {
+                GameSceneManager.Instance.LoadHardLevelGameSceneAsync();
+            }
+            else
+            {
+                GameSceneManager.Instance.LoadGameSceneAsync();
+            }
+        }
+
         // Loads next level and saves progress
         public void LoadNextLevel(int completedLevel)
         {
             SaveLevelCompleteData();
-            GameSceneManager.Instance.LoadGameSceneAsync();
+            GameSceneSelect();
         }
 
         // Saves level completion data and updates feature progress
@@ -147,7 +159,7 @@ namespace HappyLemonGames.Blast
         public void LoadSameLevel(int level)
         {
             cacheCoin = 0;
-            GameSceneManager.Instance.LoadGameSceneAsync();
+            GameSceneSelect();
         }
 
         // Caches win coins for later saving

@@ -11,5 +11,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/GameScene.unity
     guid: d9d2adf74a593724ab6ef2d9321c76bc
+  - enabled: 1
+    path: Assets/Scenes/HardLevelGameScene.unity
+    guid: 2db0d4a603f71b141aab8a56ce15bf6b
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
