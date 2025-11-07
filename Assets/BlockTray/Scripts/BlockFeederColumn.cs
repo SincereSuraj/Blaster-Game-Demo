@@ -125,10 +125,11 @@ namespace HappyLemonGames.Blast
         {
             if (targetingStack.Top != brokenStackInfo)
             {
-                Debug.LogWarning("Block break sequence mismatch!",brokenStackInfo.block.gameObject);
+                // this problem might occure due to multiple towers, and ball speed: Hence handled.
+                Debug.LogWarning("Block break sequence mismatch!");
                 return false;
             }
-            targetingStack.Remove();
+            targetingStack.RemoveTop();
 
             if (targetingStack.Count <= 0)
             {
@@ -244,7 +245,7 @@ namespace HappyLemonGames.Blast
             {
                 var rowStack = kvp.Value;
                 while (rowStack.Count > 0)
-                    rowStack.Remove().block?.GoBackToPool();
+                    rowStack.RemoveTop().block?.GoBackToPool();
             }
             blockStacks.Clear();
             currentFillIndex = 0;
@@ -262,7 +263,7 @@ namespace HappyLemonGames.Blast
         public int Count => blocks.Count;
 
         public void Add(FeedingBlockInfo block) => blocks.Enqueue(block);
-        public FeedingBlockInfo Remove() => blocks.Dequeue();
+        public FeedingBlockInfo RemoveTop() => blocks.Dequeue();
         public FeedingBlockInfo GetFromIndex(int index) => Count > index ? blocks.ElementAt(index) : null;
         public List<FeedingBlockInfo> GetList() => blocks.ToList();
     }

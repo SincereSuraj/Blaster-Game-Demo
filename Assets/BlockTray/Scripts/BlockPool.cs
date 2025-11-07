@@ -55,7 +55,7 @@ namespace HappyLemonGames.Blast
         // Returns block to pool for future reuse
         public void ReturnBlock(Block block)
         {
-            block.transform.SetParent(transform);
+            block.transform.SetParent(transform,false);
             blockPool.Enqueue(block);
         }
     }

@@ -13,18 +13,19 @@ namespace HappyLemonGames.Blast
         private int actualHitcount = 0;
 
         // Handles piggy block break logic with hit counting and visual scaling
-        public override void BreakBlock(BlockColor color)
+        public override bool BreakBlock(BlockColor color)
         {
             actualHitcount++;
             transform.localScale += Vector3.one * scaleFactor;
             if (actualHitcount >= maxHitPoint)
             {
-                base.BreakBlock(BlockColor.Pig);
+                 return base.BreakBlock(BlockColor.Pig);
             }
             else
             {
                 AudioManager.Instance.PlaySFX(blockbreakClip);
             }
+            return true;
         }
 
         // Overrides scale animation to use direct pool return

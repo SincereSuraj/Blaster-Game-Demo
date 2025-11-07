@@ -31,7 +31,7 @@ namespace HappyLemonGames.Blast
         public float shootRate = 3f;
         public float waveSpeed = 0.1f;
         public float merge3Yoffset = 0.9f;
-        [Tooltip("Has divisor: 10000")]public float recoil = 5f;
+        public float recoil = 0.05f;
         public int linkSubdivisionCount = 5;
 
         // ===== PUBLIC PROPERTIES =====
@@ -287,7 +287,7 @@ namespace HappyLemonGames.Blast
                 else
                 {
                     // Flash effect when all balls are used
-                    StartCoroutine(FadeWhiteMaterial(0.4f));
+                    StartCoroutine(IEFadeWhiteMaterial(0.4f));
                 }
 
                 // Reset to default facing direction between cycles
@@ -455,8 +455,7 @@ namespace HappyLemonGames.Blast
             Ball newBall = BallPool.Instance.GetBall();
             newBall.Shoot(shootPoint.position, targetBlock, targetBlockColor);
             shootSmoke.Emit(1);
-            transform.Rotate(new Vector3(-5, 0, 0));
-            transform.localPosition += - recoil * transform.forward * 0.0001f;
+            transform.localPosition += - recoil * transform.forward;
             transform.DOMove(shootingPosition, cooldownTime * 0.25f);
 
             if (!(shotBlocks.Contains(targetBlock) || isTargetPiggyBlock))
@@ -733,7 +732,7 @@ namespace HappyLemonGames.Blast
         }
 
         //Blink the Tower Bright
-        private IEnumerator FadeWhiteMaterial(float fadeTime)
+        private IEnumerator IEFadeWhiteMaterial(float fadeTime)
         {
             if (whiteColorMat == null)
                 yield break;

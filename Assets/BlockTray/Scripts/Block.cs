@@ -116,7 +116,7 @@ namespace HappyLemonGames.Blast
             _onBlockMarkRef?.Invoke(stackPosY);
         }
         // Breaks block with visual/audio effects if color matches
-        public virtual void BreakBlock(BlockColor color)
+        public virtual bool BreakBlock(BlockColor color)
         {
             if (_onBlockBreakRef?.Invoke(_assignedinfo) == true && color.Equals(BlockColor))
             {
@@ -125,7 +125,9 @@ namespace HappyLemonGames.Blast
                 DOTween.Kill(gameObject);
                 TrayDataController.onBlockBroken?.Invoke(this);
                 StartCoroutine(IEScaleAnimateAndReturn());
+                return true;
             }
+            return false;
         }
 
         // Handles scale animation and pool return during break sequence
@@ -134,8 +136,18 @@ namespace HappyLemonGames.Blast
             isBreaking = true;
             GetComponent<Collider>().enabled = false;
             transform.SetParent(null);
-            transform.DOScale(0, 0.25f).SetEase(Ease.OutCirc);
-            yield return new WaitForSeconds(0.25f);
+            Vector3 positionSave = transform.position;
+            float scaleModifier = 1f;
+            yield return null;
+            scaleModifier -= Time.deltaTime * 3f;
+            transform.position = positionSave;
+            transform.localScale = scaleModifier * Vector3.one;
+            while (scaleModifier > 0f)
+            {
+                yield return null;
+                scaleModifier -= Time.deltaTime * 3f;
+                transform.localScale = scaleModifier * Vector3.one;
+            }
             GoBackToPool();
         }
 
@@ -186,7 +198,6 @@ namespace HappyLemonGames.Blast
             _assignedinfo = null;
             _onBlockBreakRef = null;
             meshRenderer.sharedMaterial = null;
-            transform.localPosition = new Vector3(0, -20, 300);
             DOTween.Kill(gameObject);
             DOTween.ClearCachedTweens();
             gameObject.SetActive(false);
