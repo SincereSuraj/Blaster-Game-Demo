@@ -8,7 +8,8 @@ public class GlobalMaterialScroll : MonoBehaviour
     public float MaxOffset = 0.5f;
     void Update()
     {
-        Vector2 offset = new Vector2((Time.time * speed) % MaxOffset, 0);
+        float offsetValue = (Time.time * speed) % MaxOffset;
+        Vector2 offset = new Vector2(offsetValue, MaxOffset - offsetValue);
         sharedMaterial.SetTextureOffset("_BaseMap", offset);
     }
 }
