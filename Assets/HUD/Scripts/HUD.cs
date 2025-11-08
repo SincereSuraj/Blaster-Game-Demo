@@ -1,4 +1,5 @@
 using GIE;
+using System;
 using System.Collections;
 using System.Drawing;
 using TMPro;
@@ -30,6 +31,9 @@ namespace HappyLemonGames.Blast
         [SerializeField] private GameObject piggyMarkerGroup;
         [SerializeField] private TMP_Text piggyBlockText;
         [SerializeField] private GameObject piggyClearedTick;
+
+        [Header("Powerup Bar")]
+        [SerializeField] private PowerupSelectUI[] powerups;
 
         [Header("Coin Bar")]
         [SerializeField] private Transform coinIcon;
@@ -77,11 +81,23 @@ namespace HappyLemonGames.Blast
             sfxToggle.handleRect.GetComponent<Button>().onClick.AddListener(SfxToggle);
             bgToggle.handleRect.GetComponent<Button>().onClick.AddListener(BgToggle);
             hapticsToggle.handleRect.GetComponent<Button>().onClick.AddListener(HapticsToggle);
-            
+
             coins = GameManager.Instance.Coins;
             coinValue.text = coins.ToString();
         }
-
+        private void checkPowerups()
+        {
+            foreach (PowerupSelectUI powerup in powerups)
+            {
+                bool state = currentLevel >= powerup.unlockLevel;
+                powerup.lockedButton.SetActive(!state);
+                powerup.unlockedButton.SetActive(state);
+                //if (state)
+                //{
+                //    //read value and update UI
+                //}
+            }
+        }
         // Sets up UI elements when game scene loads
         public void SceneStart(string sceneName)
         {
@@ -101,6 +117,7 @@ namespace HappyLemonGames.Blast
                 piggyBlockText.text = numberOfPiggyBlocks.ToString();
             }
 
+            checkPowerups();
             CheckTutorial();
         }
 
@@ -358,5 +375,12 @@ namespace HappyLemonGames.Blast
             hapticsToggle.value = newState ? 1 : 0;
             AudioManager.Instance.EnableHaptics(newState);
         }
+    }
+    [Serializable]
+    public class PowerupSelectUI
+    {
+        public int unlockLevel;
+        public GameObject lockedButton;
+        public GameObject unlockedButton;
     }
 }

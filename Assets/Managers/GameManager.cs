@@ -13,6 +13,7 @@ namespace HappyLemonGames.Blast
         private const string BACKGROUP_MUSIC_MUTE_KEY = "ThisisBlastBgMute";
         private const string SFX_MUTE_KEY = "ThisisBlastSfxMute";
         private const string HAPTICS_ENABLED_KEY = "ThisisBlastHapticsEnabled";
+        public static readonly int[] powerupUnlockLevel = new int[4] { 10, 15, 20, 25 };
 
         [SerializeField] private TutorialList tutorialdataController;
         [SerializeField] private FeatureList newFeatureListController;
