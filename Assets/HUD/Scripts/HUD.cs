@@ -1,3 +1,4 @@
+using DG.Tweening;
 using GIE;
 using System;
 using System.Collections;
@@ -38,6 +39,10 @@ namespace HappyLemonGames.Blast
         [Header("Coin Bar")]
         [SerializeField] private Transform coinIcon;
         [SerializeField] private TMP_Text coinValue;
+
+        [Header("Pig Goal")]
+        [SerializeField] private PiggyGoalUIBlock pigGoalRef;
+        [SerializeField] private float pigGoalPosY = -300f;
 
         [Header("Win Panel")]
         [SerializeField] private TMP_Text winPanelLevelText;
@@ -87,6 +92,37 @@ namespace HappyLemonGames.Blast
             coins = GameManager.Instance.Coins;
             coinValue.text = coins.ToString();
         }
+
+        // Sets up UI elements when game scene loads
+        public void SceneStart(string sceneName)
+        {
+            currentLevel = GameManager.Instance.CurrentLevel;
+            totalNumberOfBlocks = TrayDataController.Instance.TotalNumberOfBlocks;
+            numberofBlocksBroken = 0;
+
+            levelText.text = $"Level <size=37px><voffset=-3px>{currentLevel}</voffset></size>";
+            levelProgress.maxValue = totalNumberOfBlocks;
+            levelProgress.minValue = 0;
+            levelProgress.value = 0;
+
+            checkPowerups();
+            CheckTutorial();
+
+            numberOfPiggyBlocks = TrayDataController.Instance.NumberOfPiggyBlocks;
+            if (numberOfPiggyBlocks > 0)
+            {
+                levelProgress.transform.localScale = Vector3.zero;
+                piggyMarkerGroup.SetActive(true);
+                piggyBlockText.text = numberOfPiggyBlocks.ToString();
+                Vector3 spawnPos = transform.position + new Vector3(0, pigGoalPosY, 0);
+                Instantiate(pigGoalRef, spawnPos, Quaternion.identity, transform).SetupPiggyBlock(numberOfPiggyBlocks, 
+                            levelProgress.transform.position.y,
+                            () => levelProgress.transform.DOScale(Vector3.one, 0.4f).SetEase(Ease.OutBack));
+            }
+        }
+
+        //======Bottom Bar Powerups========
+        //check state of powerup
         private void checkPowerups()
         {
             foreach (PowerupSelectUI powerup in powerups)
@@ -101,6 +137,7 @@ namespace HappyLemonGames.Blast
                     powerup.countText.text = 0.ToString();
             }
         }
+        //Add 5 powerups for free when first unlocked
         public void RewardPowerup(RectTransform spawnPosition, string powerupName, int quantity)
         {
             PowerupSelectUI powerup = powerups.Where(powerup => powerup.name == powerupName).FirstOrDefault();
@@ -117,30 +154,6 @@ namespace HappyLemonGames.Blast
                 }));
             }
         }
-
-        // Sets up UI elements when game scene loads
-        public void SceneStart(string sceneName)
-        {
-            currentLevel = GameManager.Instance.CurrentLevel;
-            totalNumberOfBlocks = TrayDataController.Instance.TotalNumberOfBlocks;
-            numberofBlocksBroken = 0;
-
-            levelText.text = $"Level <size=37px><voffset=-3px>{currentLevel}</voffset></size>";
-            levelProgress.maxValue = totalNumberOfBlocks;
-            levelProgress.minValue = 0;
-            levelProgress.value = 0;
-
-            numberOfPiggyBlocks = TrayDataController.Instance.NumberOfPiggyBlocks;
-            if (numberOfPiggyBlocks > 0)
-            {
-                piggyMarkerGroup.SetActive(true);
-                piggyBlockText.text = numberOfPiggyBlocks.ToString();
-            }
-
-            checkPowerups();
-            CheckTutorial();
-        }
-
         // Checks and displays tutorial panel for new players
         private void CheckTutorial()
         {
