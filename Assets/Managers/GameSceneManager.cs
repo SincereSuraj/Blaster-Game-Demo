@@ -9,8 +9,8 @@ namespace HappyLemonGames.Blast
     // Manages scene loading with visual feedback and progress tracking
     public class GameSceneManager : Singleton<GameSceneManager>
     {
-        private const string GAME_SCENE_NAME = "GameScene";
-        private const string HARD_LEVEL_GAME_SCENE_NAME = "HardLevelGameScene";
+        public const string GAME_SCENE_NAME = "GameScene";
+        public const string HARD_LEVEL_GAME_SCENE_NAME = "HardLevelGameScene";
 
         [SerializeField] private GameObject loadingScreenCanvas;
         [SerializeField] private Slider loadingBar;
@@ -23,16 +23,16 @@ namespace HappyLemonGames.Blast
         {
             gameSceneLoadOperation = SceneManager.LoadSceneAsync(GAME_SCENE_NAME, LoadSceneMode.Single);
             gameSceneLoadOperation.allowSceneActivation = false;
-            StartCoroutine(IELoadingScreen());
+            StartCoroutine(IELoadingScreen(HARD_LEVEL_GAME_SCENE_NAME));
         }
         public void LoadHardLevelGameSceneAsync()
         {
             gameSceneLoadOperation = SceneManager.LoadSceneAsync(HARD_LEVEL_GAME_SCENE_NAME, LoadSceneMode.Single);
             gameSceneLoadOperation.allowSceneActivation = false;
-            StartCoroutine(IELoadingScreen());
+            StartCoroutine(IELoadingScreen(HARD_LEVEL_GAME_SCENE_NAME));
         }
         // Manages loading screen display and progress updates
-        private IEnumerator IELoadingScreen()
+        private IEnumerator IELoadingScreen(string loadedSceneName)
         {
             loadingBar.maxValue = 1;
             loadingBar.minValue = 0;
@@ -49,7 +49,7 @@ namespace HappyLemonGames.Blast
             loadingBar.value = 1;
             yield return new WaitForSeconds(1f);
 
-            onSceneLoadComplete?.Invoke(GAME_SCENE_NAME);
+            onSceneLoadComplete?.Invoke(loadedSceneName);
             loadingScreenCanvas.SetActive(false);
         }
     }

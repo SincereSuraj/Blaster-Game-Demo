@@ -2,6 +2,7 @@ using GIE;
 using System;
 using System.Collections;
 using System.Drawing;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -57,7 +58,9 @@ namespace HappyLemonGames.Blast
         [SerializeField] private AudioClip popupOpen;
         [SerializeField] private AudioClip popupClose;
         [SerializeField] private AudioClip winConfetti;
+        [SerializeField] private AudioClip itemSpawn;
         [SerializeField] private AudioClip coinFill;
+        [SerializeField] private AudioClip itemFill;
 
         private PanelType activePanel;
         private CanvasGroup winPanelGroup;
@@ -92,12 +95,30 @@ namespace HappyLemonGames.Blast
                 bool state = currentLevel >= powerup.unlockLevel;
                 powerup.lockedButton.SetActive(!state);
                 powerup.unlockedButton.SetActive(state);
-                //if (state)
-                //{
-                //    //read value and update UI
-                //}
+
+                //Setting up dummy value for demo
+                //read value and update UI for real case
+                if (currentLevel == powerup.unlockLevel)
+                    powerup.countText.text = 0.ToString();
             }
         }
+        public void RewardPowerup(RectTransform spawnPosition, string powerupName, int quantity)
+        {
+            PowerupSelectUI powerup = powerups.Where(powerup => powerup.name == powerupName).FirstOrDefault();
+            if (powerup != default)
+            {
+                TMP_Text counter = powerup.countText;
+                int value = int.Parse(counter.text);
+
+                StartCoroutine(IESpawnItem(spawnPosition.position, powerupName, 5, () =>
+                {
+                    value++;
+                    counter.text = value.ToString();
+                    AudioManager.Instance.PlaySFX(itemFill);
+                }));
+            }
+        }
+
         // Sets up UI elements when game scene loads
         public void SceneStart(string sceneName)
         {
@@ -283,7 +304,15 @@ namespace HappyLemonGames.Blast
             }
             return false;
         }
-
+        private IEnumerator IESpawnItem(Vector3 spawnPosition, string itemName = "coins", int quantity = 1, Action incrementer = null, float interval = 0.15f)
+        {
+            for (int i = 0; i < quantity; i++)
+            {
+                GetItemEffect.mInstance.GetItem(itemName, 1, spawnPosition, null, GetItemEffectType.Explostion_First, incrementer);
+                AudioManager.Instance.PlaySFX(itemSpawn);
+                yield return new WaitForSeconds(interval);
+            }
+        }
         // Configures win panel with level completion data
         public void setUiInfo(int winCoin)
         {
@@ -316,9 +345,7 @@ namespace HappyLemonGames.Blast
                 yield return null;
             }
 
-            GetItemEffect.mInstance.GetItem("coins", winCoin, WinCoinGroup.position, null,
-               GetItemEffectType.Explostion_First,
-               () => AddOneCoin());
+            StartCoroutine(IESpawnItem(WinCoinGroup.position, "coins", winCoin, () => AddOneCoin(), 0.1f));
             StartCoroutine(IENewFeatureFill(featureProgress, currentValue));
         }
 
@@ -379,8 +406,10 @@ namespace HappyLemonGames.Blast
     [Serializable]
     public class PowerupSelectUI
     {
+        public string name;
         public int unlockLevel;
         public GameObject lockedButton;
         public GameObject unlockedButton;
+        public TMP_Text countText;
     }
 }

@@ -465,6 +465,7 @@ MonoBehaviour:
   dontDestroyOnLoad: 1
   backgroundMusic: {fileID: 645603540}
   sfxSource: {fileID: 645603539}
+  hardLevelBackgroundSound: {fileID: 8300000, guid: 01255daccb8aa7a4f9e6665c8688d944, type: 3}
 --- !u!4 &645603538
 Transform:
   m_ObjectHideFlags: 0

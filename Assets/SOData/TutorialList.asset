@@ -14,15 +14,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialList
   tutorialRef:
   - level: 1
-    messagePrefab: {fileID: 4668093388269583369, guid: 6f0674945cb15bd49a0d9a5604decc6f, type: 3}
+    messagePrefab: {fileID: 4363158961795082856, guid: 6f0674945cb15bd49a0d9a5604decc6f, type: 3}
   - level: 4
-    messagePrefab: {fileID: 8717201279498437673, guid: 50f815f466b932a4bb43cf7e5a75cd0c, type: 3}
+    messagePrefab: {fileID: 1107220553151022833, guid: 50f815f466b932a4bb43cf7e5a75cd0c, type: 3}
   - level: 5
-    messagePrefab: {fileID: 5166882391867378624, guid: 81a794749139dcd4bbd18b23ce634403, type: 3}
+    messagePrefab: {fileID: 6833637911789579897, guid: 81a794749139dcd4bbd18b23ce634403, type: 3}
   - level: 8
-    messagePrefab: {fileID: 3595800398654250177, guid: 5a00199293cc24b4687a4eb43ca422a9, type: 3}
+    messagePrefab: {fileID: 2416766215413769559, guid: 5a00199293cc24b4687a4eb43ca422a9, type: 3}
+  - level: 10
+    messagePrefab: {fileID: 4872394509086709537, guid: 1ea9d22765ed3944da43b617a4270fe8, type: 3}
   - level: 11
     messagePrefab: {fileID: 7300345941356273525, guid: 70f09deee8730b14b876480a03a9aa14, type: 3}
+  - level: 15
+    messagePrefab: {fileID: 5421720267645316022, guid: c344e6bd494c6b3448b8ab3b81664d39, type: 3}
   - level: 16
     messagePrefab: {fileID: 7871418317119488626, guid: 2457e12d7a57e5a4ebc3a03e15a2825c, type: 3}
   - level: 20

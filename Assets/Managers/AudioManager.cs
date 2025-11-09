@@ -8,7 +8,7 @@ namespace HappyLemonGames.Blast
     {
         [SerializeField] private AudioSource backgroundMusic;
         [SerializeField] private AudioSource sfxSource;
-
+        [SerializeField] private AudioClip hardLevelBackgroundSound;
         // Subscribes to scene load events for audio initialization
         private void Start()
         {
@@ -18,7 +18,7 @@ namespace HappyLemonGames.Blast
         // Initializes audio settings when new scene loads
         private void StartBgSound(string sceneName)
         {
-            PlayBackgroundMusic();
+            PlayBackgroundMusic(sceneName);
             MuteSfxSource(GameManager.Instance.SfxMute);
             MuteBgSource(GameManager.Instance.BgMute);
             EnableHaptics(GameManager.Instance.HapticsEnabled);
@@ -31,8 +31,11 @@ namespace HappyLemonGames.Blast
         }
 
         // Starts looping background music
-        public void PlayBackgroundMusic()
+        public void PlayBackgroundMusic(string sceneName)
         {
+            if (sceneName.Equals(GameSceneManager.HARD_LEVEL_GAME_SCENE_NAME))
+                backgroundMusic.clip = hardLevelBackgroundSound;
+
             backgroundMusic.loop = true;
             backgroundMusic.Play();
         }
