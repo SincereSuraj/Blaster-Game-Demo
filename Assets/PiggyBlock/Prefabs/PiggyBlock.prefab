@@ -121,6 +121,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 596181500863739248}
+  - {fileID: 6566870522225459490}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &6710954474089388898
@@ -142,8 +143,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.41748643, y: 0.4256171, z: 0.4261322}
-  m_Center: {x: 0.0036238432, y: 0.11526108, z: -0.0047836304}
+  m_Size: {x: 0.41001785, y: 0.4256171, z: 0.4672097}
+  m_Center: {x: -0.00011044741, y: 0.11526108, z: -0.014119446}
 --- !u!114 &7948598019326708144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -158,6 +159,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HappyLemonGames.Blast.PiggyBlock
   meshRenderer: {fileID: 7528440908233212564}
   boxCollider: {fileID: 6710954474089388898}
+  shootingTarget: {fileID: 6566870522225459490}
   blockbreakClip: {fileID: 8300000, guid: da4b017dc2b47d74ab62c87f4a9a09ca, type: 3}
   zStretchMultiplier: 5
   xSquashMultiplier: 0.4
@@ -165,3 +167,34 @@ MonoBehaviour:
   settleSpeed: 3
   maxHitPoint: 20
   scaleFactor: 0.02
+--- !u!1 &8084781799426996585
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6566870522225459490}
+  m_Layer: 6
+  m_Name: shootingTarget
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6566870522225459490
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8084781799426996585}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.077, z: -0.218}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8830391615851389499}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

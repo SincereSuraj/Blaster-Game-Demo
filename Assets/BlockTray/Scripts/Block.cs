@@ -126,6 +126,7 @@ namespace HappyLemonGames.Blast
                 AudioManager.Instance.PlaySFX(blockbreakClip);
                 DOTween.Kill(gameObject);
                 TrayDataController.onBlockBroken?.Invoke(this);
+                BlockBreakParticleEffectPool.Instance.PlayEffectAt(transform.position);
                 StartCoroutine(IEScaleAnimateAndReturn());
                 return true;
             }
