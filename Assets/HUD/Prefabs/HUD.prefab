@@ -1620,8 +1620,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 88.62885, y: -30}
-  m_SizeDelta: {x: 80, y: 60}
+  m_AnchoredPosition: {x: 87.86, y: -47.5}
+  m_SizeDelta: {x: 80, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4864223313903919196
 CanvasRenderer:
@@ -7004,8 +7004,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 150.76884, y: -30}
-  m_SizeDelta: {x: 44.28, y: 60}
+  m_AnchoredPosition: {x: 150, y: -47.5}
+  m_SizeDelta: {x: 44.28, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7021183386611605708
 CanvasRenderer:
@@ -7062,7 +7062,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 44.9
+  m_fontSize: 33.7
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -10202,6 +10202,8 @@ GameObject:
   m_Component:
   - component: {fileID: 5192608405047293907}
   - component: {fileID: 3095247780682016905}
+  - component: {fileID: 3275694421442618800}
+  - component: {fileID: 5363306315011653944}
   m_Layer: 5
   m_Name: PiggyCountGroup
   m_TagString: Untagged
@@ -10227,8 +10229,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -200}
-  m_SizeDelta: {x: 221.5377, y: 60}
+  m_AnchoredPosition: {x: 0, y: -172}
+  m_SizeDelta: {x: 170.87, y: 80}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &3095247780682016905
 MonoBehaviour:
@@ -10246,16 +10248,54 @@ MonoBehaviour:
     m_Left: 0
     m_Right: 0
     m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 1
+    m_Bottom: 5
+  m_ChildAlignment: 7
   m_Spacing: 0
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
-  m_ChildControlHeight: 1
+  m_ChildControlHeight: 0
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!222 &3275694421442618800
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6649781874917325187}
+  m_CullTransparentMesh: 1
+--- !u!114 &5363306315011653944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6649781874917325187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 85c2208029d701d4bb5ad9dc51c10064, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 3
 --- !u!1 &6714273848217077089
 GameObject:
   m_ObjectHideFlags: 0
@@ -13108,8 +13148,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1030029228155219219}
-  - {fileID: 521954596693092015}
   - {fileID: 5192608405047293907}
+  - {fileID: 521954596693092015}
   - {fileID: 238117370553480316}
   - {fileID: 7649579265406808967}
   m_Father: {fileID: 5889526671194288723}

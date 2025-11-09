@@ -130,6 +130,7 @@ namespace HappyLemonGames.Blast
             if (currentState.Equals(TowerState.Ready))
             {
                 UpdateMeshMaterials(currentMaterialPair.outlineMaterial);
+                UpdateLinkMaterial();
                 ballCountText.color = Color.white;
                 StartCoroutine(IESuttleWave());
             }
@@ -176,6 +177,11 @@ namespace HappyLemonGames.Blast
                     ballCountText.color = Color.white;
                     UpdateMeshMaterials(currentMaterialPair.outlineMaterial);
                     UpdateLinkMaterial();
+                    if (isLinkedToAnotherTower && !isColumnLocked)
+                    {
+                        partnerTower.HighlightWithPartner();
+                    }
+
                     StartCoroutine(IESuttleWave());
                 }
                 else if (newPosIndex == 0 && currentState.Equals(TowerState.Selected))
@@ -500,8 +506,9 @@ namespace HappyLemonGames.Blast
         public void WaitForPartnerTower(Vector3 partnerWaitingPosition, bool isColumnLocked)
         {
             isWaitingForPartner = true;
-            isLinkedToAnotherTower = true;
             linkedPartnerWaitingPos = partnerWaitingPosition;
+
+            isLinkedToAnotherTower = true;
             this.isColumnLocked = isColumnLocked;
             link = LinkPool.Instance.GetNewLine();
             UpdateLinkMaterial();
@@ -518,9 +525,16 @@ namespace HappyLemonGames.Blast
                 link = LinkPool.Instance.GetNewLine();
                 UpdateLinkMaterial();
             }
-            else isWaitingForPartner = false;
+            else
+            {
+                isWaitingForPartner = false;
+                if (currentState.Equals(TowerState.Ready))
+                {
+                    if (isLinkedToAnotherTower && !isColumnLocked)
+                        partnerTower.HighlightWithPartner();
+                }
+            }
         }
-
         // Position and scale link visualization between two points
         public void AlignLinkBetweenPoints(Vector3 startPoint, Vector3 endPoint, float thickness = 1f)
         {
@@ -531,6 +545,15 @@ namespace HappyLemonGames.Blast
             link.rotation = Quaternion.FromToRotation(Vector3.up, direction);
             float length = direction.magnitude;
             link.localScale = new Vector3(thickness, length, thickness);
+        }
+
+        // Mark Ready and highlight with partner
+        public void HighlightWithPartner()
+        {
+            currentState = TowerState.Ready;
+            ballCountText.color = Color.white;
+            UpdateMeshMaterials(currentMaterialPair.outlineMaterial);
+            UpdateLinkMaterial();
         }
 
         // Mark tower as selected when partner is selected
@@ -638,7 +661,7 @@ namespace HappyLemonGames.Blast
         // Handle tower click for selection
         private void OnClick(PointerEventData eventData)
         {
-            if (currentState.Equals(TowerState.Ready))
+            if (currentState.Equals(TowerState.Ready) && posIndex == 1)
             {
                 AudioManager.Instance.PlaySFX(tapOnSelection);
                 bool selectionSuccess = false;

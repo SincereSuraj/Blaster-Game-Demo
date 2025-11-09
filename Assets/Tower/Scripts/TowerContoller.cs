@@ -236,7 +236,8 @@ namespace HappyLemonGames.Blast
         private IEnumerator IEWaitForPartnerTowerToBeReady(Tower tower)
         {
             yield return null;
-            yield return new WaitUntil(() => tower.currentState.Equals(TowerState.Ready));
+            yield return new WaitUntil(() => tower.posIndex == 1);
+            yield return null;
             tower.SelectedWithPartner();
             TowerSelected(tower.columnIndex, tower.posIndex);
 
