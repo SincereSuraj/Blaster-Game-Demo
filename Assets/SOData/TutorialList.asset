@@ -28,6 +28,6 @@ MonoBehaviour:
   - level: 15
     messagePrefab: {fileID: 5421720267645316022, guid: c344e6bd494c6b3448b8ab3b81664d39, type: 3}
   - level: 16
-    messagePrefab: {fileID: 7871418317119488626, guid: 2457e12d7a57e5a4ebc3a03e15a2825c, type: 3}
+    messagePrefab: {fileID: 1052337039439665894, guid: 2457e12d7a57e5a4ebc3a03e15a2825c, type: 3}
   - level: 20
     messagePrefab: {fileID: 2307614734300968349, guid: c40ca9a5f083be84984633924c23c1a9, type: 3}

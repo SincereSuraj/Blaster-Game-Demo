@@ -25,17 +25,17 @@ MonoBehaviour:
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
-      blockCount: 2
-    - color: 3
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
+      blockCount: 2
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -54,17 +54,17 @@ MonoBehaviour:
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
-      blockCount: 2
-    - color: 3
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
+      blockCount: 2
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -91,9 +91,9 @@ MonoBehaviour:
       blockCount: 2
     - color: 4
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -141,9 +141,9 @@ MonoBehaviour:
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -153,26 +153,26 @@ MonoBehaviour:
       blockCount: 2
     - color: 4
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 0
       blockCount: 1
   - columnID: Col_5
     columnIndex: 5
     vertStacks:
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
-      blockCount: 2
-    - color: 3
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
+      blockCount: 2
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -182,26 +182,26 @@ MonoBehaviour:
       blockCount: 2
     - color: 4
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 0
       blockCount: 1
   - columnID: Col_6
     columnIndex: 6
     vertStacks:
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
-      blockCount: 2
-    - color: 3
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
+      blockCount: 2
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -211,26 +211,26 @@ MonoBehaviour:
       blockCount: 2
     - color: 4
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 0
       blockCount: 1
   - columnID: Col_7
     columnIndex: 7
     vertStacks:
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
-      blockCount: 2
-    - color: 3
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
-    - color: 5
+    - color: 3
       blockCount: 2
-    - color: 5
+    - color: 6
+      blockCount: 2
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -240,47 +240,47 @@ MonoBehaviour:
       blockCount: 2
     - color: 4
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 0
       blockCount: 1
   - columnID: Col_8
     columnIndex: 8
     vertStacks:
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
-      blockCount: 2
-    - color: 4
-      blockCount: 2
-    - color: 4
-      blockCount: 2
-    - color: 5
-      blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 4
       blockCount: 2
     - color: 4
       blockCount: 2
+    - color: 6
+      blockCount: 2
+    - color: 6
+      blockCount: 2
+    - color: 4
+      blockCount: 2
     - color: 4
       blockCount: 2
     - color: 4
       blockCount: 2
-    - color: 5
+    - color: 4
       blockCount: 2
-    - color: 5
+    - color: 6
+      blockCount: 2
+    - color: 6
       blockCount: 2
     - color: 0
       blockCount: 1
   - columnID: Col_9
     columnIndex: 9
     vertStacks:
-    - color: 5
+    - color: 6
       blockCount: 2
-    - color: 5
+    - color: 6
       blockCount: 2
     - color: 3
       blockCount: 2
@@ -308,7 +308,7 @@ MonoBehaviour:
   inlineGridX: 3
   towerSequence:
   - towers:
-    - towerColor: 5
+    - towerColor: 6
       ballCount: 20
       isSurpriseColor: 0
     - towerColor: 3
@@ -321,17 +321,17 @@ MonoBehaviour:
     - towerColor: 4
       ballCount: 20
       isSurpriseColor: 0
-    - towerColor: 5
+    - towerColor: 6
       ballCount: 20
       isSurpriseColor: 1
-    - towerColor: 5
+    - towerColor: 6
       ballCount: 20
       isSurpriseColor: 0
   - towers:
     - towerColor: 3
       ballCount: 20
       isSurpriseColor: 0
-    - towerColor: 5
+    - towerColor: 6
       ballCount: 20
       isSurpriseColor: 1
     - towerColor: 4
