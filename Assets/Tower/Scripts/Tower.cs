@@ -98,18 +98,6 @@ namespace HappyLemonGames.Blast
             TrayDataController.onGameWon -= RunAwayIfActive;
         }
 
-        // Update link visualization between connected towers
-        private void Update()
-        {
-            if (isLinkedToAnotherTower)
-            {
-                if (isWaitingForPartner)
-                    AlignLinkBetweenPoints(transform.position, linkedPartnerWaitingPos);
-                else
-                    AlignLinkBetweenPoints(transform.position, partnerTower.transform.position);
-            }
-        }
-
         // ===== INITIALIZATION & SETUP =====
 
         // Initialize tower with provided configuration
@@ -538,8 +526,8 @@ namespace HappyLemonGames.Blast
         // Position and scale link visualization between two points
         public void AlignLinkBetweenPoints(Vector3 startPoint, Vector3 endPoint, float thickness = 1f)
         {
-            startPoint.y = 0.8f;
-            endPoint.y = 0.8f;
+            startPoint.y = 0.6f;
+            endPoint.y = 0.6f;
             Vector3 direction = endPoint - startPoint;
             link.position = startPoint;
             link.rotation = Quaternion.FromToRotation(Vector3.up, direction);
@@ -547,6 +535,17 @@ namespace HappyLemonGames.Blast
             link.localScale = new Vector3(thickness, length, thickness);
         }
 
+        // Update link visualization between connected towers
+        private void Update()
+        {
+            if (isLinkedToAnotherTower)
+            {
+                if (isWaitingForPartner)
+                    AlignLinkBetweenPoints(transform.position, linkedPartnerWaitingPos);
+                else
+                    AlignLinkBetweenPoints(transform.position, partnerTower.transform.position);
+            }
+        }
         // Mark Ready and highlight with partner
         public void HighlightWithPartner()
         {

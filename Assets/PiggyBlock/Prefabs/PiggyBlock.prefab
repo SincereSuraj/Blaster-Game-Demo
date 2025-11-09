@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &4253480846970532394
+--- !u!1 &3208749130670643490
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 6107481222248787850}
-  - component: {fileID: 1456041944294202529}
-  - component: {fileID: 6210731786034920276}
+  - component: {fileID: 596181500863739248}
+  - component: {fileID: 473914653512767908}
+  - component: {fileID: 7528440908233212564}
   m_Layer: 6
   m_Name: Cube
   m_TagString: Untagged
@@ -18,36 +18,36 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &6107481222248787850
+--- !u!4 &596181500863739248
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4253480846970532394}
+  m_GameObject: {fileID: 3208749130670643490}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.08, z: 0}
-  m_LocalScale: {x: 0.85, y: 0.85, z: 1.13}
+  m_LocalScale: {x: 0.79999995, y: 0.84999996, z: 0.87}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8830391615851389499}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!33 &1456041944294202529
+--- !u!33 &473914653512767908
 MeshFilter:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4253480846970532394}
+  m_GameObject: {fileID: 3208749130670643490}
   m_Mesh: {fileID: -2432090755550338912, guid: 50f0040f75aa22d4dab1e62328bc74b7, type: 3}
---- !u!23 &6210731786034920276
+--- !u!23 &7528440908233212564
 MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4253480846970532394}
+  m_GameObject: {fileID: 3208749130670643490}
   m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
@@ -120,8 +120,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6107481222248787850}
-  - {fileID: 1332502404417148742}
+  - {fileID: 596181500863739248}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &6710954474089388898
@@ -143,8 +142,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.42473412, y: 0.4256171, z: 0.63268375}
-  m_Center: {x: 0, y: 0.11526108, z: 0.0006520152}
+  m_Size: {x: 0.41748643, y: 0.4256171, z: 0.4261322}
+  m_Center: {x: 0.0036238432, y: 0.11526108, z: -0.0047836304}
 --- !u!114 &7948598019326708144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -157,44 +156,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c5ace8845ee8dd94e906dfe02dc898e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HappyLemonGames.Blast.PiggyBlock
-  meshRenderer: {fileID: 6210731786034920276}
+  meshRenderer: {fileID: 7528440908233212564}
   boxCollider: {fileID: 6710954474089388898}
   blockbreakClip: {fileID: 8300000, guid: da4b017dc2b47d74ab62c87f4a9a09ca, type: 3}
-  shootTarget: {fileID: 1332502404417148742}
   zStretchMultiplier: 5
   xSquashMultiplier: 0.4
   smoothSpeed: 10
   settleSpeed: 3
   maxHitPoint: 20
   scaleFactor: 0.02
---- !u!1 &7350109306997332931
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1332502404417148742}
-  m_Layer: 6
-  m_Name: shootTarget
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 0
---- !u!4 &1332502404417148742
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7350109306997332931}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.283}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 8830391615851389499}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
