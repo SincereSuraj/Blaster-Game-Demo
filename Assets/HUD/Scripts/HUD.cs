@@ -1,7 +1,6 @@
 using GIE;
 using System;
 using System.Collections;
-using System.Drawing;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -46,7 +45,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] private Image newFeatureImage;
         [SerializeField] private Image newFeatureImageFill;
         [SerializeField] private TMP_Text newFeaturePercentage;
-        [SerializeField] private Transform WinCoinGroup;
+        [SerializeField] private RectTransform WinCoinSpawnPos;
         [SerializeField] private TMP_Text winCoinValue;
 
         [Header("Setting Panel")]
@@ -345,7 +344,7 @@ namespace HappyLemonGames.Blast
                 yield return null;
             }
 
-            StartCoroutine(IESpawnItem(WinCoinGroup.position, "coins", winCoin, () => AddOneCoin(), 0.1f));
+            StartCoroutine(IESpawnItem(WinCoinSpawnPos.position, "coins", winCoin, () => AddOneCoin(), 0.1f));
             StartCoroutine(IENewFeatureFill(featureProgress, currentValue));
         }
 

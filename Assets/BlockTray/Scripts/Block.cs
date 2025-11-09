@@ -10,7 +10,8 @@ namespace HappyLemonGames.Blast
     public class Block : MonoBehaviour
     {
         [SerializeField] private MeshRenderer meshRenderer;
-        [SerializeField] private Collider boxCollider;
+        public Collider boxCollider;
+        public Transform shootingTarget;
         [SerializeField] protected AudioClip blockbreakClip;
 
         private FeedingBlockInfo _assignedinfo;
@@ -106,6 +107,7 @@ namespace HappyLemonGames.Blast
             if (isBreakable)
             {
                 isBreakable = false;
+                boxCollider.enabled = false;
                 StartCoroutine(IEMarkedCallback());
                 //if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
             }
@@ -134,18 +136,14 @@ namespace HappyLemonGames.Blast
         protected virtual IEnumerator IEScaleAnimateAndReturn()
         {
             isBreaking = true;
-            GetComponent<Collider>().enabled = false;
             transform.SetParent(null);
             Vector3 positionSave = transform.position;
             float scaleModifier = 1f;
-            yield return null;
-            scaleModifier -= Time.deltaTime * 3f;
-            transform.position = positionSave;
-            transform.localScale = scaleModifier * Vector3.one;
             while (scaleModifier > 0f)
             {
                 yield return null;
                 scaleModifier -= Time.deltaTime * 3f;
+                transform.position = positionSave;
                 transform.localScale = scaleModifier * Vector3.one;
             }
             GoBackToPool();

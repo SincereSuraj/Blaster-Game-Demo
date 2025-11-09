@@ -281,13 +281,12 @@ namespace HappyLemonGames.Blast
             if (shootLineTowerState.Count >= 3)
             {
                 List<Tower> matchingTowers = new List<Tower>();
-                int totalBall = 0, totalBallCountForUI = 0;
+                int totalBall = 0;
                 foreach (var selectTower in shootLineTowerState)
                 {
                     if (selectTower.targetBlockColor.Equals(towerColor) && !selectTower.isLinkedToAnotherTower)
                     {
                         totalBall += selectTower.ballCount;
-                        totalBallCountForUI += selectTower.ballCountForUI;
                         matchingTowers.Add(selectTower);
                         if (matchingTowers.Count >= 3)
                             break;
@@ -297,16 +296,12 @@ namespace HappyLemonGames.Blast
                 {
                     var sorted = matchingTowers.OrderBy(t => t.shootingPosition.x).ToList();
 
-                    List<Block> shotBlocks = new List<Block>();
-                    shotBlocks.AddRange(sorted[0].shotBlocks);
-                    shotBlocks.AddRange(sorted[1].shotBlocks);
-
                     FreeupShooterLine(sorted[0]);
-                    sorted[0].Merge3Towers(sorted[1].shootingPosition, true, totalBall, totalBallCountForUI);
+                    sorted[0].Merge3Towers(sorted[1].shootingPosition, true, totalBall);
                     FreeupShooterLine(sorted[2]);
-                    sorted[2].Merge3Towers(sorted[1].shootingPosition, true, totalBall, totalBallCountForUI);
+                    sorted[2].Merge3Towers(sorted[1].shootingPosition, true, totalBall);
 
-                    sorted[1].Merge3Towers(sorted[1].shootingPosition, false, totalBall, totalBallCountForUI, shotBlocks);
+                    sorted[1].Merge3Towers(sorted[1].shootingPosition, false, totalBall);
                 }
             }
         }

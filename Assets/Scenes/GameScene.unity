@@ -316,8 +316,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -369,8 +369,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -2960,8 +2960,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -5039,8 +5039,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -6164,8 +6164,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -6363,8 +6363,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -7078,8 +7078,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -10931,8 +10931,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -11211,8 +11211,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4
@@ -12898,8 +12898,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockFeederColumn
   rowCount: 12
-  idleToSlidingDelay: 0.2
-  slideSpeed: 2.6
+  idleToSlidingDelay: 0.16
+  slideSpeed: 2.5
   bottomBlockPosY: 0
   blockVerticalSpacing: 0.36
   blockGapZ: 0.4

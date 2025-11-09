@@ -24,7 +24,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] private ColorMaterialReference colorMaterialRef;
 
         private int currentFillIndex = 0;
-        private int currentBreakIndex = 0;
+        private int currentMarkIndex = 0,currentBreakIndex = 0;
         private Dictionary<int, VertStack> blockStacks = new Dictionary<int, VertStack>();
         private List<VertStackData> columnData;
 
@@ -32,8 +32,6 @@ namespace HappyLemonGames.Blast
         private Queue<Vector3> slideTargets = new Queue<Vector3>();
         private Coroutine slideRoutine;
         public event Action<float> OnSlideDeltaZ;
-
-        private VertStack targetingStack => blockStacks.ContainsKey(currentBreakIndex) ? blockStacks[currentBreakIndex] : null;
 
         // Applies level layout data to initialize column
         public void SetLevelLayoutInfo(ColumnData columnData)
@@ -115,37 +113,49 @@ namespace HappyLemonGames.Blast
         private bool OnBlockMark(float posY)
         {
             int stackCounter = Mathf.RoundToInt((posY - bottomBlockPosY) / blockVerticalSpacing);
-            int stackIndex = targetingStack.Count - stackCounter;       // 1 to convert count into index, 1 to decrease index and get next : cancel out
-            targetingStack.GetFromIndex(stackIndex)?.block.CanBreakNow();
+            int stackIndex = blockStacks[currentMarkIndex].Count - stackCounter;       // 1 to convert count into index, 1 to decrease index and get next : cancel out
+            FeedingBlockInfo blockInfo = blockStacks[currentMarkIndex].GetFromIndex(stackIndex);
+            if (blockInfo != null)
+            {
+                blockInfo.block.CanBreakNow();
+            }
+            else
+            {
+                //go to next stack
+                currentMarkIndex++;
+                if (blockStacks.ContainsKey(currentMarkIndex))
+                {
+                    VertStack nextStack = blockStacks[currentMarkIndex];
+                    if (nextStack?.Count > 0)
+                    {
+                        nextStack.Top?.block.CanBreakNow();
+                        foreach (var feedingData in nextStack.GetList())
+                        {
+                            Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
+                        }
+                    }
+                }
+            }
+
             return true;
         }
 
         // Handles block break column sliding
         private bool OnBlockBreak(FeedingBlockInfo brokenStackInfo)
         {
-            if (targetingStack.Top != brokenStackInfo)
+            if (blockStacks[currentBreakIndex].Top != brokenStackInfo)
             {
                 // this problem might occure due to multiple towers, and ball speed: Hence handled.
                 Debug.LogWarning("Block break sequence mismatch!");
                 return false;
             }
-            targetingStack.RemoveTop();
+            blockStacks[currentBreakIndex].RemoveTop();
 
-            if (targetingStack.Count <= 0)
+            if (blockStacks[currentBreakIndex].Count <= 0)
             {
                 blockStacks.Remove(currentBreakIndex++);
                 if (currentFillIndex < columnData.Count - 1)
                     AddNewRowAtTop();
-
-
-                if (targetingStack?.Count > 0)
-                {
-                    targetingStack.Top?.block.CanBreakNow();
-                    foreach (var feedingData in targetingStack.GetList())
-                    {
-                        Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
-                    }
-                }
 
                 nextStartingPos.z -= blockGapZ;
                 slideTargets.Enqueue(nextStartingPos);
@@ -186,27 +196,11 @@ namespace HappyLemonGames.Blast
 
                 slidingColumnParent.localPosition = target;
                 OnSlideDeltaZ?.Invoke(0f);
-                yield return new WaitForSeconds(0.15f);
             }
             slideRoutine = null;
         }
 
         float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
-
-        // Periodically updates tower targeting for current stack
-        private IEnumerator IEPollTargetForTowers()
-        {
-            var pollingTimer = new WaitForSeconds(1f);
-            while (true)
-            {
-                if (targetingStack != null)
-                {
-                    foreach (var feedingData in targetingStack.GetList())
-                        Tower.AddNewBlockIntoTarget(feedingData.color, feedingData.block);
-                }
-                yield return pollingTimer;
-            }
-        }
 
         // Adds new row of blocks at top of column
         private void AddNewRowAtTop()
@@ -249,6 +243,7 @@ namespace HappyLemonGames.Blast
             }
             blockStacks.Clear();
             currentFillIndex = 0;
+            currentMarkIndex = 0;
             currentBreakIndex = 0;
         }
     }

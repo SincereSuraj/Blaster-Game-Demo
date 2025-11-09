@@ -10865,7 +10865,7 @@ MonoBehaviour:
   newFeatureImage: {fileID: 1973734032044303952}
   newFeatureImageFill: {fileID: 3321059184538293406}
   newFeaturePercentage: {fileID: 1391028185918448811}
-  WinCoinGroup: {fileID: 6829810884007378891}
+  WinCoinSpawnPos: {fileID: 533343077238182643}
   winCoinValue: {fileID: 2964870797820181039}
   sfxToggle: {fileID: 7813584717094766358}
   bgToggle: {fileID: 1914657024473755750}
