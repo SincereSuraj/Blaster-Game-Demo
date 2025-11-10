@@ -36,10 +36,6 @@ namespace HappyLemonGames.Blast
         [Header("Powerup Bar")]
         [SerializeField] private PowerupSelectUI[] powerups;
 
-        [Header("Coin Bar")]
-        [SerializeField] private Transform coinIcon;
-        [SerializeField] private TMP_Text coinValue;
-
         [Header("Pig Goal")]
         [SerializeField] private PiggyGoalUIBlock pigGoalRef;
         [SerializeField] private float pigGoalPosY = -300f;
@@ -88,9 +84,6 @@ namespace HappyLemonGames.Blast
             sfxToggle.handleRect.GetComponent<Button>().onClick.AddListener(SfxToggle);
             bgToggle.handleRect.GetComponent<Button>().onClick.AddListener(BgToggle);
             hapticsToggle.handleRect.GetComponent<Button>().onClick.AddListener(HapticsToggle);
-
-            coins = GameManager.Instance.Coins;
-            coinValue.text = coins.ToString();
         }
 
         // Sets up UI elements when game scene loads
@@ -289,32 +282,9 @@ namespace HappyLemonGames.Blast
             levelProgress.value = numberofBlocksBroken;
         }
 
-        // Coin Management Methods
         public void AddOneCoin()
         {
-            coins++;
-            AudioManager.Instance.PlaySFX(coinFill);
             GameManager.Instance.AddCoin(1);
-            coinValue.text = coins.ToString();
-        }
-
-        public void AddCoin(int addValue)
-        {
-            coins += addValue;
-            GameManager.Instance.AddCoin(addValue);
-            coinValue.text = coins.ToString();
-        }
-
-        public bool DecreaseCoin(int decValue)
-        {
-            if (decValue <= coins)
-            {
-                coins -= decValue;
-                GameManager.Instance.DecreaseCoin(decValue);
-                coinValue.text = coins.ToString();
-                return true;
-            }
-            return false;
         }
         private IEnumerator IESpawnItem(Vector3 spawnPosition, string itemName = "coins", int quantity = 1, Action incrementer = null, float interval = 0.15f)
         {

@@ -12,7 +12,7 @@ namespace HappyLemonGames.Blast
         public const string GAME_SCENE_NAME = "GameScene";
         public const string HARD_LEVEL_GAME_SCENE_NAME = "HardLevelGameScene";
 
-        [SerializeField] private GameObject loadingScreenCanvas;
+        [SerializeField] private GameObject loadingScreen;
         [SerializeField] private Slider loadingBar;
 
         private AsyncOperation gameSceneLoadOperation;
@@ -37,7 +37,7 @@ namespace HappyLemonGames.Blast
             loadingBar.maxValue = 1;
             loadingBar.minValue = 0;
             loadingBar.value = 0;
-            loadingScreenCanvas.SetActive(true);
+            loadingScreen.SetActive(true);
 
             while (gameSceneLoadOperation.progress < 0.85f)
             {
@@ -50,7 +50,7 @@ namespace HappyLemonGames.Blast
             yield return new WaitForSeconds(1f);
 
             onSceneLoadComplete?.Invoke(loadedSceneName);
-            loadingScreenCanvas.SetActive(false);
+            loadingScreen.SetActive(false);
         }
     }
 }

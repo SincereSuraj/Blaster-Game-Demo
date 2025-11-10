@@ -1,4 +1,5 @@
 using NUnit;
+using System;
 using UnityEngine;
 
 namespace HappyLemonGames.Blast
@@ -98,6 +99,7 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        public static Action<int, int> onCoinValueChanged;      // < old coin value, new coin value>
         // Initializes game data from player preferences
         void Start()
         {
@@ -184,6 +186,7 @@ namespace HappyLemonGames.Blast
         // Adds coins to player inventory
         public void AddCoin(int addValue)
         {
+            onCoinValueChanged?.Invoke(Coins, Coins + addValue);
             Coins += addValue;
         }
 

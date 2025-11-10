@@ -56,8 +56,17 @@ namespace HappyLemonGames.Blast
                 {
                     return partnerTower;
                 }
+                else
+                {
+                    Debug.LogWarning($"No paired tower found at index {partnerIndex}");
+                }
             }
-            return null;
+            else
+            {
+                Debug.LogWarning($"No pairing data found for index {indexData}");
+            }
+
+                return null;
         }
     }
 }

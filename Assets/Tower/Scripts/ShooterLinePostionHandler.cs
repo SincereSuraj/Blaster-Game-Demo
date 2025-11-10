@@ -30,7 +30,7 @@ namespace HappyLemonGames.Blast
             }
 
             ShooterPlatformAvailability = activePlatform.OrderBy(grid => grid.position.x).ToDictionary(platform => platform.position, platform => true);
-            platformPositionsInOrder = activePlatform.Select(platform => platform.position).ToList();
+            platformPositionsInOrder = ShooterPlatformAvailability.Select(platform => platform.Key).ToList();
 
             return 1;
         }
@@ -67,7 +67,9 @@ namespace HappyLemonGames.Blast
                 if (ShooterPlatformAvailability[currentPos] && ShooterPlatformAvailability[nextPos])
                 {
                     consecutivePairs.Add(currentPos);
+                    ShooterPlatformAvailability[currentPos] = false;
                     consecutivePairs.Add(nextPos);
+                    ShooterPlatformAvailability[nextPos] = false;
                     break; // Return first available consecutive pair
                 }
             }

@@ -41,7 +41,6 @@ namespace HappyLemonGames.Blast
         public Vector3 shootingPosition { get; private set; }
         public Vector2Int indexData { get; private set; } = Vector2Int.zero;
         public int posIndex { get; private set; } = 0;
-        public int columnIndex { get; private set; } = 0;
         public int ballCount { get; private set; }
         //public int ballCountForUI { get; private set; } = 0;
         public bool isLinkedToAnotherTower { get; private set; }
@@ -100,11 +99,11 @@ namespace HappyLemonGames.Blast
         // ===== INITIALIZATION & SETUP =====
 
         // Initialize tower with provided configuration
-        public void SetupTower(int id, BlockColorMaterialPair assignedMat, TowerState initState, int columnIndex, int posIndex, TowerInfo towerInfo)
+        public void SetupTower(BlockColorMaterialPair assignedMat, TowerInfo towerInfo, Vector2Int indexData, int posIndex)
         {
-            towerId = id;
             currentMaterialPair = assignedMat;
-            currentState = initState;
+            currentState = (posIndex - 1 == 0) ? TowerState.Ready : TowerState.InLine;
+
             willResetAfterMerge = false;
 
             isSurpriseColor = towerInfo.isSurpriseColor;
@@ -133,8 +132,7 @@ namespace HappyLemonGames.Blast
                 UpdateMeshMaterials(surpriseColorMaterial);
             ballCountText.gameObject.SetActive(!isSurpriseColor);
 
-            indexData = new Vector2Int(posIndex - 1, columnIndex);
-            this.columnIndex = columnIndex;
+            this.indexData = indexData;
             this.posIndex = posIndex;
         }
 
@@ -202,7 +200,7 @@ namespace HappyLemonGames.Blast
             if (newPosIndex >= 0 && posIndex > newPosIndex)
             {
                 yield return new WaitForSeconds(0.01f);
-                TowerContoller.Instance.WaitingSlotLeft(columnIndex, posIndex);
+                TowerContoller.Instance.WaitingSlotLeft(indexData.y, posIndex);
             }
 
             yield return new WaitForSeconds(tweenTime);
@@ -630,7 +628,7 @@ namespace HappyLemonGames.Blast
             currentMaterialPair = null;
             shootPoll = null;
             currentState = TowerState.InLine;
-            columnIndex = 0;
+            indexData = Vector2Int.zero;
             posIndex = 0;
             targetBlockColor = BlockColor.Unassigned;
             ballCount = 0;
@@ -652,9 +650,9 @@ namespace HappyLemonGames.Blast
                 bool selectionSuccess = false;
 
                 if (isLinkedToAnotherTower)
-                    selectionSuccess = TowerContoller.Instance.LinkedTowerSelected(isColumnLocked, columnIndex, posIndex);
+                    selectionSuccess = TowerContoller.Instance.LinkedTowerSelected(isColumnLocked, indexData.y, posIndex);
                 else
-                    selectionSuccess = TowerContoller.Instance.TowerSelected(columnIndex, posIndex);
+                    selectionSuccess = TowerContoller.Instance.TowerSelected(indexData.y, posIndex);
 
                 transform.DOScale(new Vector3(1.3f, 0.8f, 1), 0.1f).OnComplete(() => transform.DOScale(Vector3.one, 0.1f));
 
