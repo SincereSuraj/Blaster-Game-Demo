@@ -245,6 +245,7 @@ MonoBehaviour:
   landSound: {fileID: 8300000, guid: 6ea69f057a6af5941b660d3dd7c18c4e, type: 3}
   moveSpeed: 6
   shootRate: 21
+  shootRange: 4
   blockLayer:
     serializedVersion: 2
     m_Bits: 64

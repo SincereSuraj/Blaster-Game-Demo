@@ -35,15 +35,6 @@ namespace HappyLemonGames.Blast
             yield break;
         }
 
-        // Updates block behavior only when hit points change
-        protected override void Update()
-        {
-            if (actualHitcount == currentHitPoint && actualHitcount < maxHitPoint)
-            {
-                base.Update();
-            }
-        }
-
         // Tracks hit points without disabling breakability for multi-hit mechanics
         public override void MarkTarget()
         {

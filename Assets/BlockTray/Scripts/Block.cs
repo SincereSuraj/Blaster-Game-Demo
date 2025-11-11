@@ -58,28 +58,31 @@ namespace HappyLemonGames.Blast
         private float lastDeltaZ = 0;
 
         // Processes column sliding movement for jiggle effects
-        void HandleSlideDeltaZ(float deltaZ) => lastDeltaZ = deltaZ;
+        void HandleSlideDeltaZ(float deltaZ) => lastDeltaZ += deltaZ;
 
         // Updates block scale for jiggle animation effects
-        protected virtual void Update()
+        private void FixedUpdate()
         {
             if (!isBreaking)
             {
                 if (Mathf.Abs(lastDeltaZ) > 0.01f)
                 {
                     float stretchZ = Mathf.Clamp(lastDeltaZ * zStretchMultiplier, -0.3f, 0.3f);
+
+                    targetScale.z = originalScale.z + stretchZ;
+                    targetScale.x = originalScale.x - stretchZ * xSquashMultiplier;
+                    transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.fixedDeltaTime * smoothSpeed);
+                    lastDeltaZ = 0f;
                 }
-                else
+                else if (targetScale.z != originalScale.z)
                 {
                     float springForce = (originalScale.z - targetScale.z) * settleSpeed;
-                    jiggleVelocity += springForce * Time.deltaTime;
+                    jiggleVelocity += springForce * Time.fixedDeltaTime;
                     jiggleVelocity *= 0.9f;
                     targetScale.z += jiggleVelocity;
                     targetScale.x = originalScale.x - (targetScale.z - originalScale.z) * xSquashMultiplier;
+                    transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.fixedDeltaTime * smoothSpeed);
                 }
-
-                transform.localScale = Vector3.Lerp(transform.localScale, targetScale, Time.deltaTime * smoothSpeed);
-                lastDeltaZ = 0f;
             }
         }
 

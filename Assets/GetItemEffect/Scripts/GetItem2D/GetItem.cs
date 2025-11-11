@@ -7,8 +7,7 @@ namespace GIE
     {
         public RectTransform mRect;
         public bool mIsInUse = false;
-        public bool scaleWhileFly = false
-            ;
+        public bool scaleWhileFly = false;
         System.Action mArriveAction;
         RectTransform mToWhere;
 

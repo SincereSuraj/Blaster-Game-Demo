@@ -31,6 +31,7 @@ namespace HappyLemonGames.Blast
         [Header("Stats")]
         public float moveSpeed = 5f;
         public float shootRate = 3f;
+        public float shootRange = 4f;
         public LayerMask blockLayer;
         public float waveSpeed = 0.1f;
         public float merge3Yoffset = 0.9f;
@@ -333,7 +334,7 @@ namespace HappyLemonGames.Blast
                 {
                     foreach (var block in targetBlockSortedList)
                     {
-                        if (Physics.Raycast(shootPoint.position, (block.shootingTarget.position - shootPoint.position).normalized, out RaycastHit hitInfo, 10, blockLayer))
+                        if (Physics.Raycast(shootPoint.position, (block.shootingTarget.position - shootPoint.position).normalized, out RaycastHit hitInfo, shootRange, blockLayer))
                         {
                             if (hitInfo.collider == block.boxCollider)
                             {

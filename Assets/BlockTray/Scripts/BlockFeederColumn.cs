@@ -188,7 +188,7 @@ namespace HappyLemonGames.Blast
                     Vector3 newPos = Vector3.Lerp(start, target, t);
                     float deltaZ = newPos.z - previousPos.z;
 
-                    OnSlideDeltaZ?.Invoke(deltaZ);
+                    OnSlideDeltaZ?.Invoke(-deltaZ);
                     slidingColumnParent.localPosition = newPos;
                     previousPos = newPos;
                     yield return null;

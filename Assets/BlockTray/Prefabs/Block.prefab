@@ -172,9 +172,9 @@ MonoBehaviour:
   shootingTarget: {fileID: 2165202801939919661}
   blockbreakClip: {fileID: 8300000, guid: da4b017dc2b47d74ab62c87f4a9a09ca, type: 3}
   zStretchMultiplier: 5
-  xSquashMultiplier: 0.4
+  xSquashMultiplier: 0.3
   smoothSpeed: 10
-  settleSpeed: 3
+  settleSpeed: 1.5
 --- !u!65 &8261283728119438831
 BoxCollider:
   m_ObjectHideFlags: 0
