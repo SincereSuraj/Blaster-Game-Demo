@@ -1118,30 +1118,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1791225040}
     m_Modifications:
-    - target: {fileID: 199833087853218239, guid: 85b3f1856184a1743b2098221549070a, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 604.3362
-      objectReference: {fileID: 0}
-    - target: {fileID: 199833087853218239, guid: 85b3f1856184a1743b2098221549070a, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 604.3362
-      objectReference: {fileID: 0}
-    - target: {fileID: 199833087853218239, guid: 85b3f1856184a1743b2098221549070a, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 387
-      objectReference: {fileID: 0}
-    - target: {fileID: 199833087853218239, guid: 85b3f1856184a1743b2098221549070a, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -245.83336
-      objectReference: {fileID: 0}
     - target: {fileID: 860146433239212360, guid: 85b3f1856184a1743b2098221549070a, type: 3}
       propertyPath: m_Name
       value: OverEveryLayer
       objectReference: {fileID: 0}
-    - target: {fileID: 1338594392494995635, guid: 85b3f1856184a1743b2098221549070a, type: 3}
-      propertyPath: m_Material
-      value: 
-      objectReference: {fileID: 2100000, guid: 996a95f310bb8e146b818ed4da02d845, type: 2}
     - target: {fileID: 5260561270836582255, guid: 85b3f1856184a1743b2098221549070a, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

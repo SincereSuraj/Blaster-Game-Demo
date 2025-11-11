@@ -42,7 +42,7 @@ public class ParticleEffectsRenderer : Singleton<ParticleEffectsRenderer>
     /// </summary>
     public void ActivateEffect(string effectName)
     {
-        if(!effectDict.ContainsKey(effectName))
+        if (!effectDict.ContainsKey(effectName))
         {
             Debug.LogWarning($"ParticleEffectsRenderer: No effect found with the name '{effectName}'.");
             return;
@@ -55,19 +55,24 @@ public class ParticleEffectsRenderer : Singleton<ParticleEffectsRenderer>
     /// </summary>
     private void SetActive(RenderEffectPair pair)
     {
+        if (pair.isActive)
+            return;
+
         pair.renderCamera.enabled = true;
         pair.effect.gameObject.SetActive(true);
-        if (!pair.effect.isPlaying)
-            pair.effect.Play();
+        pair.effect.Play();
         pair.isActive = true;
         StartCoroutine(IERenderEffectStop(pair));
     }
     private IEnumerator IERenderEffectStop(RenderEffectPair pair)
     {
         yield return new WaitForSeconds(pair.effect.main.duration);
-        pair.renderCamera.enabled = false;
         pair.effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         pair.effect.gameObject.SetActive(false);
+        yield return null;
+        pair.renderCamera.Render();
+        yield return null;
+        pair.renderCamera.enabled = false;
         pair.isActive = false;
     }
 
