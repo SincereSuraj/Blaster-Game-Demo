@@ -10782,8 +10782,8 @@ MonoBehaviour:
   popupOpen: {fileID: 8300000, guid: 3a642368ead383049b42086585d3b4d6, type: 3}
   popupClose: {fileID: 8300000, guid: 7bda0bfdef042e849b9a3b730cd42193, type: 3}
   winConfetti: {fileID: 8300000, guid: 2259c9e4e49ef274ab24b8249d151c51, type: 3}
-  itemSpawn: {fileID: 8300000, guid: 273e9ff0fbaf7d441b0cdc44c5bd9a4e, type: 3}
-  itemFill: {fileID: 8300000, guid: 7432dcaef85aacf408d9992e04d97e1d, type: 3}
+  itemSpawn: {fileID: 8300000, guid: e1c233fa56624fa489a797eb47e18ba1, type: 3}
+  itemFill: {fileID: 8300000, guid: 393b5f1d3fef85446a67f2fc6cc28f32, type: 3}
 --- !u!1 &6939018386506463733
 GameObject:
   m_ObjectHideFlags: 0

@@ -297,10 +297,10 @@ namespace HappyLemonGames.Blast
         }
         private IEnumerator IESpawnItem(Vector3 spawnPosition, string itemName = "coins", int quantity = 1, Action incrementer = null, float interval = 0.15f)
         {
+            AudioManager.Instance.PlaySFX(itemSpawn);
             for (int i = 0; i < quantity; i++)
             {
                 GetItemEffect.mInstance.GetItem(itemName, 1, spawnPosition, null, GetItemEffectType.Explostion_First, incrementer);
-                AudioManager.Instance.PlaySFX(itemSpawn);
                 yield return new WaitForSeconds(interval);
             }
         }

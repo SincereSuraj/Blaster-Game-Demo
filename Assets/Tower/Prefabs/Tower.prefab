@@ -239,7 +239,10 @@ MonoBehaviour:
   shootSmoke: {fileID: 1053590465012461257}
   surpriseColorMaterial: {fileID: 2100000, guid: 57398b3843c9cd44c945bbece485c3bd, type: 2}
   blinkerSurface: {fileID: 1531889080031343152}
+  mergeLandingParticleEffectRef: {fileID: 160696, guid: fa79a6a895e786e4f92d43ac23742522, type: 3}
   tapOnSelection: {fileID: 8300000, guid: 393b5f1d3fef85446a67f2fc6cc28f32, type: 3}
+  mergeSound: {fileID: 8300000, guid: 273e9ff0fbaf7d441b0cdc44c5bd9a4e, type: 3}
+  landSound: {fileID: 8300000, guid: 6ea69f057a6af5941b660d3dd7c18c4e, type: 3}
   moveSpeed: 6
   shootRate: 21
   blockLayer:

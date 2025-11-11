@@ -22,9 +22,11 @@ namespace HappyLemonGames.Blast
         [SerializeField] private ParticleSystem shootSmoke;
         [SerializeField] private Material surpriseColorMaterial;
         [SerializeField] private MeshRenderer blinkerSurface;
+        [SerializeField] private GameObject mergeLandingParticleEffectRef;
 
         [Header("Audio Clip")]
         [SerializeField] private AudioClip tapOnSelection;
+        [SerializeField] private AudioClip mergeSound, landSound;
 
         [Header("Stats")]
         public float moveSpeed = 5f;
@@ -237,7 +239,6 @@ namespace HappyLemonGames.Blast
         // ===== SHOOTING SYSTEM =====
 
         // Main shooting loop - finds targets and shoots until out of balls
-
         private IEnumerator IEShootingPoll()
         {
             lastTargetPoition = transform.position;
@@ -436,11 +437,16 @@ namespace HappyLemonGames.Blast
             }
             else
             {
-                transform.DOMove(shootingPosition, 0.15f);
-                yield return new WaitForSeconds(0.15f);
-                currentState = TowerState.Active;
+                StartCoroutine(IEFadeWhiteMaterial(0.4f));
                 ballCount = newBallCount;
                 ballCountText.text = ballCount.ToString();
+                AudioManager.Instance.PlaySFX(mergeSound);
+                transform.DOMove(shootingPosition, 0.15f);
+                yield return new WaitForSeconds(0.1f);
+                Instantiate(mergeLandingParticleEffectRef, transform.position, Quaternion.identity);
+                yield return new WaitForSeconds(0.05f);
+                AudioManager.Instance.PlaySFX(landSound);
+                currentState = TowerState.Active;
 
                 if (shootPoll == null) shootPoll = StartCoroutine(IEShootingPoll());
             }
