@@ -1,9 +1,12 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Handles grid-based positioning for tower placement and platform management
+    /// <summary>
+    /// Handles grid-based positioning for tower placement and platform management
+    /// Provides base functionality for tower grid systems with extensible position calculation
+    /// </summary>
     public class TowerGridPositionHandler : MonoBehaviour
     {
         [Header("Grid Setup")]
@@ -17,7 +20,13 @@ namespace HappyLemonGames.Blast
         protected int gridX = 1;
         protected float startX = 0f;
 
-        // Sets up grid layout based on specified dimensions and element count
+        /// <summary>
+        /// Sets up grid layout based on specified dimensions and element count
+        /// Positions platforms in grid formation and activates required数量的
+        /// </summary>
+        /// <param name="gridX">Number of horizontal positions in the grid</param>
+        /// <param name="elementCount">Total number of elements to place in grid</param>
+        /// <returns>Number of vertical rows used in the grid layout</returns>
         public virtual int SetupGridForCount(int gridX, int elementCount)
         {
             this.gridX = gridX;
@@ -41,14 +50,19 @@ namespace HappyLemonGames.Blast
             return gridZ;
         }
 
-        // Calculates world position for platform based on grid index
+        /// <summary>
+        /// Calculates world position for platform based on grid index
+        /// Uses row and column positioning with cumulative vertical spacing
+        /// </summary>
+        /// <param name="index">Linear index of the platform in grid sequence</param>
+        /// <returns>World position for the platform placement</returns>
         protected Vector3 CalculatePositionForPlatforms(int index)
         {
             int row = index / gridX;
             int column = index % gridX;
 
             float rowSpace = 0;
-            int count = Mathf.Min(row, spacingZ.Length-1);
+            int count = Mathf.Min(row, spacingZ.Length - 1);
             for (int i = 0; i <= count; i++)
             {
                 rowSpace += spacingZ[i];
@@ -58,7 +72,12 @@ namespace HappyLemonGames.Blast
             return transform.TransformPoint(localPos);
         }
 
-        // Returns world position for specified grid index
+        /// <summary>
+        /// Returns world position for specified grid index
+        /// Provides safe access to platform positions with bounds checking
+        /// </summary>
+        /// <param name="index">Linear index of the platform in grid sequence</param>
+        /// <returns>World position of the platform or fallback position if invalid</returns>
         public virtual Vector3 GetWorldPosition(int index)
         {
             if (index < 0 || index > activePlatform.Count - 1)
@@ -70,6 +89,13 @@ namespace HappyLemonGames.Blast
                 return activePlatform[index].position;
             }
         }
+
+        /// <summary>
+        /// Gets the position of the last platform in specified column
+        /// Useful for finding bottom positions in column-based layouts
+        /// </summary>
+        /// <param name="column">Column index to query</param>
+        /// <returns>World position of last platform in column or fallback position</returns>
         public Vector3 GetLastPosAtColumn(int column)
         {
             if (column < 0 || column >= gridX || activePlatform.Count == 0)
@@ -77,11 +103,9 @@ namespace HappyLemonGames.Blast
                 return new Vector3(0, 0, -10);
             }
 
-            // Calculate the index of the last platform in the column
             int totalRows = Mathf.CeilToInt((float)activePlatform.Count / gridX);
             int lastIndexInColumn = (totalRows - 1) * gridX + column;
 
-            // If the calculated index is beyond active platforms, find the previous one
             if (lastIndexInColumn >= activePlatform.Count)
             {
                 lastIndexInColumn -= gridX;
@@ -89,23 +113,34 @@ namespace HappyLemonGames.Blast
 
             return activePlatform[lastIndexInColumn].position;
         }
-        //Checks if there are 2 spaces
+
+        /// <summary>
+        /// Checks if there are 2 consecutive spaces available
+        /// Virtual method for derived classes to implement specific availability logic
+        /// </summary>
+        /// <returns>True if two consecutive positions are available</returns>
         public virtual bool HasSpotForTowerPair()
         {
-            // Optional override in derived classes
             return false;
         }
-        //returns 2 consecutivePositions or empty
+
+        /// <summary>
+        /// Returns 2 consecutive positions or empty list
+        /// Virtual method for derived classes to implement pair positioning
+        /// </summary>
+        /// <returns>List of two consecutive positions or empty list</returns>
         public virtual List<Vector3> GetConsecutivePositionsForPair()
         {
-            // Optional override in derived classes
             return new List<Vector3>();
         }
 
-        // Frees platform position for reuse (override in derived classes)
+        /// <summary>
+        /// Frees platform position for reuse
+        /// Virtual method for derived classes to implement position management
+        /// </summary>
+        /// <param name="position">World position to free</param>
         public virtual void FreePlatformAtPosition(Vector3 position)
         {
-            // Optional override in derived classes
         }
     }
 }

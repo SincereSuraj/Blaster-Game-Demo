@@ -6,7 +6,10 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Handles individual block behavior, visuals, and pool management
+    /// <summary>
+    /// Handles individual block behavior, visual effects, physics interactions, and object pool management
+    /// Manages block breaking, jiggle animations, and collision responses
+    /// </summary>
     public class Block : MonoBehaviour
     {
         [SerializeField] private MeshRenderer meshRenderer;
@@ -38,7 +41,11 @@ namespace HappyLemonGames.Blast
         public bool IsBreakable => isBreakable;
         public BlockColor BlockColor => _assignedinfo?.color ?? BlockColor.Unassigned;
 
-        // Initializes block components and event subscriptions
+        // ===== LIFECYCLE METHODS =====
+
+        /// <summary>
+        /// Initialize component references and subscribe to column events
+        /// </summary>
         void Start()
         {
             columnController = GetComponentInParent<BlockFeederColumn>();
@@ -49,18 +56,30 @@ namespace HappyLemonGames.Blast
             targetScale = originalScale;
         }
 
+        /// <summary>
+        /// Clean up event subscriptions to prevent memory leaks
+        /// </summary>
         void OnDestroy()
         {
             if (columnController != null)
                 columnController.OnSlideDeltaZ -= HandleSlideDeltaZ;
         }
 
+        // ===== PHYSICS & ANIMATION =====
+
         private float lastDeltaZ = 0;
 
-        // Processes column sliding movement for jiggle effects
+        /// <summary>
+        /// Processes column sliding movement for jiggle effects
+        /// Accumulates delta Z changes for physics-based animation
+        /// </summary>
+        /// <param name="deltaZ">Change in Z position from column sliding</param>
         void HandleSlideDeltaZ(float deltaZ) => lastDeltaZ += deltaZ;
 
-        // Updates block scale for jiggle animation effects
+        /// <summary>
+        /// Updates block scale for jiggle animation effects based on column movement
+        /// Uses spring physics for smooth settling after movement
+        /// </summary>
         private void FixedUpdate()
         {
             if (!isBreaking)
@@ -86,7 +105,18 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Configures block with material, data, and break callback
+        // ===== INITIALIZATION & CONFIGURATION =====
+
+        /// <summary>
+        /// Configures block with material, data, and break callback functions
+        /// Sets up block for specific position in the column stack
+        /// </summary>
+        /// <param name="colorMaterial">Material for block visual appearance</param>
+        /// <param name="assignedInfo">Block data including color and reference</param>
+        /// <param name="stackPosY">Y position in the vertical stack</param>
+        /// <param name="onBlockMark">Callback when block is marked as target</param>
+        /// <param name="onBlockBreak">Callback when block is broken</param>
+        /// <param name="isBreakable">Whether block can be broken initially</param>
         public virtual void SetBlockConfig(Material colorMaterial, FeedingBlockInfo assignedInfo, float stackPosY,
             Func<float, bool> onBlockMark, Func<FeedingBlockInfo, bool> onBlockBreak, bool isBreakable = false)
         {
@@ -103,8 +133,12 @@ namespace HappyLemonGames.Blast
             gameObject.SetActive(true);
         }
 
+        // ===== BLOCK INTERACTIONS =====
 
-        // Temporarily marks block as non-breakable (fail-safe)
+        /// <summary>
+        /// Temporarily marks block as non-breakable when targeted (fail-safe mechanism)
+        /// Prevents multiple towers from targeting the same block simultaneously
+        /// </summary>
         public virtual void MarkTarget()
         {
             if (isBreakable)
@@ -115,12 +149,23 @@ namespace HappyLemonGames.Blast
                 //if (gameObject.activeSelf) StartCoroutine(RevokeTarget());
             }
         }
+
+        /// <summary>
+        /// Coroutine: Handles marked callback after brief delay
+        /// Delay ensures timing is less than firing cooldown to prevent race conditions
+        /// </summary>
         private IEnumerator IEMarkedCallback()
         {
             yield return new WaitForSeconds(0.02f); // this time should be less than the firing cooldown
             _onBlockMarkRef?.Invoke(stackPosY);
         }
-        // Breaks block with visual/audio effects if color matches
+
+        /// <summary>
+        /// Breaks block with visual/audio effects if color matches shooter
+        /// Triggers haptic feedback, sound, and particle effects
+        /// </summary>
+        /// <param name="color">Color of the shooting tower for validation</param>
+        /// <returns>True if block was successfully broken</returns>
         public virtual bool BreakBlock(BlockColor color)
         {
             if (_onBlockBreakRef?.Invoke(_assignedinfo) == true && color.Equals(BlockColor))
@@ -136,7 +181,10 @@ namespace HappyLemonGames.Blast
             return false;
         }
 
-        // Handles scale animation and pool return during break sequence
+        /// <summary>
+        /// Coroutine: Handles scale animation and pool return during break sequence
+        /// Creates shrinking effect before returning block to pool
+        /// </summary>
         protected virtual IEnumerator IEScaleAnimateAndReturn()
         {
             isBreaking = true;
@@ -153,7 +201,11 @@ namespace HappyLemonGames.Blast
             GoBackToPool();
         }
 
-        // Pushes block away with animation when hit
+        /// <summary>
+        /// Pushes block away with animation when hit (visual feedback)
+        /// Prevents multiple simultaneous push animations
+        /// </summary>
+        /// <param name="pushVector">Direction and distance to push block</param>
         public void PushAwayBlock(Vector3 pushVector)
         {
             if (isAnimatingPush) return;
@@ -165,13 +217,11 @@ namespace HappyLemonGames.Blast
                 .OnComplete(() => isAnimatingPush = false));
         }
 
-        // Restores breakable state after temporary mark
-        private IEnumerator RevokeTarget()
-        {
-            yield return new WaitForSeconds(0.5f);
-            isBreakable = true;
-        }
+        // ===== COLLISION HANDLING =====
 
+        /// <summary>
+        /// Handles collision with roof trigger to prevent blocks from going too high
+        /// </summary>
         private void OnTriggerEnter(Collider other)
         {
             if (other.CompareTag("Roof"))
@@ -179,6 +229,10 @@ namespace HappyLemonGames.Blast
                 transform.localPosition = new Vector3(transform.localPosition.x, 0, transform.localPosition.z);
             }
         }
+
+        /// <summary>
+        /// Handles exit from roof trigger to return block to proper stack position
+        /// </summary>
         private void OnTriggerExit(Collider other)
         {
             if (other.CompareTag("Roof"))
@@ -187,14 +241,21 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Returns block to pool for reuse
+        // ===== POOL MANAGEMENT =====
+
+        /// <summary>
+        /// Returns block to pool for reuse after resetting state
+        /// </summary>
         public virtual void GoBackToPool()
         {
             ResetBlock();
             BlockPool.Instance.ReturnBlock(this);
         }
 
-        // Resets block to default state for pooling
+        /// <summary>
+        /// Resets block to default state for object pooling
+        /// Clears all references and stops active animations
+        /// </summary>
         private void ResetBlock()
         {
             _assignedinfo = null;
@@ -205,6 +266,10 @@ namespace HappyLemonGames.Blast
             gameObject.SetActive(false);
         }
 
+        /// <summary>
+        /// Enables block breaking capability
+        /// Used when block becomes the topmost breakable block in stack
+        /// </summary>
         public void CanBreakNow() => isBreakable = true;
     }
 }

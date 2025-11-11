@@ -4,13 +4,15 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages game level data, win conditions, and column coordination
+    /// <summary>
+    /// Manages game level data, win conditions, and column coordination
+    /// Tracks block counts, handles game progression, and triggers win state
+    /// </summary>
     public class TrayDataController : Singleton<TrayDataController>
     {
         [Header("References")]
         [SerializeField] private LevelDataCollection levelDataCollection;
         [SerializeField] private List<BlockFeederColumn> feederColumns = new();
-
 
         private int currentLevel = 1;
         private List<ColumnData> columns = new();
@@ -23,11 +25,15 @@ namespace HappyLemonGames.Blast
         public static Action<Block> onBlockBroken;
         public static Action<int> onGameWon;
 
-        // Initializes level data and sets up columns
+        // ===== INITIALIZATION =====
+
+        /// <summary>
+        /// Initializes level data and sets up columns based on current level
+        /// </summary>
         private void Start()
         {
             currentLevel = GameManager.Instance.CurrentLevel;
-            columns = levelDataCollection.levels[currentLevel].columns;
+            columns = levelDataCollection.GetLevel(currentLevel).columns;
             for (int i = 0; i < feederColumns.Count; i++)
                 feederColumns[i].SetLevelLayoutInfo(columns[i]);
 
@@ -37,7 +43,12 @@ namespace HappyLemonGames.Blast
             onBlockBroken += DecreamentLiveBlockCount;
         }
 
-        // Tracks remaining blocks and triggers win condition
+        // ===== GAME PROGRESSION =====
+
+        /// <summary>
+        /// Tracks remaining blocks and triggers win condition when all are broken
+        /// </summary>
+        /// <param name="_">Block that was broken (unused)</param>
         private void DecreamentLiveBlockCount(Block _)
         {
             numberOfBlocksLeft--;
@@ -48,6 +59,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Clean up event subscriptions to prevent memory leaks
+        /// </summary>
         private void OnDestroy()
         {
             onBlockBroken -= DecreamentLiveBlockCount;

@@ -2,6 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Manages object pooling for block break particle effects
+/// Optimizes performance by reusing particle systems instead of instantiating new ones
+/// </summary>
 public class BlockBreakParticleEffectPool : Singleton<BlockBreakParticleEffectPool>
 {
     [Header("Pool Config")]
@@ -10,14 +14,20 @@ public class BlockBreakParticleEffectPool : Singleton<BlockBreakParticleEffectPo
 
     private Queue<ParticleSystem> particlePool = new Queue<ParticleSystem>();
 
-    // Initializes pool with preloaded effects
+    // ===== INITIALIZATION =====
+
+    /// <summary>
+    /// Initialize pool with preloaded effects during Awake
+    /// </summary>
     protected override void Awake()
     {
         base.Awake();
         PrewarmPool();
     }
 
-    // Adds preloaded effects to available pool
+    /// <summary>
+    /// Adds preloaded effects to available pool and resets their state
+    /// </summary>
     private void PrewarmPool()
     {
         foreach (var ps in preLoadedEffects)
@@ -27,7 +37,13 @@ public class BlockBreakParticleEffectPool : Singleton<BlockBreakParticleEffectPo
         }
     }
 
-    // emits particles once in given position
+    // ===== PARTICLE EFFECT MANAGEMENT =====
+
+    /// <summary>
+    /// Plays particle effect at specified position using pooled system
+    /// Creates new particle system if pool is empty
+    /// </summary>
+    /// <param name="position">World position to play effect at</param>
     public void PlayEffectAt(Vector3 position)
     {
         ParticleSystem ps;
@@ -42,6 +58,11 @@ public class BlockBreakParticleEffectPool : Singleton<BlockBreakParticleEffectPo
         StartCoroutine(ReturnAfter(ps, ps.main.duration));
     }
 
+    /// <summary>
+    /// Coroutine: Returns particle system to pool after effect duration
+    /// </summary>
+    /// <param name="ps">Particle system to return</param>
+    /// <param name="time">Duration to wait before returning</param>
     private IEnumerator ReturnAfter(ParticleSystem ps, float time)
     {
         yield return new WaitForSeconds(time);

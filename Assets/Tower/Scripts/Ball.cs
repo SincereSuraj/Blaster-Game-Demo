@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Handles ball projectile behavior, targeting, and collision detection
+    /// <summary>
+    /// Handles ball projectile behavior, targeting, collision detection, and object pooling integration
+    /// Manages ball movement, target acquisition, and collision effects with blocks
+    /// </summary>
     public class Ball : MonoBehaviour
     {
         public float speed = 3;
@@ -12,7 +15,15 @@ namespace HappyLemonGames.Blast
         private Block targetBlock;
         private BlockColor towerColor;
 
-        // Shoots ball towards specified target block with color matching
+        // ===== SHOOTING =====
+
+        /// <summary>
+        /// Shoots ball towards specified target block with color matching
+        /// Initializes ball position, target reference, and activates the projectile
+        /// </summary>
+        /// <param name="shootPos">Starting world position for the ball launch</param>
+        /// <param name="targetBlock">Block component to target and attempt to break</param>
+        /// <param name="color">Color type of the attacking tower for block matching logic</param>
         public void Shoot(Vector3 shootPos, Block targetBlock, BlockColor color)
         {
             if (targetBlock == null)
@@ -26,7 +37,12 @@ namespace HappyLemonGames.Blast
             gameObject.SetActive(true);
         }
 
-        // Updates ball movement and handles target reaching
+        // ===== MOVEMENT & TARGETING =====
+
+        /// <summary>
+        /// Updates ball movement each frame and handles target reaching logic
+        /// Manages continuous movement towards target and triggers break attempts on proximity
+        /// </summary>
         private void Update()
         {
             if (target != null && targetGameObject.activeSelf)
@@ -51,7 +67,11 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Handles collision with non-target blocks for push effects
+        /// <summary>
+        /// Handles collision with non-target blocks to apply push effects
+        /// Creates visual feedback when balls pass near blocks without targeting them
+        /// </summary>
+        /// <param name="other">The collider of the block that was hit</param>
         private void OnTriggerEnter(Collider other)
         {
             if (other.CompareTag("Block"))
@@ -66,7 +86,12 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Resets ball state and returns it to object pool
+        // ===== CLEANUP AND POOLING =====
+
+        /// <summary>
+        /// Resets ball state and returns it to object pool for reuse
+        /// Clears all target references and deactivates the ball GameObject
+        /// </summary>
         private void ResetAndPool()
         {
             transform.position = new Vector3(0, 0, -50);

@@ -6,7 +6,10 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages vertical column of blocks, stacking, and breaking logic
+    /// <summary>
+    /// Manages vertical column of blocks, stacking logic, and breaking mechanics
+    /// Handles block arrangement, column sliding, and progression through level data
+    /// </summary>
     public class BlockFeederColumn : MonoBehaviour
     {
         [Header("Layout Settings")]
@@ -24,7 +27,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] private ColorMaterialReference colorMaterialRef;
 
         private int currentFillIndex = 0;
-        private int currentMarkIndex = 0,currentBreakIndex = 0;
+        private int currentMarkIndex = 0, currentBreakIndex = 0;
         private Dictionary<int, VertStack> blockStacks = new Dictionary<int, VertStack>();
         private List<VertStackData> columnData;
 
@@ -33,14 +36,22 @@ namespace HappyLemonGames.Blast
         private Coroutine slideRoutine;
         public event Action<float> OnSlideDeltaZ;
 
-        // Applies level layout data to initialize column
+        // ===== INITIALIZATION =====
+
+        /// <summary>
+        /// Applies level layout data to initialize column structure
+        /// </summary>
+        /// <param name="columnData">Level data defining block arrangement and colors</param>
         public void SetLevelLayoutInfo(ColumnData columnData)
         {
             this.columnData = new List<VertStackData>(columnData.vertStacks);
             InitialFill();
         }
 
-        // Fills column with initial blocks from level data
+        /// <summary>
+        /// Fills column with initial blocks from level data
+        /// Creates breakable rows and sets up initial block configuration
+        /// </summary>
         public void InitialFill()
         {
             ClearExistingBlocks();
@@ -99,7 +110,12 @@ namespace HappyLemonGames.Blast
             //StartCoroutine(IEPollTargetForTowers());
         }
 
-        // Creates and positions new block in column
+        /// <summary>
+        /// Creates and positions new block in column at specified height
+        /// </summary>
+        /// <param name="posY">Y position in the column stack</param>
+        /// <param name="color">Color of block to create</param>
+        /// <returns>Newly created block instance</returns>
         private Block CreateNewBlock(float posY = 0f, BlockColor color = BlockColor.Red)
         {
             var block = color.Equals(BlockColor.Pig) ? BlockPool.Instance.GetPiggyBlock() : BlockPool.Instance.GetBlock();
@@ -109,7 +125,15 @@ namespace HappyLemonGames.Blast
             block.transform.localRotation = Quaternion.identity;
             return block;
         }
-        //Handle Block mark and make next block breakable
+
+        // ===== BLOCK INTERACTION HANDLERS =====
+
+        /// <summary>
+        /// Handle block mark and make next block breakable in sequence
+        /// Manages progression through vertical stacks when blocks are targeted
+        /// </summary>
+        /// <param name="posY">Y position of marked block</param>
+        /// <returns>True if mark was processed successfully</returns>
         private bool OnBlockMark(float posY)
         {
             int stackCounter = Mathf.RoundToInt((posY - bottomBlockPosY) / blockVerticalSpacing);
@@ -140,7 +164,12 @@ namespace HappyLemonGames.Blast
             return true;
         }
 
-        // Handles block break column sliding
+        /// <summary>
+        /// Handles block break column sliding and stack progression
+        /// Triggers column movement when stack is depleted
+        /// </summary>
+        /// <param name="brokenStackInfo">Information about the broken block</param>
+        /// <returns>True if break was processed successfully</returns>
         private bool OnBlockBreak(FeedingBlockInfo brokenStackInfo)
         {
             if (blockStacks[currentBreakIndex].Top != brokenStackInfo)
@@ -165,7 +194,12 @@ namespace HappyLemonGames.Blast
             return true;
         }
 
-        // Animates column sliding movement with easing
+        // ===== COLUMN ANIMATION =====
+
+        /// <summary>
+        /// Coroutine: Animates column sliding movement with easing
+        /// Smoothly moves column to new position after block removal
+        /// </summary>
         IEnumerator IESlideColumn()
         {
             yield return new WaitForSeconds(idleToSlidingDelay);
@@ -200,9 +234,19 @@ namespace HappyLemonGames.Blast
             slideRoutine = null;
         }
 
+        /// <summary>
+        /// Cubic easing function for smooth animation
+        /// </summary>
+        /// <param name="t">Normalized time value (0-1)</param>
+        /// <returns>Eased time value</returns>
         float EaseOutCubic(float t) => 1f - Mathf.Pow(1f - t, 3f);
 
-        // Adds new row of blocks at top of column
+        // ===== COLUMN MANAGEMENT =====
+
+        /// <summary>
+        /// Adds new row of blocks at top of column
+        /// Used when column slides and needs new blocks at the back
+        /// </summary>
         private void AddNewRowAtTop()
         {
             float startY = bottomBlockPosY;
@@ -232,7 +276,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Clears all blocks and resets column state
+        /// <summary>
+        /// Clears all blocks and resets column state to initial condition
+        /// </summary>
         private void ClearExistingBlocks()
         {
             foreach (var kvp in blockStacks)
@@ -248,7 +294,12 @@ namespace HappyLemonGames.Blast
         }
     }
 
-    // Represents vertical stack of blocks in column
+    // ===== SUPPORTING CLASSES =====
+
+    /// <summary>
+    /// Represents vertical stack of blocks in a column row
+    /// Manages block order and access within a single row
+    /// </summary>
     public class VertStack
     {
         public int rowIndex;
@@ -263,7 +314,10 @@ namespace HappyLemonGames.Blast
         public List<FeedingBlockInfo> GetList() => blocks.ToList();
     }
 
-    // Stores block color and reference data
+    /// <summary>
+    /// Stores block color and reference data for feeding system
+    /// Used to track block information throughout the column system
+    /// </summary>
     [Serializable]
     public class FeedingBlockInfo
     {

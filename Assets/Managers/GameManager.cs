@@ -1,10 +1,12 @@
-using NUnit;
 using System;
 using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages game state, player progress, and persistent data across sessions
+    /// <summary>
+    /// Manages game state, player progress, and persistent data across sessions
+    /// Central hub for game configuration, progression, and player preferences
+    /// </summary>
     public class GameManager : Singleton<GameManager>
     {
         private const string LEVELSAVE_KEY = "ThisisBlastCurrentLevel";
@@ -29,6 +31,11 @@ namespace HappyLemonGames.Blast
         private bool hapticsEnabled = true;
         private int cacheCoin = 0;
 
+        // ===== PUBLIC PROPERTIES WITH PERSISTENCE =====
+
+        /// <summary>
+        /// Current player level with automatic PlayerPrefs saving
+        /// </summary>
         public int CurrentLevel
         {
             get { return currentLevel; }
@@ -39,6 +46,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Player coin balance with automatic PlayerPrefs saving
+        /// </summary>
         public int Coins
         {
             get { return coins; }
@@ -49,6 +59,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Index of currently active new feature with automatic saving
+        /// </summary>
         public int NewFeatureIndex
         {
             get { return newFeatureIndex; }
@@ -59,6 +72,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Progress toward unlocking next feature (0-1 range) with automatic saving
+        /// </summary>
         public float NewFeatureProgress
         {
             get { return newFeatureProgress; }
@@ -69,6 +85,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// SFX mute state with automatic PlayerPrefs saving
+        /// </summary>
         public bool SfxMute
         {
             get { return sfxMute; }
@@ -79,6 +98,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Background music mute state with automatic PlayerPrefs saving
+        /// </summary>
         public bool BgMute
         {
             get { return bgMuted; }
@@ -89,6 +111,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Haptic feedback enabled state with automatic PlayerPrefs saving
+        /// </summary>
         public bool HapticsEnabled
         {
             get { return hapticsEnabled; }
@@ -99,8 +124,17 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Event triggered when coin value changes, providing old and new values
+        /// </summary>
         public static Action<int, int> onCoinValueChanged;      // < old coin value, new coin value>
-        // Initializes game data from player preferences
+
+        // ===== INITIALIZATION =====
+
+        /// <summary>
+        /// Initializes game data from player preferences on startup
+        /// Sets up default values for new players and configures application settings
+        /// </summary>
         void Start()
         {
             currentLevel = PlayerPrefs.GetInt(LEVELSAVE_KEY, 1);
@@ -116,7 +150,9 @@ namespace HappyLemonGames.Blast
             onCoinValueChanged?.Invoke(coins, coins);
         }
 
-        // Saves cached coins when application quits
+        /// <summary>
+        /// Saves cached coins when application quits to prevent data loss
+        /// </summary>
         private void OnApplicationQuit()
         {
             if (cacheCoin > 0)
@@ -126,6 +162,12 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        // ===== SCENE MANAGEMENT =====
+
+        /// <summary>
+        /// Determines which game scene to load based on current level progression
+        /// Loads hard levels every 10th level for variety
+        /// </summary>
         private void GameSceneSelect()
         {
             if (currentLevel % 10 == 9)
@@ -138,14 +180,20 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Loads next level and saves progress
+        /// <summary>
+        /// Loads next level and saves progression data
+        /// </summary>
+        /// <param name="completedLevel">The level that was just completed</param>
         public void LoadNextLevel(int completedLevel)
         {
             SaveLevelCompleteData();
             GameSceneSelect();
         }
 
-        // Saves level completion data and updates feature progress
+        /// <summary>
+        /// Saves level completion data and updates feature progression
+        /// Advances to next feature when progress reaches 100%
+        /// </summary>
         private void SaveLevelCompleteData()
         {
             CurrentLevel++;
@@ -159,39 +207,62 @@ namespace HappyLemonGames.Blast
             cacheCoin = 0;
         }
 
-        // Restarts current level without saving progress
+        /// <summary>
+        /// Restarts current level without saving progress or awarding coins
+        /// </summary>
+        /// <param name="level">Current level to restart</param>
         public void LoadSameLevel(int level)
         {
             cacheCoin = 0;
             GameSceneSelect();
         }
 
-        // Caches win coins for later saving
+        // ===== PROGRESSION MANAGEMENT =====
+
+        /// <summary>
+        /// Caches win coins for later saving when level completion is confirmed
+        /// </summary>
+        /// <param name="winCoin">Number of coins earned from level completion</param>
         public void LevelCompleteAndRestingWinPanel(int winCoin)
         {
             cacheCoin = winCoin;
         }
 
-        // Retrieves tutorial prefab for specific level
+        /// <summary>
+        /// Retrieves tutorial prefab for specific level if available
+        /// </summary>
+        /// <param name="level">Level number to get tutorial for</param>
+        /// <returns>Tutorial prefab or null if no tutorial for this level</returns>
         public GameObject GetTutorialPrefab(int level)
         {
             return tutorialdataController.GetTutorialPrefab(level);
         }
 
-        // Gets current active feature information
+        /// <summary>
+        /// Gets current active feature information for UI display
+        /// </summary>
+        /// <returns>FeatureInfo containing sprite and progression data</returns>
         public FeatureInfo GetActiveFeatureInfo()
         {
             return newFeatureListController.GetFeatureOfIndex(NewFeatureIndex);
         }
 
-        // Adds coins to player inventory
+        // ===== CURRENCY MANAGEMENT =====
+
+        /// <summary>
+        /// Adds coins to player inventory and triggers change event
+        /// </summary>
+        /// <param name="addValue">Number of coins to add</param>
         public void AddCoin(int addValue)
         {
             onCoinValueChanged?.Invoke(Coins, Coins + addValue);
             Coins += addValue;
         }
 
-        // Removes coins from player inventory
+        /// <summary>
+        /// Removes coins from player inventory (for purchases)
+        /// </summary>
+        /// <param name="decValue">Number of coins to remove</param>
         public void DecreaseCoin(int decValue)
         {
             Coins -= decValue;

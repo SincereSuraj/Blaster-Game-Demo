@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages tutorial sequence progression and screen transitions
+    /// <summary>
+    /// Manages tutorial sequence progression and screen transitions
+    /// Handles multi-step tutorial flows with optional time scaling pauses
+    /// </summary>
     public class Tutorialpanel : MonoBehaviour
     {
         [SerializeField] private List<GameObject> tutorialSequence = new();
@@ -11,7 +14,10 @@ namespace HappyLemonGames.Blast
         private int sequenceCounter = 0;
         private HUD parentHUD;
 
-        // Initializes tutorial sequence and displays first screen
+        /// <summary>
+        /// Initializes tutorial sequence and displays first screen
+        /// Sets up time scaling if configured for pause during tutorial
+        /// </summary>
         void Start()
         {
             parentHUD = GetComponentInParent<HUD>();
@@ -19,7 +25,10 @@ namespace HappyLemonGames.Blast
             if (hasTimeScaledPause) Time.timeScale = 0;
         }
 
-        // Advances to next tutorial screen or closes tutorial when complete
+        /// <summary>
+        /// Advances to next tutorial screen or closes tutorial when complete
+        /// Handles screen transitions and final tutorial cleanup
+        /// </summary>
         public void TotorialClicked()
         {
             tutorialSequence[sequenceCounter++].SetActive(false);

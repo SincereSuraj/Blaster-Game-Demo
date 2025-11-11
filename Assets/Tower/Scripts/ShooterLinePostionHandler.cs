@@ -4,12 +4,22 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
+    /// <summary>
+    /// Handles shooter line position management for tower placement on attack platforms
+    /// Manages platform availability and consecutive position allocation for linked towers
+    /// </summary>
     public class ShooterLinePostionHandler : TowerGridPositionHandler
     {
-        Dictionary<Vector3, bool> ShooterPlatformAvailability;
-        private List<Vector3> platformPositionsInOrder; // Store positions in grid order
+        private Dictionary<Vector3, bool> ShooterPlatformAvailability;
+        private List<Vector3> platformPositionsInOrder;
 
-        // Sets up grid positions and initializes platform availability
+        /// <summary>
+        /// Sets up grid positions and initializes platform availability tracking
+        /// Configures shooter line layout and prepares platform management system
+        /// </summary>
+        /// <param name="gridX">Number of horizontal grid positions available</param>
+        /// <param name="elementCount">Total number of elements to accommodate in grid</param>
+        /// <returns>Always returns 1 as shooter line operates in single row</returns>
         public override int SetupGridForCount(int gridX, int elementCount)
         {
             this.gridX = gridX;
@@ -35,13 +45,18 @@ namespace HappyLemonGames.Blast
             return 1;
         }
 
-        // Gets next available world position for shooter placement
+        /// <summary>
+        /// Gets next available world position for shooter placement
+        /// Returns first available platform position in the shooter line
+        /// </summary>
+        /// <param name="index">Index parameter (unused in shooter line implementation)</param>
+        /// <returns>Available platform position or Vector3.down if no positions available</returns>
         public override Vector3 GetWorldPosition(int index)
         {
             Vector3 availablePlatform = ShooterPlatformAvailability.FirstOrDefault(kv => kv.Value).Key;
             if (availablePlatform == default || availablePlatform == null)
             {
-                return Vector3.down;    // Using Vector3.down to indicate no available position
+                return Vector3.down;
             }
             else
             {
@@ -49,12 +64,22 @@ namespace HappyLemonGames.Blast
                 return availablePlatform;
             }
         }
+
+        /// <summary>
+        /// Checks if there are at least 2 available spots for tower pairs
+        /// Used for linked tower placement validation
+        /// </summary>
+        /// <returns>True if 2 or more platform positions are available</returns>
         public override bool HasSpotForTowerPair()
         {
             return ShooterPlatformAvailability.Where(kv => kv.Value).Count() >= 2;
         }
 
-        // Get consecutive positions
+        /// <summary>
+        /// Gets consecutive platform positions for linked tower pairs
+        /// Finds and reserves two adjacent platform positions for partner towers
+        /// </summary>
+        /// <returns>List containing two consecutive platform positions or empty list if none available</returns>
         public override List<Vector3> GetConsecutivePositionsForPair()
         {
             var consecutivePairs = new List<Vector3>();
@@ -70,14 +95,18 @@ namespace HappyLemonGames.Blast
                     ShooterPlatformAvailability[currentPos] = false;
                     consecutivePairs.Add(nextPos);
                     ShooterPlatformAvailability[nextPos] = false;
-                    break; // Return first available consecutive pair
+                    break;
                 }
             }
 
             return consecutivePairs;
         }
 
-        // Frees platform position when shooter is removed
+        /// <summary>
+        /// Frees platform position when shooter is removed or relocated
+        /// Makes the position available for new tower placements
+        /// </summary>
+        /// <param name="position">World position of the platform to free</param>
         public override void FreePlatformAtPosition(Vector3 position)
         {
             if (ShooterPlatformAvailability.ContainsKey(position))

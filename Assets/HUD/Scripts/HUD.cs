@@ -9,10 +9,17 @@ using UnityEngine.UI;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages all UI panels, game progress, and user interface interactions
+    /// <summary>
+    /// Manages all UI panels, game progress, and user interface interactions
+    /// Handles game state transitions, powerups, settings, and visual feedback
+    /// </summary>
     public class HUD : MonoBehaviour
     {
         public const string CONFETTI_EFFECT_NAME = "confetti";
+
+        /// <summary>
+        /// Defines all available UI panel types for state management
+        /// </summary>
         enum PanelType
         {
             TutorialPanel,
@@ -75,7 +82,12 @@ namespace HappyLemonGames.Blast
         private int numberOfPiggyBlocks = 0;
         private int coins;
 
-        // Initializes UI components and subscribes to game events
+        // ===== INITIALIZATION =====
+
+        /// <summary>
+        /// Initializes UI components and subscribes to game events
+        /// Sets up button listeners for settings panel
+        /// </summary>
         void Start()
         {
             activePanel = PanelType.MainPanel;
@@ -90,7 +102,11 @@ namespace HappyLemonGames.Blast
             hapticsToggle.handleRect.GetComponent<Button>().onClick.AddListener(HapticsToggle);
         }
 
-        // Sets up UI elements when game scene loads
+        /// <summary>
+        /// Sets up UI elements when game scene loads
+        /// Configures level display, progress bars, and special objectives
+        /// </summary>
+        /// <param name="sceneName">Name of the loaded scene</param>
         public void SceneStart(string sceneName)
         {
             currentLevel = GameManager.Instance.CurrentLevel;
@@ -120,8 +136,12 @@ namespace HappyLemonGames.Blast
             powerupBar.DOMoveY(powerupBar.position.y + 200f, 0.3f).SetUpdate(true);
         }
 
-        //===== Bottom Bar Powerups ======
-        //check state of powerup
+        // ===== POWERUP MANAGEMENT =====
+
+        /// <summary>
+        /// Checks and updates powerup states based on current level
+        /// Locks/unlocks powerups and updates their display
+        /// </summary>
         private void checkPowerups()
         {
             foreach (PowerupSelectUI powerup in powerups)
@@ -136,7 +156,14 @@ namespace HappyLemonGames.Blast
                     powerup.countText.text = 0.ToString();
             }
         }
-        //Add 5 powerups for free when first unlocked
+
+        /// <summary>
+        /// Rewards powerup items with visual spawn animation
+        /// Used when players unlock new powerups or receive rewards
+        /// </summary>
+        /// <param name="spawnPosition">UI position to spawn items from</param>
+        /// <param name="powerupName">Name of the powerup to reward</param>
+        /// <param name="quantity">Number of powerups to add</param>
         public void RewardPowerup(RectTransform spawnPosition, string powerupName, int quantity)
         {
             PowerupSelectUI powerup = powerups.Where(powerup => powerup.name == powerupName).FirstOrDefault();
@@ -155,9 +182,12 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        //===== END OF BOTTOM BAR POWERUPS ======
+        // ===== TUTORIAL SYSTEM =====
 
-        // Checks and displays tutorial panel for new players
+        /// <summary>
+        /// Checks and displays tutorial panel for new players
+        /// Shows level-specific tutorial content when available
+        /// </summary>
         private void CheckTutorial()
         {
             GameObject tutorialRef = GameManager.Instance.GetTutorialPrefab(currentLevel);
@@ -169,6 +199,22 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        /// <summary>
+        /// Closes tutorial panel and returns to main game UI
+        /// </summary>
+        public void CloseTutorial()
+        {
+            activePanel = PanelType.MainPanel;
+            tutorialPanel.SetActive(false);
+            mainPanel.SetActive(true);
+        }
+
+        // ===== INPUT HANDLING =====
+
+        /// <summary>
+        /// Handles escape key input for panel navigation
+        /// Provides back button functionality throughout the UI
+        /// </summary>
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -194,17 +240,13 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        private void OnDestroy()
-        {
-            TrayDataController.onBlockBroken -= LevelProgress;
-            TrayDataController.onGameWon -= GameWon;
-            TowerContoller.onGameLost -= GameLost;
+        // ===== GAME STATE HANDLERS =====
 
-            if (GameSceneManager.Instance != null)
-                GameSceneManager.Instance.onSceneLoadComplete -= SceneStart;
-        }
-
-        // Handles game win state with visual effects and rewards
+        /// <summary>
+        /// Handles game win state with visual effects and rewards
+        /// Triggers win panel animation sequence
+        /// </summary>
+        /// <param name="winCoin">Number of coins awarded for winning</param>
         private void GameWon(int winCoin)
         {
             GameManager.Instance.LevelCompleteAndRestingWinPanel(winCoin);
@@ -212,63 +254,20 @@ namespace HappyLemonGames.Blast
             setUiInfo(winCoin);
         }
 
-        // Handles game lose state and shows giveup panel
+        /// <summary>
+        /// Handles game lose state and shows giveup panel
+        /// </summary>
         private void GameLost()
         {
             activePanel = PanelType.GiveupPanel;
             giveupPanel.SetActive(true);
         }
 
-        // Closes tutorial panel and returns to main game UI
-        public void CloseTutorial()
-        {
-            activePanel = PanelType.MainPanel;
-            tutorialPanel.SetActive(false);
-            mainPanel.SetActive(true);
-        }
-
-        // UI Button Methods
-        public void OpenSettings()
-        {
-            activePanel = PanelType.SettingPanel;
-            settingPanel.SetActive(true);
-            AudioManager.Instance.PlaySFX(popupOpen);
-            SetSwitch();
-        }
-
-        public void CloseSettings()
-        {
-            activePanel = PanelType.MainPanel;
-            settingPanel.SetActive(false);
-            AudioManager.Instance.PlaySFX(popupClose);
-        }
-
-        public void OpenLostPanel()
-        {
-            activePanel = PanelType.LosePanel;
-            losePanel.SetActive(true);
-            AudioManager.Instance.PlaySFX(popupClose);
-        }
-
-        public void GoToHome()
-        {
-            Application.Quit();
-            AudioManager.Instance.PlaySFX(popupClose);
-        }
-
-        public void PlayNextLevel()
-        {
-            GameManager.Instance.LoadNextLevel(currentLevel);
-            AudioManager.Instance.PlaySFX(popupOpen);
-        }
-
-        public void PlaySameLevel()
-        {
-            GameManager.Instance.LoadSameLevel(currentLevel);
-            AudioManager.Instance.PlaySFX(popupOpen);
-        }
-
-        // Updates level progress bar when blocks are broken
+        /// <summary>
+        /// Updates level progress bar when blocks are broken
+        /// Handles special piggy block counting and effects
+        /// </summary>
+        /// <param name="brokenBlock">The block that was broken</param>
         private void LevelProgress(Block brokenBlock)
         {
             if (brokenBlock.BlockColor.Equals(BlockColor.Pig))
@@ -291,10 +290,85 @@ namespace HappyLemonGames.Blast
             levelProgress.value = numberofBlocksBroken;
         }
 
+        // ===== UI PANEL MANAGEMENT =====
+
+        /// <summary>
+        /// Opens settings panel with current audio/haptics state
+        /// </summary>
+        public void OpenSettings()
+        {
+            activePanel = PanelType.SettingPanel;
+            settingPanel.SetActive(true);
+            AudioManager.Instance.PlaySFX(popupOpen);
+            SetSwitch();
+        }
+
+        /// <summary>
+        /// Closes settings panel and returns to main game
+        /// </summary>
+        public void CloseSettings()
+        {
+            activePanel = PanelType.MainPanel;
+            settingPanel.SetActive(false);
+            AudioManager.Instance.PlaySFX(popupClose);
+        }
+
+        /// <summary>
+        /// Opens lost/giveup panel for retry options
+        /// </summary>
+        public void OpenLostPanel()
+        {
+            activePanel = PanelType.LosePanel;
+            losePanel.SetActive(true);
+            AudioManager.Instance.PlaySFX(popupClose);
+        }
+
+        /// <summary>
+        /// Exits application (for standalone builds)
+        /// </summary>
+        public void GoToHome()
+        {
+            Application.Quit();
+            AudioManager.Instance.PlaySFX(popupClose);
+        }
+
+        /// <summary>
+        /// Loads next level in progression
+        /// </summary>
+        public void PlayNextLevel()
+        {
+            GameManager.Instance.LoadNextLevel(currentLevel);
+            AudioManager.Instance.PlaySFX(popupOpen);
+        }
+
+        /// <summary>
+        /// Reloads current level for retry
+        /// </summary>
+        public void PlaySameLevel()
+        {
+            GameManager.Instance.LoadSameLevel(currentLevel);
+            AudioManager.Instance.PlaySFX(popupOpen);
+        }
+
+        // ===== COIN MANAGEMENT =====
+
+        /// <summary>
+        /// Adds one coin to player's total
+        /// </summary>
         public void AddOneCoin()
         {
             GameManager.Instance.AddCoin(1);
         }
+
+        /// <summary>
+        /// Coroutine: Spawns items with visual effects and incremental counting
+        /// Used for coin rewards and powerup animations
+        /// </summary>
+        /// <param name="spawnPosition">World position to spawn items</param>
+        /// <param name="itemName">Type of item to spawn</param>
+        /// <param name="quantity">Number of items to spawn</param>
+        /// <param name="incrementer">Callback for each item collected</param>
+        /// <param name="interval">Time between item spawns</param>
         private IEnumerator IESpawnItem(Vector3 spawnPosition, string itemName = "coins", int quantity = 1, Action incrementer = null, float interval = 0.15f)
         {
             AudioManager.Instance.PlaySFX(itemSpawn);
@@ -305,8 +379,12 @@ namespace HappyLemonGames.Blast
             }
         }
 
+        // ===== WIN PANEL MANAGEMENT =====
 
-        // Configures win panel with level completion data
+        /// <summary>
+        /// Configures win panel with level completion data and feature progress
+        /// </summary>
+        /// <param name="winCoin">Coins awarded for level completion</param>
         public void setUiInfo(int winCoin)
         {
             winPanelLevelText.text = $"Level {currentLevel}";
@@ -325,7 +403,13 @@ namespace HappyLemonGames.Blast
             StartCoroutine(IEWinPanelSequence(winCoin, increament, currentFeatureProgress));
         }
 
-        // Animates win panel fade-in and coin reward effects
+        /// <summary>
+        /// Coroutine: Animates win panel fade-in and coin reward effects
+        /// Handles background fade, title animation, and feature progress display
+        /// </summary>
+        /// <param name="winCoin">Coins to award</param>
+        /// <param name="featureProgress">Progress increment for new feature</param>
+        /// <param name="currentValue">Current feature progress value</param>
         private IEnumerator IEWinPanelSequence(int winCoin, float featureProgress, float currentValue)
         {
             winPanel.SetActive(true);
@@ -392,7 +476,12 @@ namespace HappyLemonGames.Blast
             winPanelButtonsParent.SetActive(true);
         }
 
-        // Animates new feature progress fill with visual feedback
+        /// <summary>
+        /// Coroutine: Animates new feature progress fill with visual feedback
+        /// Shows feature unlocking progression with percentage display
+        /// </summary>
+        /// <param name="featureProgress">Progress to add to current value</param>
+        /// <param name="currentValue">Starting progress value</param>
         private IEnumerator IENewFeatureFill(float featureProgress, float currentValue)
         {
             float maxFill = currentValue + featureProgress;
@@ -420,7 +509,11 @@ namespace HappyLemonGames.Blast
             newFeaturePercentage.text = $"{currentValue * 100:0}%";
         }
 
-        // Settings Panel Audio/Haptics Controls
+        // ===== SETTINGS PANEL CONTROLS =====
+
+        /// <summary>
+        /// Sets toggle switches to match current audio/haptics settings
+        /// </summary>
         private void SetSwitch()
         {
             sfxToggle.value = GameManager.Instance.SfxMute ? 0 : 1;
@@ -428,6 +521,9 @@ namespace HappyLemonGames.Blast
             hapticsToggle.value = GameManager.Instance.HapticsEnabled ? 1 : 0;
         }
 
+        /// <summary>
+        /// Toggles SFX audio mute state
+        /// </summary>
         private void SfxToggle()
         {
             bool newState = !GameManager.Instance.SfxMute;
@@ -435,6 +531,9 @@ namespace HappyLemonGames.Blast
             AudioManager.Instance.MuteSfxSource(newState);
         }
 
+        /// <summary>
+        /// Toggles background music mute state
+        /// </summary>
         private void BgToggle()
         {
             bool newState = !GameManager.Instance.BgMute;
@@ -442,13 +541,38 @@ namespace HappyLemonGames.Blast
             AudioManager.Instance.MuteBgSource(newState);
         }
 
+        /// <summary>
+        /// Toggles haptic feedback enabled state
+        /// </summary>
         private void HapticsToggle()
         {
             bool newState = !GameManager.Instance.HapticsEnabled;
             hapticsToggle.value = newState ? 1 : 0;
             AudioManager.Instance.EnableHaptics(newState);
         }
+
+        // ===== CLEANUP =====
+
+        /// <summary>
+        /// Clean up event subscriptions to prevent memory leaks
+        /// </summary>
+        private void OnDestroy()
+        {
+            TrayDataController.onBlockBroken -= LevelProgress;
+            TrayDataController.onGameWon -= GameWon;
+            TowerContoller.onGameLost -= GameLost;
+
+            if (GameSceneManager.Instance != null)
+                GameSceneManager.Instance.onSceneLoadComplete -= SceneStart;
+        }
     }
+
+    // ===== SUPPORTING CLASSES =====
+
+    /// <summary>
+    /// Represents a powerup UI element with unlock state and count display
+    /// Used in the powerup selection bar at bottom of screen
+    /// </summary>
     [Serializable]
     public class PowerupSelectUI
     {

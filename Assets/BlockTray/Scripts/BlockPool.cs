@@ -3,7 +3,10 @@ using System.Collections.Generic;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages object pooling system for Block reuse
+    /// <summary>
+    /// Manages object pooling system for Block instances to optimize performance
+    /// Reuses block objects instead of frequent instantiation/destruction
+    /// </summary>
     public class BlockPool : Singleton<BlockPool>
     {
         [Header("Pool Config")]
@@ -13,14 +16,20 @@ namespace HappyLemonGames.Blast
 
         private Queue<Block> blockPool = new Queue<Block>();
 
-        // Initializes pool with preloaded blocks
+        // ===== INITIALIZATION =====
+
+        /// <summary>
+        /// Initializes pool with preloaded blocks during Awake
+        /// </summary>
         protected override void Awake()
         {
             base.Awake();
             PrewarmPool();
         }
 
-        // Adds preloaded blocks to available pool
+        /// <summary>
+        /// Adds preloaded blocks to available pool and deactivates them
+        /// </summary>
         private void PrewarmPool()
         {
             foreach (var block in preLoadedBlocks)
@@ -30,7 +39,12 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Retrieves available block from pool or instantiates new one
+        // ===== POOL ACCESS METHODS =====
+
+        /// <summary>
+        /// Retrieves available block from pool or instantiates new one if empty
+        /// </summary>
+        /// <returns>Active Block instance ready for use</returns>
         public Block GetBlock()
         {
             if (blockPool.Count <= 0)
@@ -44,7 +58,12 @@ namespace HappyLemonGames.Blast
                 return blockPool.Dequeue();
             }
         }
-        //instantiates new piggy block of special case
+
+        /// <summary>
+        /// Instantiates new piggy block for special case (always creates new instance)
+        /// Piggy blocks are not pooled due to their special nature
+        /// </summary>
+        /// <returns>New piggy block instance</returns>
         public Block GetPiggyBlock()
         {
             var block = Instantiate(piggyBlockPrefab);
@@ -52,10 +71,14 @@ namespace HappyLemonGames.Blast
             return block;
         }
 
-        // Returns block to pool for future reuse
+        /// <summary>
+        /// Returns block to pool for future reuse
+        /// Resets block parent and adds back to available queue
+        /// </summary>
+        /// <param name="block">Block instance to return to pool</param>
         public void ReturnBlock(Block block)
         {
-            block.transform.SetParent(transform,false);
+            block.transform.SetParent(transform, false);
             blockPool.Enqueue(block);
         }
     }

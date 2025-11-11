@@ -5,7 +5,10 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Defines complete level layout with blocks and tower configuration
+    /// <summary>
+    /// Defines complete level layout with blocks and tower configuration
+    /// ScriptableObject that contains all data needed to generate a playable level
+    /// </summary>
     [CreateAssetMenu(fileName = "LevelData_", menuName = "SO/Level Data", order = 1)]
     public class LevelData : ScriptableObject
     {
@@ -19,7 +22,7 @@ namespace HappyLemonGames.Blast
         public int shooterLinePosCount = 1;
         public int inlineGridX = 1;
         public List<TowerRow> towerSequence = new List<TowerRow>();
-        [SerializeField]public List<TowerPair> towersConnect = new();
+        [SerializeField] public List<TowerPair> towersConnect = new();
 
         [HideInInspector] public int totalTowerCount = 0;
         [HideInInspector] public int piggyBlockCount = 0;
@@ -27,13 +30,24 @@ namespace HappyLemonGames.Blast
         public Dictionary<BlockColor, int> towerBallCount = new Dictionary<BlockColor, int>();
         private const int FixedColumnCount = 10;
 
-        // Gets block count for specific color
+        // ===== BLOCK COUNT METHODS =====
+
+        /// <summary>
+        /// Gets block count for specific color in this level
+        /// </summary>
+        /// <param name="color">Color to count blocks for</param>
+        /// <returns>Number of blocks of the specified color</returns>
         public int GetBlockCountByColor(BlockColor color)
         {
             return blocksCount != null && blocksCount.ContainsKey(color) ? blocksCount[color] : 0;
         }
 
-        // Ensures level has exactly 10 columns
+        // ===== LEVEL VALIDATION METHODS =====
+
+        /// <summary>
+        /// Ensures level has exactly 10 columns as required by the game system
+        /// Adds or removes columns to maintain fixed column count
+        /// </summary>
         public void EnsureColumns()
         {
             if (columns == null)
@@ -48,14 +62,22 @@ namespace HappyLemonGames.Blast
                 columns.RemoveAt(columns.Count - 1);
         }
 
-        // Calculates total number of blocks in level
+        /// <summary>
+        /// Calculates total number of blocks in level
+        /// Sums all blocks across all columns and vertical stacks
+        /// </summary>
+        /// <returns>Total block count</returns>
         public int TotalBlockCount()
         {
             EnsureColumns();
             return columns.Sum(c => c.vertStacks.Sum(v => Mathf.Max(0, v.blockCount)));
         }
 
-        // Finds maximum row count across all columns
+        /// <summary>
+        /// Finds maximum row count across all columns
+        /// Used for level difficulty assessment and UI layout
+        /// </summary>
+        /// <returns>Maximum number of rows in any column</returns>
         public int MaxRowCount()
         {
             EnsureColumns();
@@ -65,16 +87,63 @@ namespace HappyLemonGames.Blast
                     max = c.vertStacks.Count;
             return max;
         }
+
+        /// <summary>
+        /// Calculates and caches block counts by color for efficient access
+        /// </summary>
+        public void CalculateBlockCounts()
+        {
+            EnsureColumns();
+            blocksCount = new Dictionary<BlockColor, int>();
+            totalBlockCount = 0;
+            piggyBlockCount = 0;
+
+            foreach (var column in columns)
+            {
+                foreach (var stack in column.vertStacks)
+                {
+                    if (!blocksCount.ContainsKey(stack.color))
+                        blocksCount[stack.color] = 0;
+
+                    blocksCount[stack.color] += stack.blockCount;
+                    totalBlockCount += stack.blockCount;
+
+                    if (stack.color == BlockColor.Pig)
+                        piggyBlockCount += stack.blockCount;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets the number of tower pairs in this level
+        /// </summary>
+        /// <returns>Count of connected tower pairs</returns>
+        public int GetTowerPairCount()
+        {
+            return towersConnect?.Count ?? 0;
+        }
     }
+
+    // ===== SUPPORTING DATA STRUCTURES =====
+
+    /// <summary>
+    /// Represents a pair of connected towers for special gameplay mechanics
+    /// Towers in a pair share selection state and have visual connections
+    /// </summary>
     [Serializable]
     public class TowerPair
     {
-        public Vector2Int tower1Pos;   //x is row, y is column
-        public Vector2Int tower2Pos;   //x is row, y is column
+        [Tooltip("Position of first tower in pair (x = row, y = column)")]
+        public Vector2Int tower1Pos;
+
+        [Tooltip("Position of second tower in pair (x = row, y = column)")]
+        public Vector2Int tower2Pos;
     }
 
-
-    // Represents a row of towers in level layout
+    /// <summary>
+    /// Represents a row of towers in level layout
+    /// Contains multiple TowerInfo objects for tower sequencing
+    /// </summary>
     [Serializable]
     public class TowerRow
     {
@@ -90,22 +159,40 @@ namespace HappyLemonGames.Blast
             towers = clone.towers.Select(t => t != null ? new TowerInfo(t) : null).ToList();
         }
 
-        // Ensures tower list is initialized
+        /// <summary>
+        /// Ensures tower list is initialized
+        /// </summary>
         private void EnsureTower()
         {
             if (towers == null)
                 towers = new List<TowerInfo>();
         }
 
-        // Adds new tower to row
+        /// <summary>
+        /// Adds new tower to row
+        /// </summary>
+        /// <param name="newTower">TowerInfo to add to the row</param>
         public void AddNewTower(TowerInfo newTower)
         {
             EnsureTower();
             towers.Add(newTower);
         }
+
+        /// <summary>
+        /// Gets the number of towers in this row
+        /// </summary>
+        /// <returns>Count of towers in row</returns>
+        public int GetTowerCount()
+        {
+            EnsureTower();
+            return towers.Count;
+        }
     }
 
-    // Contains data for a single column in level layout
+    /// <summary>
+    /// Contains data for a single column in level layout
+    /// Represents one vertical stack of blocks in the game world
+    /// </summary>
     [Serializable]
     public class ColumnData
     {
@@ -133,14 +220,30 @@ namespace HappyLemonGames.Blast
             columnIndex = clone.columnIndex;
             vertStacks = new List<VertStackData>(clone.vertStacks);
         }
+
+        /// <summary>
+        /// Gets the total number of blocks in this column
+        /// </summary>
+        /// <returns>Sum of all block counts in vertical stacks</returns>
+        public int GetTotalBlockCount()
+        {
+            return vertStacks.Sum(stack => stack.blockCount);
+        }
     }
 
-    // Defines vertical stack of blocks with color and count
+    /// <summary>
+    /// Defines vertical stack of blocks with color and count
+    /// Represents a group of same-colored blocks stacked vertically
+    /// </summary>
     [Serializable]
     public class VertStackData
     {
+        [Tooltip("Color of blocks in this vertical stack")]
         public BlockColor color = BlockColor.Unassigned;
-        [Range(0, 10)] public int blockCount = 1;
+
+        [Tooltip("Number of blocks in this stack")]
+        [Range(0, 10)]
+        public int blockCount = 1;
 
         public VertStackData(BlockColor color, int blockCount)
         {

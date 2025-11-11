@@ -6,7 +6,10 @@ using UnityEngine;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages tower placement, merging, and game state progression
+    /// <summary>
+    /// Manages tower placement, merging, game state progression, and level initialization
+    /// Coordinates tower movement, selection, merging logic, and win/lose condition monitoring
+    /// </summary>
     public class TowerContoller : Singleton<TowerContoller>
     {
         [Header("References")]
@@ -38,14 +41,17 @@ namespace HappyLemonGames.Blast
 
         public static Action onGameLost;
 
-        // Initializes tower system with level data and grid setup
+        /// <summary>
+        /// Initializes tower system with level data and grid setup
+        /// Configures level parameters, grid systems, and initial tower placement
+        /// </summary>
         public void Start()
         {
             activeTowers = new Dictionary<int, Tower>();
             loadTowerPointer = new Dictionary<int, int>();
             shootLineTowerState = new List<Tower>();
             currentLevel = GameManager.Instance.CurrentLevel;
-            levelData = levelDataCollection.levels[currentLevel];
+            levelData = levelDataCollection.GetLevel(currentLevel);
             shooterGridX = levelData.shooterLinePosCount;
             inlineGridX = levelData.inlineGridX;
             DetectSurpriseColor();
@@ -60,7 +66,11 @@ namespace HappyLemonGames.Blast
 
             InitialFill();
         }
-        // Detect Surprise color presence and remove global material scroll if not found.
+
+        /// <summary>
+        /// Detect Surprise color presence and remove global material scroll if not found
+        /// Optimizes performance by disabling unnecessary visual effects
+        /// </summary>
         private void DetectSurpriseColor()
         {
             bool hasSurpriseColor = false;
@@ -82,7 +92,10 @@ namespace HappyLemonGames.Blast
                 Destroy(surpriseColorScroller);
         }
 
-        // Fills initial tower layout from level data
+        /// <summary>
+        /// Fills initial tower layout from level data
+        /// Sets up target tracking system and places towers in starting positions
+        /// </summary>
         private void InitialFill()
         {
             Tower.targetPoints = new(){
@@ -123,7 +136,12 @@ namespace HappyLemonGames.Blast
             StartCoroutine(IEGameLostStateCheck());
         }
 
-        // Adds new tower at bottom of column when space opens
+        /// <summary>
+        /// Adds new tower at bottom of column when space opens
+        /// Progressively loads level towers as gameplay advances
+        /// </summary>
+        /// <param name="column">Column index where tower should be added</param>
+        /// <param name="emptiedIndex">Row position that became available</param>
         private void AddTowerAtbottom(int column, int emptiedIndex)
         {
             if (loadTowerPointer[column] >= levelData.towerSequence.Count)
@@ -145,7 +163,12 @@ namespace HappyLemonGames.Blast
             _towerPairController.PairTower(tower, row, column);
         }
 
-        // Handles tower movement when waiting slot becomes available
+        /// <summary>
+        /// Handles tower movement when waiting slot becomes available
+        /// Advances towers in column and triggers new tower loading if needed
+        /// </summary>
+        /// <param name="column">Column index where movement occurred</param>
+        /// <param name="emptiedIndex">Row position that became available</param>
         public void WaitingSlotLeft(int column, int emptiedIndex)
         {
             int key = column + ((emptiedIndex - 1) * inlineGridX);
@@ -164,9 +187,14 @@ namespace HappyLemonGames.Blast
             }
         }
 
-
-        // ======== Linked Tower Section ========
-        //linked Tower Selection
+        /// <summary>
+        /// Handles linked tower selection and coordinated movement to shooter line
+        /// Manages partner tower synchronization and consecutive position allocation
+        /// </summary>
+        /// <param name="columnLocked">Whether the column pairing requires simultaneous movement</param>
+        /// <param name="column">Column index of the selected tower</param>
+        /// <param name="emptiedIndex">Row position of the selected tower</param>
+        /// <returns>True if linked tower selection and placement was successful</returns>
         public bool LinkedTowerSelected(bool columnLocked, int column, int emptiedIndex)
         {
             Debug.Log($"linked tower selected : {column}");
@@ -179,7 +207,6 @@ namespace HappyLemonGames.Blast
 
             Debug.Log($"linked tower : {towerToMove.name}", towerToMove.gameObject);
             Debug.Log($"linked tower : {partnerTower.name}", partnerTower.gameObject);
-
 
             if (columnLocked)
             {
@@ -199,13 +226,11 @@ namespace HappyLemonGames.Blast
                 }
                 else
                 {
-                    //waiting unitil selectable
                     StartCoroutine(IEWaitForPartnerTowerToBeReady(partnerTower, positions[1]));
                 }
             }
             else
             {
-                //Reposition
                 if (RepositionCommand(columnLocked, column, emptiedIndex))
                 {
                     LinkedTowerSelected(columnLocked, column, emptiedIndex);
@@ -214,10 +239,17 @@ namespace HappyLemonGames.Blast
             return true;
         }
 
-        //Reposition shooting linr to fit linked towers
+        /// <summary>
+        /// Reposition shooting line to fit linked towers
+        /// Attempts to rearrange existing shooter line towers to create space for pairs
+        /// </summary>
+        /// <param name="columnLocked">Whether the column pairing requires simultaneous movement</param>
+        /// <param name="column">Column index of the selected tower</param>
+        /// <param name="emptiedIndex">Row position of the selected tower</param>
+        /// <returns>True if successful repositioning created space for linked towers</returns>
         private bool RepositionCommand(bool columnLocked, int column, int emptiedIndex)
         {
-            Vector3 newPos = shooterGrid.GetWorldPosition(0);   //filler key: doesnot work for shooter grid
+            Vector3 newPos = shooterGrid.GetWorldPosition(0);
             int i = 0;
             for (; i < shootLineTowerState.Count; i++)
             {
@@ -237,6 +269,12 @@ namespace HappyLemonGames.Blast
             return false;
         }
 
+        /// <summary>
+        /// Coroutine: Waits for partner tower to become ready for selection
+        /// Ensures linked towers move to shooter line in proper sequence
+        /// </summary>
+        /// <param name="tower">Partner tower to wait for</param>
+        /// <param name="newPos">Target position for the partner tower</param>
         private IEnumerator IEWaitForPartnerTowerToBeReady(Tower tower, Vector3 newPos)
         {
             yield return null;
@@ -245,6 +283,14 @@ namespace HappyLemonGames.Blast
             tower.SelectedWithPartner();
             TowerSelectedToPos(tower.indexData.y, tower.posIndex, newPos);
         }
+
+        /// <summary>
+        /// Moves selected tower to specified shooter line position
+        /// Updates active towers dictionary and triggers tower movement
+        /// </summary>
+        /// <param name="column">Column index of the selected tower</param>
+        /// <param name="emptiedIndex">Row position of the selected tower</param>
+        /// <param name="newPos">Target world position in shooter line</param>
         public void TowerSelectedToPos(int column, int emptiedIndex, Vector3 newPos)
         {
             newTowerSelectedTime = Time.time;
@@ -257,9 +303,13 @@ namespace HappyLemonGames.Blast
             }
         }
 
-
-
-        // Handles tower selection and movement to shooter line
+        /// <summary>
+        /// Handles tower selection and movement to shooter line
+        /// Validates selection timing and platform availability
+        /// </summary>
+        /// <param name="column">Column index of the selected tower</param>
+        /// <param name="emptiedIndex">Row position of the selected tower</param>
+        /// <returns>True if tower selection and movement was successful</returns>
         public bool TowerSelected(int column, int emptiedIndex)
         {
             if (Time.time - newTowerSelectedTime < 0.2f)
@@ -281,7 +331,12 @@ namespace HappyLemonGames.Blast
             }
             return false;
         }
-        //Add new tower into ShooterLineTowerState
+
+        /// <summary>
+        /// Adds new tower into ShooterLineTowerState tracking list
+        /// Triggers merge checking when towers enter shooter line
+        /// </summary>
+        /// <param name="tower">Tower instance to add to shooter line state</param>
         public void AddShootLineTowerState(Tower tower)
         {
             if (!shootLineTowerState.Contains(tower))
@@ -291,7 +346,11 @@ namespace HappyLemonGames.Blast
             CheckMergeByColor(tower.targetBlockColor);
         }
 
-        // Checks and executes tower merging for same color groups
+        /// <summary>
+        /// Checks and executes tower merging for same color groups
+        /// Combines three towers of same color into single enhanced tower
+        /// </summary>
+        /// <param name="towerColor">Color type to check for merge opportunities</param>
         public void CheckMergeByColor(BlockColor towerColor)
         {
             if (shootLineTowerState.Count >= 3)
@@ -322,26 +381,41 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Frees shooter platform and removes tower from active line
+        /// <summary>
+        /// Frees shooter platform and removes tower from active line
+        /// Updates platform availability and state tracking
+        /// </summary>
+        /// <param name="tower">Tower instance to remove from shooter line</param>
         public void FreeupShooterLine(Tower tower)
         {
             shootLineTowerState.Remove(tower);
             shooterGrid.FreePlatformAtPosition(tower.shootingPosition);
         }
 
-        // Returns tower to object pool for reuse
+        /// <summary>
+        /// Returns tower to object pool for reuse
+        /// Handles tower cleanup and pool management
+        /// </summary>
+        /// <param name="tower">Tower instance to return to pool</param>
         public void ReturnTowerToPool(Tower tower)
         {
             towerPool.ReturnTower(tower);
         }
 
-        // Handles game win state
+        /// <summary>
+        /// Handles game win state
+        /// Stops game progression monitoring and updates win flag
+        /// </summary>
+        /// <param name="_">Game win parameter (unused)</param>
         private void GameWon(int _)
         {
             gameWon = true;
         }
 
-        // Monitors game state for lose conditions
+        /// <summary>
+        /// Monitors game state for lose conditions
+        /// Checks for gridlock situations where no progress is being made
+        /// </summary>
         private IEnumerator IEGameLostStateCheck()
         {
             WaitForSeconds timer = new(0.05f);
@@ -378,12 +452,19 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Tracks block breaks for game state monitoring
+        /// <summary>
+        /// Tracks block breaks for game state monitoring
+        /// Updates progress counter for lose condition checking
+        /// </summary>
+        /// <param name="_">Block parameter (unused)</param>
         private void BlockBroken(Block _)
         {
             numberOfBlockBroken++;
         }
 
+        /// <summary>
+        /// Cleanup event subscriptions to prevent memory leaks
+        /// </summary>
         private void OnDestroy()
         {
             TrayDataController.onGameWon -= GameWon;
@@ -391,7 +472,10 @@ namespace HappyLemonGames.Blast
         }
     }
 
-    // Contains tower configuration data for level design
+    /// <summary>
+    /// Contains tower configuration data for level design
+    /// Defines tower properties including color, ball count, and special attributes
+    /// </summary>
     [Serializable]
     public class TowerInfo
     {
@@ -399,18 +483,30 @@ namespace HappyLemonGames.Blast
         public int ballCount;
         public bool isSurpriseColor;
 
+        /// <summary>
+        /// Default constructor for unassigned tower configuration
+        /// </summary>
         public TowerInfo()
         {
             towerColor = BlockColor.Unassigned;
             ballCount = 5;
         }
 
+        /// <summary>
+        /// Parameterized constructor for specific tower configuration
+        /// </summary>
+        /// <param name="towerColor">Color type for the tower</param>
+        /// <param name="ballCount">Number of balls the tower contains</param>
         public TowerInfo(BlockColor towerColor, int ballCount)
         {
             this.towerColor = towerColor;
             this.ballCount = ballCount;
         }
 
+        /// <summary>
+        /// Copy constructor for duplicating tower configuration
+        /// </summary>
+        /// <param name="clone">TowerInfo instance to copy values from</param>
         public TowerInfo(TowerInfo clone)
         {
             towerColor = clone.towerColor;
@@ -418,14 +514,17 @@ namespace HappyLemonGames.Blast
         }
     }
 
-    // Defines tower behavior states throughout gameplay
+    /// <summary>
+    /// Defines tower behavior states throughout gameplay
+    /// Tracks tower progression from waiting to active shooting states
+    /// </summary>
     public enum TowerState
     {
-        InLine,     // Moving through line, waiting in positions
-        Ready,      // At front of line, ready for selection
-        Selected,   // Chosen by player, moving toward the attack platform
-        Active,     // Placed and will shoot if targets are visible
-        Shooting,   // Has marked a block and will Shoot after looking at target
-        Polling     // Searching for targets
+        InLine,
+        Ready,
+        Selected,
+        Active,
+        Shooting,
+        Polling
     }
 }

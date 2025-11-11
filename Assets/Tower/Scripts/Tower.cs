@@ -10,7 +10,10 @@ using System.Linq;
 
 namespace HappyLemonGames.Blast
 {
-    // Manages tower behavior, shooting mechanics, and state transitions
+    /// <summary>
+    /// Manages tower behavior including shooting mechanics, movement, merging, and state transitions
+    /// Handles tower interactions with blocks, partner towers, and game state changes
+    /// </summary>
     public class Tower : MonoBehaviour
     {
         // ===== SERIALIZED REFERENCES =====
@@ -45,12 +48,10 @@ namespace HappyLemonGames.Blast
         public Vector2Int indexData { get; private set; } = Vector2Int.zero;
         public int posIndex { get; private set; } = 0;
         public int ballCount { get; private set; }
-        //public int ballCountForUI { get; private set; } = 0;
         public bool isLinkedToAnotherTower { get; private set; }
         public TowerState currentState { get; private set; } = TowerState.InLine;
         public bool isPartnerSelected { get; private set; }
         public bool canRunAwayWithPartner { get; private set; } = false;
-        //public List<Block> shotBlocks { get; private set; } = new();
 
         // ===== PRIVATE VARIABLES =====
         private bool isSurpriseColor = false;
@@ -61,8 +62,6 @@ namespace HappyLemonGames.Blast
         private bool isTargetPiggyBlock = false;
         private Coroutine shootPoll = null;
         private bool willResetAfterMerge = false;
-        private bool isWaving = false;
-        private Vector3 lastTargetPoition = Vector3.zero;
         private float maxWavePitch = 0.8f;
         private bool isColumnLocked;
         private Tower partnerTower;
@@ -71,6 +70,9 @@ namespace HappyLemonGames.Blast
         private Transform link;
 
         // ===== STATIC TARGET MANAGEMENT =====
+        /// <summary>
+        /// Global dictionary tracking all active target blocks by color for efficient targeting
+        /// </summary>
         public static Dictionary<BlockColor, List<Block>> targetPoints = new()
         {
             {BlockColor.Red,new() },
@@ -85,6 +87,10 @@ namespace HappyLemonGames.Blast
         };
 
         // ===== LIFECYCLE METHODS =====
+
+        /// <summary>
+        /// Initialize component references and event subscriptions
+        /// </summary>
         private void Start()
         {
             _animator = GetComponent<Animator>();
@@ -94,6 +100,9 @@ namespace HappyLemonGames.Blast
             blinkerSurface.sharedMaterial = whiteColorMat;
         }
 
+        /// <summary>
+        /// Clean up event subscriptions and materials to prevent memory leaks
+        /// </summary>
         private void OnDestroy()
         {
             Destroy(whiteColorMat);
@@ -102,7 +111,13 @@ namespace HappyLemonGames.Blast
 
         // ===== INITIALIZATION & SETUP =====
 
-        // Initialize tower with provided configuration
+        /// <summary>
+        /// Initialize tower with configuration data and set initial state
+        /// </summary>
+        /// <param name="assignedMat">Color and material pair for this tower</param>
+        /// <param name="towerInfo">Tower configuration data including color and ball count</param>
+        /// <param name="indexData">Grid position index for tower placement</param>
+        /// <param name="posIndex">Position in the tower queue (0 = shooting position)</param>
         public void SetupTower(BlockColorMaterialPair assignedMat, TowerInfo towerInfo, Vector2Int indexData, int posIndex)
         {
             currentMaterialPair = assignedMat;
@@ -141,12 +156,21 @@ namespace HappyLemonGames.Blast
         }
 
         // ===== MOVEMENT & POSITIONING =====
+
+        /// <summary>
+        /// Smoothly reposition tower to new world position with walking animation
+        /// </summary>
+        /// <param name="position">Target world position to move to</param>
         public void RePositionTo(Vector3 position)
         {
             StartCoroutine(IERePositionSeq(position));
         }
 
-        // Move tower to new grid position and update state accordingly
+        /// <summary>
+        /// Move tower to new grid position and update internal state accordingly
+        /// </summary>
+        /// <param name="newPosIndex">New position index in the tower queue</param>
+        /// <param name="position">Target world position</param>
         public void MoveToNewIndex(int newPosIndex, Vector3 position)
         {
             if (newPosIndex == 0)
@@ -182,7 +206,9 @@ namespace HappyLemonGames.Blast
             StartCoroutine(IEMove(newPosIndex, position, afterMovementAction));
         }
 
-        // Smoothly reposition tower with walking animation
+        /// <summary>
+        /// Coroutine: Smoothly reposition tower with walking animation and linear movement
+        /// </summary>
         private IEnumerator IERePositionSeq(Vector3 newPosition)
         {
             shootingPosition = newPosition;
@@ -193,7 +219,9 @@ namespace HappyLemonGames.Blast
             _animator.SetBool("walking", false);
         }
 
-        // Move tower with rotation and walking animation
+        /// <summary>
+        /// Coroutine: Move tower with rotation animation and walking state
+        /// </summary>
         private IEnumerator IEMove(int newPosIndex, Vector3 position, Action<int> onComplete)
         {
             _animator.SetBool("walking", true);
@@ -219,7 +247,12 @@ namespace HappyLemonGames.Blast
             onComplete?.Invoke(newPosIndex);
         }
 
-        // Smoothly rotate transform to look at target position
+        /// <summary>
+        /// Coroutine: Smoothly rotate transform to look at target position over time
+        /// </summary>
+        /// <param name="targetTransform">Transform to rotate</param>
+        /// <param name="lookAtPosition">World position to look at</param>
+        /// <param name="duration">Rotation duration in seconds</param>
         IEnumerator LookAtOverTime(Transform targetTransform, Vector3 lookAtPosition, float duration)
         {
             Quaternion startRotation = targetTransform.rotation;
@@ -239,10 +272,12 @@ namespace HappyLemonGames.Blast
 
         // ===== SHOOTING SYSTEM =====
 
-        // Main shooting loop - finds targets and shoots until out of balls
+        /// <summary>
+        /// Coroutine: Main shooting loop that finds targets and shoots until out of balls
+        /// Handles cooldown between shots and state transitions
+        /// </summary>
         private IEnumerator IEShootingPoll()
         {
-            lastTargetPoition = transform.position;
             float cooldownTime = 1f / shootRate;
             var cooldownOnAnalyze = new WaitForSeconds(cooldownTime / 5);
 
@@ -279,7 +314,11 @@ namespace HappyLemonGames.Blast
             HandleShootingCompletion();
         }
 
-        // Find valid target block for shooting, prioritizing piggy blocks
+        /// <summary>
+        /// Find valid target block for shooting, prioritizing piggy blocks
+        /// Uses raycasting to ensure line of sight is clear
+        /// </summary>
+        /// <returns>True if valid target found and acquired</returns>
         private bool FindTarget()
         {
             if (willResetAfterMerge) return false;
@@ -297,7 +336,7 @@ namespace HappyLemonGames.Blast
 
                 if (targetPoints[BlockColor.Pig].Count > 0)
                 {
-                    // Handle piggy block targeting
+                    // Handle piggy block targeting - piggy blocks have highest priority
                     targetBlock = null;
                     int i = 0;
                     while (i < targetPoints[BlockColor.Pig].Count)
@@ -321,7 +360,7 @@ namespace HappyLemonGames.Blast
 
                 if (!isTargetPiggyBlock)
                 {
-                    // Target regular colored blocks, sorted by distance
+                    // Target regular colored blocks, sorted by distance for efficiency
                     targetBlockSortedList = targetPoints[targetBlockColor].Where(block => block.IsBreakable && block != null && block.gameObject.activeSelf)
                         .OrderBy(block => Vector3.SqrMagnitude(block.shootingTarget.position - shootPoint.position))
                         .ToList();
@@ -370,7 +409,11 @@ namespace HappyLemonGames.Blast
             return currentState == TowerState.Active;
         }
 
-        // Shoot a ball at target with visual effects and recoil
+        /// <summary>
+        /// Coroutine: Shoot a ball at target with visual effects and recoil animation
+        /// Handles ball creation, smoke effects, and count updates
+        /// </summary>
+        /// <param name="cooldownTime">Time between shots for animation timing</param>
         private IEnumerator IEShootBall(float cooldownTime)
         {
             currentState = TowerState.Shooting;
@@ -396,18 +439,24 @@ namespace HappyLemonGames.Blast
             targetBlock = null;
             yield return new WaitForSeconds(cooldownTime * 0.45f);
         }
-        // =====    END OF SHOOTING SYSTEM  =====
 
-        //====================================================
+        // ===== MERGE SYSTEM =====
 
-        // =====    MERGE SYSTEM    =====
-        // Merge three towers with animation and state updates
+        /// <summary>
+        /// Merge three towers with animation and state updates
+        /// Used for tower combination mechanics
+        /// </summary>
+        /// <param name="mergePosition">World position where merge occurs</param>
+        /// <param name="resetAfterMerge">Whether to reset tower after merge</param>
+        /// <param name="newBallCount">New ball count after merge</param>
         public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount)
         {
             StartCoroutine(IEMergeBlocks(mergePosition, resetAfterMerge, newBallCount));
         }
 
-        // Animate tower merging process
+        /// <summary>
+        /// Coroutine: Animate tower merging sequence with hovering movement, merging and landing back
+        /// </summary>
         private IEnumerator IEMergeBlocks(Vector3 mergePosition, bool resetAfterMerge, int newBallCount)
         {
             float mergeRequestedTime = Time.time;
@@ -454,14 +503,16 @@ namespace HappyLemonGames.Blast
         }
 
         // ===== ANIMATION & VISUALS =====
-        // Create waving animation for towers in ready state
+
+        /// <summary>
+        /// Coroutine: Create subtle waving animation for towers in ready state and polling state
+        /// </summary>
         private IEnumerator IESuttleWave()
         {
             float timeModifier = 0, deltaTime = 0;
             int direction = 1;
             timeModifier = maxWavePitch / 2f;
             WaitUntil waitForIdle = new WaitUntil(() => !willResetAfterMerge && (currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)));
-            isWaving = true;
 
             while (!currentState.Equals(TowerState.InLine))
             {
@@ -480,15 +531,18 @@ namespace HappyLemonGames.Blast
 
                 if (willResetAfterMerge || !(currentState.Equals(TowerState.Ready) || currentState.Equals(TowerState.Polling)))
                 {
-                    isWaving = false;
                     yield return waitForIdle;
-                    isWaving = true;
                 }
             }
         }
 
         // ===== TOWER LINKING SYSTEM =====
-        // Set up tower to wait for partner connection
+
+        /// <summary>
+        /// Set up tower to wait for partner connection with visual link
+        /// </summary>
+        /// <param name="partnerWaitingPosition">Position where partner will appear</param>
+        /// <param name="isColumnLocked">Whether the linked column is locked</param>
         public void WaitForPartnerTower(Vector3 partnerWaitingPosition, bool isColumnLocked)
         {
             isWaitingForPartner = true;
@@ -500,7 +554,11 @@ namespace HappyLemonGames.Blast
             UpdateLinkMaterial();
         }
 
-        // Link this tower with partner tower
+        /// <summary>
+        /// Link this tower with partner tower and establish connection
+        /// </summary>
+        /// <param name="partnerTower">Tower to link with</param>
+        /// <param name="isColumnLocked">Whether the linked column is locked</param>
         public void LinkTower(Tower partnerTower, bool isColumnLocked)
         {
             this.partnerTower = partnerTower;
@@ -521,7 +579,13 @@ namespace HappyLemonGames.Blast
                 }
             }
         }
-        // Position and scale link visualization between two points
+
+        /// <summary>
+        /// Position and scale link visualization between two points in world space
+        /// </summary>
+        /// <param name="startPoint">Starting position of the link</param>
+        /// <param name="endPoint">Ending position of the link</param>
+        /// <param name="thickness">Visual thickness of the link</param>
         public void AlignLinkBetweenPoints(Vector3 startPoint, Vector3 endPoint, float thickness = 1f)
         {
             startPoint.y = 0.6f;
@@ -532,7 +596,10 @@ namespace HappyLemonGames.Blast
             float length = direction.magnitude;
             link.localScale = new Vector3(thickness, length, thickness);
         }
-        // Update link visualization between connected towers
+
+        /// <summary>
+        /// Update link visualization between connected towers every frame
+        /// </summary>
         private void Update()
         {
             if (isLinkedToAnotherTower)
@@ -543,7 +610,10 @@ namespace HappyLemonGames.Blast
                     AlignLinkBetweenPoints(transform.position, partnerTower.transform.position);
             }
         }
-        // Mark Ready and highlight with partner
+
+        /// <summary>
+        /// Mark tower as ready and highlight with partner connection
+        /// </summary>
         public void HighlightWithPartner()
         {
             currentState = TowerState.Ready;
@@ -552,13 +622,18 @@ namespace HappyLemonGames.Blast
             UpdateLinkMaterial();
         }
 
-        // Mark tower as selected when partner is selected
+        /// <summary>
+        /// Mark tower as selected when partner is selected
+        /// </summary>
         public void SelectedWithPartner()
         {
             currentState = TowerState.Selected;
         }
 
-        // Update link visual material based on tower state
+        /// <summary>
+        /// Update link visual material based on tower state
+        /// Uses outline material for ready state, regular material for others
+        /// </summary>
         private void UpdateLinkMaterial()
         {
             if (!isLinkedToAnotherTower) return;
@@ -571,7 +646,10 @@ namespace HappyLemonGames.Blast
 
         // ===== CLEANUP & RESET =====
 
-        // Clean up tower when game is won
+        /// <summary>
+        /// Clean up tower when game is won - stop shooting and prepare for removal
+        /// </summary>
+        /// <param name="_">Game win parameter (unused)</param>
         private void RunAwayIfActive(int _)
         {
             if (gameObject.activeSelf)
@@ -587,7 +665,9 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Coordinate exit with linked partner tower
+        /// <summary>
+        /// Coordinate exit with linked partner tower for synchronized removal
+        /// </summary>
         public void RunAwayWithPartner()
         {
             TowerContoller.Instance.FreeupShooterLine(this);
@@ -605,7 +685,9 @@ namespace HappyLemonGames.Blast
             StartCoroutine(IERunAway(selectedRunAwayPos));
         }
 
-        // Move tower off-screen and return to object pool
+        /// <summary>
+        /// Move tower off-screen and return to object pool for reuse
+        /// </summary>
         private void RunAwayAndPool()
         {
             TowerContoller.Instance.FreeupShooterLine(this);
@@ -617,7 +699,11 @@ namespace HappyLemonGames.Blast
             Vector3 selectedRunAwayPos = distanceToRight < distanceToleft ? rightRunAwayPos : leftRunAwayPos;
             StartCoroutine(IERunAway(selectedRunAwayPos));
         }
-        // Handles the RunAway Animation via Coroutine
+
+        /// <summary>
+        /// Coroutine: Handles the RunAway animation with walking and movement
+        /// </summary>
+        /// <param name="position">Target position to run away to</param>
         private IEnumerator IERunAway(Vector3 position)
         {
             _animator.SetBool("walking", true);
@@ -632,7 +718,11 @@ namespace HappyLemonGames.Blast
             TowerContoller.Instance.ReturnTowerToPool(this);
             ResetTower();
         }
-        // Reset tower to default state for object pooling
+
+        /// <summary>
+        /// Reset tower to default state for object pooling and reuse
+        /// Clears all references and resets properties to initial values
+        /// </summary>
         private void ResetTower()
         {
             if (isLinkedToAnotherTower) LinkPool.Instance.ReturnLink(link);
@@ -653,7 +743,10 @@ namespace HappyLemonGames.Blast
 
         // ===== EVENT HANDLERS =====
 
-        // Handle tower click for selection
+        /// <summary>
+        /// Handle tower click for selection with visual feedback and audio
+        /// </summary>
+        /// <param name="eventData">Pointer event data from click interaction</param>
         private void OnClick(PointerEventData eventData)
         {
             if (currentState.Equals(TowerState.Ready) && posIndex == 1)
@@ -674,7 +767,7 @@ namespace HappyLemonGames.Blast
                     return;
                 }
 
-                // Selection failed - provide feedback
+                // Selection failed - provide haptic feedback
                 Most_HapticFeedback.Generate(Most_HapticFeedback.HapticTypes.MediumImpact);
                 currentState = TowerState.Ready;
             }
@@ -682,7 +775,11 @@ namespace HappyLemonGames.Blast
 
         // ===== UTILITY METHODS =====
 
-        //Update material to reflect the state of tower
+        /// <summary>
+        /// Update material to reflect the current state of tower
+        /// Applies material to all mesh renderers in the tower
+        /// </summary>
+        /// <param name="newMaterial">Material to apply to tower meshes</param>
         private void UpdateMeshMaterials(Material newMaterial)
         {
             foreach (var item in targetMeshRenderers)
@@ -691,14 +788,23 @@ namespace HappyLemonGames.Blast
             }
         }
 
-        // Add block to targeting system for specific color
+        /// <summary>
+        /// Add block to targeting system for specific color
+        /// Static method for global target management
+        /// </summary>
+        /// <param name="color">Block color to add target for</param>
+        /// <param name="block">Block instance to add to targeting</param>
         public static void AddNewBlockIntoTarget(BlockColor color, Block block)
         {
             if (!targetPoints.ContainsKey(color)) targetPoints.Add(color, new List<Block>());
             if (!targetPoints[color].Contains(block)) targetPoints[color].Add(block);
         }
 
-        //Blink the Tower Bright
+        /// <summary>
+        /// Coroutine: Create bright blink effect on tower surface
+        /// Used for visual feedback during merges and completion
+        /// </summary>
+        /// <param name="fadeTime">Total duration of the fade effect</param>
         private IEnumerator IEFadeWhiteMaterial(float fadeTime)
         {
             if (whiteColorMat == null)
@@ -720,7 +826,7 @@ namespace HappyLemonGames.Blast
                 yield return null;
             }
 
-            // Slowly fade out over 1 second
+            // Slowly fade out over remaining time
             float slowDuration = 0.8f * fadeTime;
             t = 0f;
             color.a = 1f;
@@ -738,7 +844,10 @@ namespace HappyLemonGames.Blast
             whiteColorMat.color = color;
         }
 
-        // Handle cleanup when tower runs out of balls
+        /// <summary>
+        /// Handle cleanup when tower runs out of balls
+        /// Coordinates with partner towers for synchronized removal
+        /// </summary>
         private void HandleShootingCompletion()
         {
             if (isLinkedToAnotherTower)
