@@ -22,7 +22,8 @@ public class CoinBar : MonoBehaviour
     {
         coins = newValue;
         coinValue.text = coins.ToString();
-        AnimateCoin();
+        if (newValue - oldValue == 1)
+            AnimateCoin();
     }
     private void AnimateCoin()
     {
@@ -32,12 +33,9 @@ public class CoinBar : MonoBehaviour
             return;
 
         isAnimating = true;
-        transform.DOScale(Vector3.one * 1.005f, 0.2f).OnComplete(() =>
+        transform.DOShakePosition(0.3f).OnComplete(() =>
         {
-            transform.DOScale(Vector3.one, 0.2f).OnComplete(() =>
-            {
-                isAnimating = false;
-            });
+            isAnimating = false;
         });
     }
 }

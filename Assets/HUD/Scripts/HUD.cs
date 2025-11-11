@@ -138,12 +138,13 @@ namespace HappyLemonGames.Blast
             {
                 TMP_Text counter = powerup.countText;
                 int value = int.Parse(counter.text);
-
+                Vector3 originalPosition = powerup.unlockedButton.transform.position;
                 StartCoroutine(IESpawnItem(spawnPosition.position, powerupName, 5, () =>
                 {
                     value++;
                     counter.text = value.ToString();
                     AudioManager.Instance.PlaySFX(itemFill);
+                    powerup.unlockedButton.transform.DOShakePosition(0.3f);
                 }));
             }
         }

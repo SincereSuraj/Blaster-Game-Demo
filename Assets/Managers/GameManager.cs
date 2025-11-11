@@ -113,6 +113,7 @@ namespace HappyLemonGames.Blast
 
             GameSceneSelect();
             Application.targetFrameRate = 60;
+            onCoinValueChanged?.Invoke(coins, coins);
         }
 
         // Saves cached coins when application quits
