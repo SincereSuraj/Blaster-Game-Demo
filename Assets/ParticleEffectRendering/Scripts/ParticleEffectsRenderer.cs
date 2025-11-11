@@ -13,6 +13,7 @@ public class ParticleEffectsRenderer : Singleton<ParticleEffectsRenderer>
         public ParticleSystem effect;
         public RenderTexture renderTexture;
         [HideInInspector] public bool isActive;
+        public Coroutine activeCoroutine;
     }
 
     [Header("Registered Effect Pairs")]
@@ -31,6 +32,7 @@ public class ParticleEffectsRenderer : Singleton<ParticleEffectsRenderer>
             }
 
             effectDict.Add(pair.name, pair);
+            ClearRenderTexture(pair.renderTexture);
             pair.effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             pair.effect.gameObject.SetActive(false);
             pair.renderCamera.enabled = false;
@@ -38,31 +40,49 @@ public class ParticleEffectsRenderer : Singleton<ParticleEffectsRenderer>
         }
     }
     /// <summary>
+    /// Clears the specified RenderTexture by setting it as active and clearing it.
+    /// </summary>
+    public void ClearRenderTexture(RenderTexture renderTexture)
+    {
+        RenderTexture.active = renderTexture;
+        GL.Clear(true, true, Color.clear);
+        RenderTexture.active = null;
+    }
+    /// <summary>
     /// Activates a specific render effect by name.
     /// </summary>
-    public void ActivateEffect(string effectName)
+    public void ActivateEffect(string effectName,bool allowOverlap = false)
     {
         if (!effectDict.ContainsKey(effectName))
         {
             Debug.LogWarning($"ParticleEffectsRenderer: No effect found with the name '{effectName}'.");
             return;
         }
-        SetActive(effectDict[effectName]);
+        SetActive(effectDict[effectName],allowOverlap);
     }
 
     /// <summary>
     /// Starts rendering the active camera/effect to its RenderTexture.
     /// </summary>
-    private void SetActive(RenderEffectPair pair)
+    private void SetActive(RenderEffectPair pair, bool allowOverlap)
     {
         if (pair.isActive)
-            return;
+        {
+            if(!allowOverlap)
+                return;
 
-        pair.renderCamera.enabled = true;
-        pair.effect.gameObject.SetActive(true);
+            pair.effect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            pair.effect.Clear();
+            StopCoroutine(pair.activeCoroutine);
+        }
+        else
+        {
+            pair.renderCamera.enabled = true;
+            pair.effect.gameObject.SetActive(true);
+            pair.isActive = true;
+        }
         pair.effect.Play();
-        pair.isActive = true;
-        StartCoroutine(IERenderEffectStop(pair));
+        pair.activeCoroutine = StartCoroutine(IERenderEffectStop(pair));
     }
     private IEnumerator IERenderEffectStop(RenderEffectPair pair)
     {

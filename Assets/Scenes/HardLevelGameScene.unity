@@ -13055,37 +13055,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6dfb38f618125b44ea6deac2ec639bd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Block
---- !u!1 &1905867033
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1905867034}
-  m_Layer: 0
-  m_Name: Confetti Position
-  m_TagString: Untagged
-  m_Icon: {fileID: 4162164826716764455, guid: 0000000000000000d000000000000000, type: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1905867034
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1905867033}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 9.968253, z: 90.70638}
-  m_LocalScale: {x: 8, y: 0.6349206, z: 19.206348}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2089369962}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1926780541
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14549,7 +14518,6 @@ Transform:
   - {fileID: 2114414579}
   - {fileID: 142206881}
   - {fileID: 1434597934}
-  - {fileID: 1905867034}
   - {fileID: 526617068}
   - {fileID: 1652202438}
   m_Father: {fileID: 0}
@@ -15028,8 +14996,6 @@ MonoBehaviour:
   - {fileID: 1799558875}
   - {fileID: 1075979352}
   - {fileID: 487394840}
-  winConfetti: {fileID: 129898, guid: 36bdc02b23d9ca94d93bd715c0cca5c0, type: 3}
-  confettiPosition: {fileID: 420096, guid: e8584d4b31f3be5429483324685fd249, type: 3}
 --- !u!1001 &2115822300
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -12,6 +12,7 @@ namespace HappyLemonGames.Blast
     // Manages all UI panels, game progress, and user interface interactions
     public class HUD : MonoBehaviour
     {
+        public const string CONFETTI_EFFECT_NAME = "confetti";
         enum PanelType
         {
             TutorialPanel,
@@ -42,13 +43,18 @@ namespace HappyLemonGames.Blast
         [SerializeField] private float pigGoalPosY = -300f;
 
         [Header("Win Panel")]
+        [SerializeField] private RectTransform winConfettiRect;
+        [SerializeField] private Image winPanelBackground;
+        [SerializeField] private RectTransform winTitle;
         [SerializeField] private TMP_Text winPanelLevelText;
-        [SerializeField] private TMP_Text newFeatureLabel;
+        [SerializeField] private RectTransform newFeatureParent;
+        [SerializeField] private GameObject newFeatureLockedLabel, newFeatureUnlockedLabel;
         [SerializeField] private Image newFeatureImage;
         [SerializeField] private Image newFeatureImageFill;
         [SerializeField] private TMP_Text newFeaturePercentage;
         [SerializeField] private RectTransform WinCoinSpawnPos;
         [SerializeField] private TMP_Text winCoinValue;
+        [SerializeField] private GameObject winPanelButtonsParent;
 
         [Header("Setting Panel")]
         [SerializeField] private Slider sfxToggle;
@@ -60,11 +66,9 @@ namespace HappyLemonGames.Blast
         [SerializeField] private AudioClip popupClose;
         [SerializeField] private AudioClip winConfetti;
         [SerializeField] private AudioClip itemSpawn;
-        [SerializeField] private AudioClip coinFill;
         [SerializeField] private AudioClip itemFill;
 
         private PanelType activePanel;
-        private CanvasGroup winPanelGroup;
         private int currentLevel;
         private int totalNumberOfBlocks = 0;
         private int numberofBlocksBroken = 0;
@@ -75,7 +79,6 @@ namespace HappyLemonGames.Blast
         void Start()
         {
             activePanel = PanelType.MainPanel;
-            winPanelGroup = winPanel.GetComponent<CanvasGroup>();
 
             GameSceneManager.Instance.onSceneLoadComplete += SceneStart;
             TrayDataController.onBlockBroken += LevelProgress;
@@ -109,7 +112,7 @@ namespace HappyLemonGames.Blast
                 piggyMarkerGroup.SetActive(true);
                 piggyBlockText.text = numberOfPiggyBlocks.ToString();
                 Vector3 spawnPos = transform.position + new Vector3(0, pigGoalPosY, 0);
-                Instantiate(pigGoalRef, spawnPos, Quaternion.identity, transform).SetupPiggyBlock(numberOfPiggyBlocks, 
+                Instantiate(pigGoalRef, spawnPos, Quaternion.identity, transform).SetupPiggyBlock(numberOfPiggyBlocks,
                             levelProgress.transform.position.y,
                             () => levelProgress.transform.DOScale(Vector3.one, 0.4f).SetEase(Ease.OutBack));
             }
@@ -117,7 +120,7 @@ namespace HappyLemonGames.Blast
             powerupBar.DOMoveY(powerupBar.position.y + 200f, 0.3f).SetUpdate(true);
         }
 
-        //======Bottom Bar Powerups========
+        //===== Bottom Bar Powerups ======
         //check state of powerup
         private void checkPowerups()
         {
@@ -151,6 +154,9 @@ namespace HappyLemonGames.Blast
                 }));
             }
         }
+
+        //===== END OF BOTTOM BAR POWERUPS ======
+
         // Checks and displays tutorial panel for new players
         private void CheckTutorial()
         {
@@ -204,7 +210,6 @@ namespace HappyLemonGames.Blast
             GameManager.Instance.LevelCompleteAndRestingWinPanel(winCoin);
             activePanel = PanelType.WinPanel;
             setUiInfo(winCoin);
-            AudioManager.Instance.PlaySFX(winConfetti);
         }
 
         // Handles game lose state and shows giveup panel
@@ -299,6 +304,8 @@ namespace HappyLemonGames.Blast
                 yield return new WaitForSeconds(interval);
             }
         }
+
+
         // Configures win panel with level completion data
         public void setUiInfo(int winCoin)
         {
@@ -315,24 +322,74 @@ namespace HappyLemonGames.Blast
             newFeaturePercentage.text = $"{currentFeatureProgress * 100:0}%";
 
             winCoinValue.text = winCoin.ToString();
-            StartCoroutine(IEFadeInWinPanel(0.5f, winCoin, increament, currentFeatureProgress));
+            StartCoroutine(IEWinPanelSequence(winCoin, increament, currentFeatureProgress));
         }
 
         // Animates win panel fade-in and coin reward effects
-        private IEnumerator IEFadeInWinPanel(float delay, int winCoin, float featureProgress, float currentValue)
+        private IEnumerator IEWinPanelSequence(int winCoin, float featureProgress, float currentValue)
         {
             winPanel.SetActive(true);
-            winPanelGroup.alpha = 0f;
-            yield return new WaitForSeconds(delay);
+            ParticleEffectsRenderer.Instance.ActivateEffect(CONFETTI_EFFECT_NAME, true);
+            AudioManager.Instance.PlaySFX(winConfetti);
+            RectTransform winLevel = winPanelLevelText.GetComponent<RectTransform>();
+            float targetTitlePosY = winTitle.position.y, targetFeaturePosY = newFeatureParent.position.y;
+            winTitle.localScale = Vector3.zero;
+            winLevel.localScale = Vector3.zero;
 
-            while (winPanelGroup.alpha < 1f)
+            Color backgroundColor = winPanelBackground.color;
+            backgroundColor.a = 0f;
+            winPanelBackground.color = backgroundColor;
+            //Fade-in background
+            yield return new WaitForSeconds(0.4f);
+            while (backgroundColor.a < 1f)
             {
-                winPanelGroup.alpha += Time.deltaTime;
+                backgroundColor.a += Time.deltaTime * 3;
+                winPanelBackground.color = backgroundColor;
                 yield return null;
             }
 
-            StartCoroutine(IESpawnItem(WinCoinSpawnPos.position, "coins", winCoin, () => AddOneCoin(), 0.1f));
+            //Scale-in title
+            float titleScale = 0f;
+            winTitle.position = winConfettiRect.position;
+            while (titleScale < 1.5f)
+            {
+                titleScale += Time.deltaTime * 50f;
+                winTitle.localScale = Vector3.one * Mathf.Clamp01(titleScale);
+                winLevel.localScale = Vector3.one * Mathf.Clamp01(titleScale - 0.5f);
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.7f);
+
+            // Move title and next feature into position
+            float winTitlePosY = winConfettiRect.position.y;
+            float nextFeaturePosY = WinCoinSpawnPos.position.y;
+            float centerX = WinCoinSpawnPos.position.x;
+            newFeatureParent.position = WinCoinSpawnPos.position;
+            newFeatureParent.gameObject.SetActive(true);
+
             StartCoroutine(IENewFeatureFill(featureProgress, currentValue));
+            while (winTitlePosY <= targetTitlePosY)
+            {
+                winTitlePosY += Time.deltaTime * 1200f;
+                nextFeaturePosY += Time.deltaTime * 1200f;
+                winTitle.position = new Vector3(centerX, winTitlePosY, 0);
+                newFeatureParent.position = new Vector3(centerX, nextFeaturePosY, 0);
+                yield return null;
+            }
+            while (nextFeaturePosY <= targetFeaturePosY)
+            {
+                nextFeaturePosY += Time.deltaTime * 1200f;
+                newFeatureParent.position = new Vector3(centerX, nextFeaturePosY, 0);
+                yield return null;
+            }
+
+            //Enable win coin, spawn effect
+            WinCoinSpawnPos.gameObject.SetActive(true);
+            StartCoroutine(IESpawnItem(WinCoinSpawnPos.position, "coins", winCoin, () => AddOneCoin(), 0.1f));
+
+            //Enable next and restart buttons after delay
+            yield return new WaitForSeconds(0.5f);
+            winPanelButtonsParent.SetActive(true);
         }
 
         // Animates new feature progress fill with visual feedback
@@ -342,7 +399,7 @@ namespace HappyLemonGames.Blast
 
             while (currentValue < maxFill)
             {
-                currentValue += Time.deltaTime;
+                currentValue += Time.deltaTime * 0.3f;      //slow down the next feature filling so that move animation ends first
                 newFeatureImageFill.fillAmount = currentValue;
                 newFeaturePercentage.text = $"{currentValue * 100:0}%";
                 yield return null;
@@ -351,7 +408,10 @@ namespace HappyLemonGames.Blast
             if (maxFill > 0.98f)
             {
                 maxFill = 1f;
-                newFeatureLabel.text = "Feature Unlocked";
+                newFeatureLockedLabel.SetActive(false);
+                newFeatureUnlockedLabel.SetActive(true);
+                ParticleEffectsRenderer.Instance.ActivateEffect(CONFETTI_EFFECT_NAME, true);
+                AudioManager.Instance.PlaySFX(winConfetti);
                 newFeatureImage.transform.localScale = new Vector3(1.2f, 1.2f, 1.2f);
             }
 

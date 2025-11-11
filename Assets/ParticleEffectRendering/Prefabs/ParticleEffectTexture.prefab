@@ -43,7 +43,7 @@ Camera:
   m_Enabled: 0
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0.019607844}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -65,7 +65,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 50
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -168,7 +168,7 @@ Transform:
   m_GameObject: {fileID: 3480371468680824600}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalPosition: {x: -20, y: 0, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -185,7 +185,7 @@ Camera:
   m_Enabled: 0
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0.003921569}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -207,7 +207,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 50
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -238,10 +238,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: StarExplosion
       objectReference: {fileID: 0}
-    - target: {fileID: 113576, guid: fefd7ebc01547c64aa242bb2bd701d81, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 417562, guid: fefd7ebc01547c64aa242bb2bd701d81, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -280,18 +276,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 417562, guid: fefd7ebc01547c64aa242bb2bd701d81, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 19824702, guid: fefd7ebc01547c64aa242bb2bd701d81, type: 3}
-      propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 19844928, guid: fefd7ebc01547c64aa242bb2bd701d81, type: 3}
-      propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 19897058, guid: fefd7ebc01547c64aa242bb2bd701d81, type: 3}
-      propertyPath: playOnAwake
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -321,21 +305,17 @@ PrefabInstance:
       propertyPath: m_Name
       value: ConfettiBlastRainbow
       objectReference: {fileID: 0}
-    - target: {fileID: 129898, guid: e8584d4b31f3be5429483324685fd249, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 420096, guid: e8584d4b31f3be5429483324685fd249, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 420096, guid: e8584d4b31f3be5429483324685fd249, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 420096, guid: e8584d4b31f3be5429483324685fd249, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 10
+      value: 10.59
       objectReference: {fileID: 0}
     - target: {fileID: 420096, guid: e8584d4b31f3be5429483324685fd249, type: 3}
       propertyPath: m_LocalRotation.w
@@ -364,18 +344,6 @@ PrefabInstance:
     - target: {fileID: 420096, guid: e8584d4b31f3be5429483324685fd249, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 19899280, guid: e8584d4b31f3be5429483324685fd249, type: 3}
-      propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 19899280, guid: e8584d4b31f3be5429483324685fd249, type: 3}
-      propertyPath: InitialModule.startRotationX.minMaxState
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 19899280, guid: e8584d4b31f3be5429483324685fd249, type: 3}
-      propertyPath: InitialModule.startRotationY.minMaxState
-      value: 3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

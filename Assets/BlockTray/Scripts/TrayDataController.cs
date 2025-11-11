@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Assertions.Must;
 
 namespace HappyLemonGames.Blast
 {
@@ -11,8 +10,7 @@ namespace HappyLemonGames.Blast
         [Header("References")]
         [SerializeField] private LevelDataCollection levelDataCollection;
         [SerializeField] private List<BlockFeederColumn> feederColumns = new();
-        [SerializeField] private GameObject winConfetti;
-        [SerializeField] private Transform confettiPosition;
+
 
         private int currentLevel = 1;
         private List<ColumnData> columns = new();
@@ -46,7 +44,6 @@ namespace HappyLemonGames.Blast
             if (numberOfBlocksLeft <= 0)
             {
                 Debug.Log("Game Won");
-                Instantiate(winConfetti, confettiPosition.position, Quaternion.identity);
                 onGameWon?.Invoke(10);      //Reward 10 coins in each level complete
             }
         }

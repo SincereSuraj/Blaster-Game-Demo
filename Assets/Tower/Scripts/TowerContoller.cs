@@ -92,6 +92,7 @@ namespace HappyLemonGames.Blast
                 {BlockColor.Yellow,new() },
                 {BlockColor.Purple,new() },
                 {BlockColor.Pink,new() },
+                {BlockColor.Skyblue,new() },
                 {BlockColor.Orange,new() },
                 {BlockColor.Pig,new() },
             };
