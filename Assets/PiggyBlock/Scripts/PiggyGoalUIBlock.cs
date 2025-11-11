@@ -19,7 +19,7 @@ public class PiggyGoalUIBlock : MonoBehaviour
 
     private void Start()
     {
-        transform.DOMoveY(animationTargetPosY, animTime).SetDelay(0.5f).SetEase(Ease.InBack)
+        transform.DOMoveY(animationTargetPosY, animTime).SetDelay(0.2f).SetEase(Ease.InBack)
             .OnComplete(() =>
             {
                 onAnimationComplete?.Invoke();

@@ -8217,7 +8217,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -1.5383301, y: -39.99756}
+  m_AnchoredPosition: {x: -1.5383301, y: -240}
   m_SizeDelta: {x: 64.6113, y: 150}
   m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &4190158474056301171
@@ -10645,6 +10645,7 @@ MonoBehaviour:
   piggyMarkerGroup: {fileID: 6649781874917325187}
   piggyBlockText: {fileID: 6977929311185505659}
   piggyClearedTick: {fileID: 7858996489859687957}
+  powerupBar: {fileID: 7649579265406808967}
   powerups:
   - name: slingshot
     unlockLevel: 10

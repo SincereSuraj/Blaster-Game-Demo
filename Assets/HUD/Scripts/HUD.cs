@@ -34,6 +34,7 @@ namespace HappyLemonGames.Blast
         [SerializeField] private GameObject piggyClearedTick;
 
         [Header("Powerup Bar")]
+        [SerializeField] private RectTransform powerupBar;
         [SerializeField] private PowerupSelectUI[] powerups;
 
         [Header("Pig Goal")]
@@ -112,6 +113,8 @@ namespace HappyLemonGames.Blast
                             levelProgress.transform.position.y,
                             () => levelProgress.transform.DOScale(Vector3.one, 0.4f).SetEase(Ease.OutBack));
             }
+
+            powerupBar.DOMoveY(powerupBar.position.y + 200f, 0.3f).SetUpdate(true);
         }
 
         //======Bottom Bar Powerups========
