@@ -1470,6 +1470,18 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5787632452887575024, guid: 2b69392793240b44aa0231b79687fb64, type: 3}
+      propertyPath: m_Color.b
+      value: 0.23921567
+      objectReference: {fileID: 0}
+    - target: {fileID: 5787632452887575024, guid: 2b69392793240b44aa0231b79687fb64, type: 3}
+      propertyPath: m_Color.g
+      value: 0.8071033
+      objectReference: {fileID: 0}
+    - target: {fileID: 5787632452887575024, guid: 2b69392793240b44aa0231b79687fb64, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7190157368975350246, guid: 2b69392793240b44aa0231b79687fb64, type: 3}
       propertyPath: m_Name
       value: LoadingBar

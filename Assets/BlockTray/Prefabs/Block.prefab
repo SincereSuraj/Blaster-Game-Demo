@@ -170,7 +170,7 @@ MonoBehaviour:
   meshRenderer: {fileID: 1720977805546033305}
   boxCollider: {fileID: 8261283728119438831}
   shootingTarget: {fileID: 2165202801939919661}
-  blockbreakClip: {fileID: 8300000, guid: da4b017dc2b47d74ab62c87f4a9a09ca, type: 3}
+  blockbreakClip: {fileID: 8300000, guid: 10f97411bef929a4fb743277e40772d1, type: 3}
   zStretchMultiplier: 5
   xSquashMultiplier: 0.3
   smoothSpeed: 10
