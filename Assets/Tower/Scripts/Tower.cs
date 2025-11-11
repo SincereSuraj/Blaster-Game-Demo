@@ -280,6 +280,7 @@ namespace HappyLemonGames.Blast
         private bool FindTarget()
         {
             if (willResetAfterMerge) return false;
+
             if (targetPoints[targetBlockColor].Count <= 0 && targetPoints[BlockColor.Pig].Count <= 0)
             {
                 targetBlock = null;
@@ -313,9 +314,9 @@ namespace HappyLemonGames.Blast
                         }
                         i++;
                     }
-                    if (i >= targetPoints[BlockColor.Pig].Count) isTargetPiggyBlock = false;
                 }
-                else if (!isTargetPiggyBlock)
+
+                if (!isTargetPiggyBlock)
                 {
                     // Target regular colored blocks, sorted by distance
                     targetBlockSortedList = targetPoints[targetBlockColor].Where(block => block.IsBreakable && block != null && block.gameObject.activeSelf)
@@ -392,8 +393,11 @@ namespace HappyLemonGames.Blast
             targetBlock = null;
             yield return new WaitForSeconds(cooldownTime * 0.45f);
         }
+        // =====    END OF SHOOTING SYSTEM  =====
 
-        // ===== MERGE SYSTEM =====
+        //====================================================
+
+        // =====    MERGE SYSTEM    =====
         // Merge three towers with animation and state updates
         public void Merge3Towers(Vector3 mergePosition, bool resetAfterMerge, int newBallCount)
         {

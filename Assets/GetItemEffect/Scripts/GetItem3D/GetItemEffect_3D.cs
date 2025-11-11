@@ -38,11 +38,11 @@ namespace GIE
         }
 
 
-        public void GetItem(string item_name, int item_number, Transform from_where, Transform to_where = null, System.Action item_arrive_action = null)
+        public void GetItem(string item_name, int item_number, Transform from_where, RectTransform to_where = null, System.Action item_arrive_action = null)
         {
             GetItem(item_name, item_number, from_where.position, to_where, item_arrive_action);
         }
-        public void GetItem(string item_name, int item_number, Vector3 from_where, Transform to_where = null, System.Action item_arrive_action = null)
+        public void GetItem(string item_name, int item_number, Vector3 from_where, RectTransform to_where = null, System.Action item_arrive_action = null)
         {
             for (int i = 0; i < mGetItem.Count; i++)
                 if (mGetItem[i].mItemName.Equals(item_name) == true)
@@ -50,7 +50,7 @@ namespace GIE
         }
 
 
-        public void GetItem(Item_3D item_config, int index, int item_number, Vector3 from_where, Transform to_where, System.Action item_arrive_action)
+        public void GetItem(Item_3D item_config, int index, int item_number, Vector3 from_where, RectTransform to_where, System.Action item_arrive_action)
         {
             int use_count = 0;
             for (int i = 0; i < item_config.mItems.Count; i++)
@@ -72,7 +72,7 @@ namespace GIE
     {
         public string mItemName = "";
         public GetItem_3D mItemTemplate;
-        public Transform mItemToWhere;
+        public RectTransform mItemToWhere;
         public int mCacheNumber = 20;
         public List<GetItem_3D> mItems;
     }
